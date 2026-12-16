@@ -18,7 +18,7 @@ navArtists:"Артисты",navArchive:"Архив концертов",navGaller
 heroKicker:"Избранный артист",heroDesc:"Итальянский тенор. Мировые сцены, выдающийся голос и концерты в сопровождении симфонического оркестра.",
 genre:"Опера · Кроссовер",archive:"Архив гастролей",discover:"Смотреть проекты",aboutArtist:"Об артисте",
 stripe:"КОНЦЕРТНЫЕ ПРОЕКТЫ BEST SOUND",stripeEnd:"ИСКУССТВО ЖИВОГО ЗВУКА",
-artistsTitle:"Артисты BEST SOUND",artistsInfo:"Музыканты, представленные в проектах агентства",archiveTitle:"Концертные проекты",archiveInfo:"Подтверждённые события прошлых лет",
+artistsTitle:"Артисты BEST SOUND",artistsInfo:"Музыканты, представленные в проектах агентства",archiveTitle:"Архив концертов",archiveInfo:"Подтверждённые события прошлых лет",
 galleryTitle:"Фотогалерея артистов",galleryInfo:"Фотографии исполнителей BEST SOUND",feature:"КОНЦЕРТНОЕ АГЕНТСТВО",featureTitle:"Наши концерты — произведение искусства.",
 featureDesc:"Более 20 лет опыта. Концерты с мировыми звёздами, широкая география и тысячи зрителей — именно так BEST SOUND описывает свою работу.",
 source:"Официальный сайт агентства",statYears:"лет опыта",statEvents:"успешных событий",statAudience:"довольных зрителей",
@@ -34,7 +34,7 @@ navArtists:"Artists",navArchive:"Concert archive",navGallery:"Gallery",navAbout:
 heroKicker:"Featured artist",heroDesc:"Italian tenor. International stages, an extraordinary voice and symphonic orchestra performances.",
 genre:"Opera · Crossover",archive:"Tour archive",discover:"Explore projects",aboutArtist:"About the artist",
 stripe:"BEST SOUND CONCERT PROJECTS",stripeEnd:"THE ART OF LIVE MUSIC",
-artistsTitle:"BEST SOUND artists",artistsInfo:"Performers featured in the agency's concert projects",archiveTitle:"Concert projects",archiveInfo:"Published events from previous years",
+artistsTitle:"BEST SOUND artists",artistsInfo:"Performers featured in the agency's concert projects",archiveTitle:"Concert archive",archiveInfo:"Published events from previous years",
 galleryTitle:"Artist gallery",galleryInfo:"Photographs of BEST SOUND performers",feature:"CONCERT AGENCY",featureTitle:"Our concerts are works of art.",
 featureDesc:"Over 20 years of experience. Concerts with international stars, a wide touring geography and thousands of spectators — as described by BEST SOUND.",
 source:"Agency website",statYears:"years of experience",statEvents:"successful events",statAudience:"satisfied spectators",
@@ -50,7 +50,7 @@ navArtists:"Artisti",navArchive:"Archivio concerti",navGallery:"Galleria",navAbo
 heroKicker:"Artista in evidenza",heroDesc:"Tenore italiano. Palcoscenici internazionali, una voce straordinaria e concerti con orchestra sinfonica.",
 genre:"Opera · Crossover",archive:"Archivio tournée",discover:"Esplora i progetti",aboutArtist:"Scopri l'artista",
 stripe:"PROGETTI CONCERTISTICI BEST SOUND",stripeEnd:"L'ARTE DELLA MUSICA DAL VIVO",
-artistsTitle:"Artisti BEST SOUND",artistsInfo:"Musicisti dei progetti concertistici dell'agenzia",archiveTitle:"Progetti concertistici",archiveInfo:"Eventi pubblicati degli anni passati",
+artistsTitle:"Artisti BEST SOUND",artistsInfo:"Musicisti dei progetti concertistici dell'agenzia",archiveTitle:"Archivio concerti",archiveInfo:"Eventi pubblicati degli anni passati",
 galleryTitle:"Galleria degli artisti",galleryInfo:"Fotografie degli artisti BEST SOUND",feature:"AGENZIA DI CONCERTI",featureTitle:"I nostri concerti sono opere d'arte.",
 featureDesc:"Oltre 20 anni di esperienza. Concerti con star internazionali, tournée in numerosi Paesi e migliaia di spettatori: così BEST SOUND presenta la propria attività.",
 source:"Sito ufficiale dell'agenzia",statYears:"anni di esperienza",statEvents:"eventi di successo",statAudience:"spettatori soddisfatti",
@@ -74,7 +74,7 @@ var artists=[
 {id:"paciotti",name:"Federico Paciotti",img:photo.paciotti,genre:2,description:t.artistDesc[2]}
 ];
 var tours=[
-{id:"safina26",artist:"safina",name:"Alessandro Safina",year:2026,region:"2026 · EUROPE & ASIA",dates:spots("2026-02-21:Tashkent|2026-02-24:Bishkek|2026-02-26:Minsk|2026-02-28:Kaliningrad|2026-03-02:Saint Petersburg|2026-03-04:Moscow|2026-03-08:Chelyabinsk|2026-03-10:Ufa|2026-03-12:Ekaterinburg|2026-03-14:Samara|2026-03-16:Novosibirsk|2026-03-18:Omsk")},
+{id:"safina26",artist:"safina",name:"Alessandro Safina",year:2026,region:"EUROPE & ASIA",dates:spots("2026-02-21:Tashkent|2026-02-24:Bishkek|2026-02-26:Minsk|2026-02-28:Kaliningrad|2026-03-02:Saint Petersburg|2026-03-04:Moscow|2026-03-08:Chelyabinsk|2026-03-10:Ufa|2026-03-12:Ekaterinburg|2026-03-14:Samara|2026-03-16:Novosibirsk|2026-03-18:Omsk")},
 {id:"safina25",artist:"safina",name:"Alessandro Safina",year:2025,region:"AUTUMN TOUR",dates:spots("2025-09-23:Krasnodar|2025-09-25:Essentuki|2025-09-29:Sochi|2025-10-02:Volgograd|2025-11-24:Kostroma|2025-11-26:Pskov|2025-11-28:Velikiy Novgorod|2025-11-30:Cherepovets|2025-12-02:Ivanovo|2025-12-04:Vladimir")},
 {id:"safina25spring",artist:"safina",name:"Alessandro Safina",year:2025,region:"SPRING TOUR",dates:spots("2025-02-27:Minsk|2025-03-01:Kaliningrad|2025-03-03:Moscow|2025-03-05:Saint Petersburg|2025-03-07:Samara|2025-03-09:Ufa|2025-03-11:Ekaterinburg|2025-03-13:Tyumen|2025-03-15:Novosibirsk|2025-03-17:Krasnoyarsk|2025-03-20:Nizhny Novgorod|2025-03-23:Kazan")},
 {id:"turner24",artist:"turner",name:"Joe Lynn Turner",year:2024,region:"ROCK TOUR",dates:spots("2024-10-24:Moscow|2024-10-26:Ekaterinburg")},
@@ -86,15 +86,18 @@ var tours=[
 var iconSearch='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>';
 var iconMenu='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>';
 var iconInfo='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v2"/></svg>';
-var iconPlay='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg>';
+var iconList='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
 function tagLabel(i){return i===0?t.genre:i===1?"ROCK · LIVE":"OPERA · ROCK"}
 function formatDate(iso){return new Intl.DateTimeFormat(locale,{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(iso+"T12:00:00Z"))}
-function artistCard(a){return '<button class="artist-card" type="button" data-artist="'+a.id+'" aria-label="'+t.seeDetails+': '+a.name+'"><img src="'+a.img+'" alt="'+a.name+'" loading="lazy" decoding="async"><span class="round-plus" aria-hidden="true">+</span><span class="card-content"><span class="card-overline">'+tagLabel(a.genre)+'</span><span class="card-title">'+a.name+'</span><span class="card-desc">'+a.description+'</span></span></button>'}
+function initials(name){return name.split(" ").map(function(w){return w.charAt(0)}).join("")}
+function artistCard(a){return '<button class="artist-card" type="button" data-artist="'+a.id+'" data-initials="'+initials(a.name)+'" aria-label="'+t.seeDetails+': '+a.name+'"><img src="'+a.img+'" alt="'+a.name+'" loading="lazy" decoding="async"><span class="round-plus" aria-hidden="true">+</span><span class="card-content"><span class="card-overline">'+tagLabel(a.genre)+'</span><span class="card-title">'+a.name+'</span><span class="card-desc">'+a.description+'</span></span></button>'}
 function tourCard(a){return '<button class="tour-card" type="button" data-tour="'+a.id+'" aria-label="'+t.seeDetails+': '+a.name+' '+a.year+'"><span class="tour-year">'+a.year+'</span><span class="tour-artist">'+a.region+'</span><span class="tour-name">'+a.name+'</span><span class="tour-city">'+a.dates.length+' '+cityUnit(a.dates.length)+'</span><span class="tour-arrow" aria-hidden="true">↗</span></button>'}
-function sectionHead(title,subtitle,scrollId){return '<div class="section-head"><div><h2 class="section-title">'+title+'</h2><p class="section-intro">'+subtitle+'</p></div><div class="row-arrows"><button type="button" data-scroll="'+scrollId+'" data-dir="-1" aria-label="Previous">‹</button><button type="button" data-scroll="'+scrollId+'" data-dir="1" aria-label="Next">›</button></div></div>'}
+function sectionHead(title,subtitle,scrollId){return '<div class="section-head"><div><h2 class="section-title">'+title+'</h2><p class="section-intro">'+subtitle+'</p></div>'+(scrollId?'<div class="row-arrows"><button type="button" data-scroll="'+scrollId+'" data-dir="-1" aria-label="Previous">‹</button><button type="button" data-scroll="'+scrollId+'" data-dir="1" aria-label="Next">›</button></div>':'')+'</div>'}
+var gallery=[{artist:"safina",img:photo.safina},{artist:"safina",img:photo.safinaPortrait},{artist:"turner",img:photo.turner},{artist:"paciotti",img:photo.paciotti}];
+function galleryItem(g){var a=artists.find(function(x){return x.id===g.artist});return '<button class="gallery-item" type="button" data-artist="'+a.id+'" data-initials="'+initials(a.name)+'" aria-label="'+t.seeDetails+': '+a.name+'"><img src="'+g.img+'" alt="'+a.name+'" loading="lazy" decoding="async"><span class="gallery-caption">'+a.name+'</span></button>'}
 function cityUnit(n){if(lang!=="ru")return t.cityCount;var v=n%100,k=n%10;return v>=11&&v<=14?"городов":k===1?"город":k>=2&&k<=4?"города":"городов"}
 function safeMail(subject){return 'mailto:BESTJU@YANDEX.RU?subject='+encodeURIComponent(subject)}
-root.addEventListener("error",function(ev){if(ev.target&&ev.target.tagName==="IMG"){ev.target.style.visibility="hidden"}},true);
+root.addEventListener("error",function(ev){var img=ev.target;if(img&&img.tagName==="IMG"){img.style.visibility="hidden";if(img.parentElement)img.parentElement.classList.add("no-photo")}},true);
 root.innerHTML =
 '<a class="skip" href="#main">'+t.go+'</a>'+
 '<header class="nav" id="siteNav"><div class="container nav-inner">'+
@@ -109,13 +112,13 @@ root.innerHTML =
 '<div class="container hero-content"><div class="hero-copy"><div class="hero-eyebrow">'+t.heroKicker+'</div><h1><span>ALESSANDRO</span><span>SAFINA</span></h1>'+
 '<div class="hero-hint"><span>2026</span><i></i><span>'+t.genre+'</span><i></i><span>'+t.archive+'</span></div>'+
 '<p class="hero-description">'+t.heroDesc+'</p><div class="hero-actions">'+
-'<button type="button" class="btn btn-light" data-tour="safina26">'+iconPlay+t.discover+'</button><button type="button" class="btn btn-dark" data-artist="safina">'+iconInfo+t.aboutArtist+'</button>'+
-'</div></div></div><div class="hero-index"><span>01 / 03</span></div></section>'+
+'<button type="button" class="btn btn-light" data-tour="safina26">'+iconList+t.discover+'</button><button type="button" class="btn btn-dark" data-artist="safina">'+iconInfo+t.aboutArtist+'</button>'+
+'</div></div></div></section>'+
 '<main class="main container" id="main"><div class="feature-stripe"><span class="red-line"></span><span>'+t.stripe+'</span><span class="muted">/ '+t.stripeEnd+'</span></div>'+
 '<section class="section" id="artists">'+sectionHead(t.artistsTitle,t.artistsInfo,"artistScroller")+'<div class="scroller" id="artistScroller">'+artists.map(artistCard).join("")+'</div></section>'+
 '<section class="section" id="concerts">'+sectionHead(t.archiveTitle,t.archiveInfo,"tourScroller")+'<div class="scroller" id="tourScroller">'+tours.map(tourCard).join("")+'</div></section>'+
-'<section class="section" id="gallery">'+sectionHead(t.galleryTitle,t.galleryInfo,"galleryScroller")+
-'<div class="scroller" id="galleryScroller">'+[artists[0],artists[1],artists[2]].map(artistCard).join("")+'</div></section>'+
+'<section class="section" id="gallery">'+sectionHead(t.galleryTitle,t.galleryInfo)+
+'<div class="gallery-grid">'+gallery.map(galleryItem).join("")+'</div></section>'+
 '<section class="section" id="about"><div class="editorial"><div class="editorial-image"><img loading="lazy" decoding="async" src="'+photo.safina+'" alt="Alessandro Safina"></div><div class="editorial-copy"><div class="eyebrow">'+t.feature+'</div><h2>'+t.featureTitle+'</h2><p>'+t.featureDesc+'</p><a class="text-link" href="https://sound-agency.ru/" target="_blank" rel="noopener noreferrer">'+t.source+' ↗</a></div></div>'+
 '<div class="metrics"><div class="metric"><strong>20+</strong><span>'+t.statYears+'</span></div><div class="metric"><strong>100+</strong><span>'+t.statEvents+'</span></div><div class="metric"><strong>1000+</strong><span>'+t.statAudience+'</span></div></div></section></main>'+
 '<section class="contacts" id="contacts"><div class="container contacts-inner"><div><div class="eyebrow">'+t.contactEyebrow+'</div><h2>'+t.contactTitle+'</h2><p>'+t.contactText+'</p><a class="btn btn-red" href="'+safeMail("BEST SOUND — Request")+'">'+t.modalRequest+' ↗</a></div><div class="contact-links">'+
@@ -155,7 +158,7 @@ function searchRender(){var q=norm(search.value.trim()),el=document.getElementBy
 var aa=artists.filter(function(x){return norm(x.name+" "+x.description).includes(q)});
 var tt=tours.filter(function(x){return norm(x.name+" "+x.year+" "+x.region+" "+x.dates.map(function(d){return d.city+" "+city(d.city)}).join(" ")).includes(q)}).slice(0,7);
 el.innerHTML=aa.map(function(x){return '<button type="button" data-artist="'+x.id+'">'+x.name+'<small>'+x.description+'</small></button>'}).join("")+
-tt.map(function(x){return '<button type="button" data-tour="'+x.id+'">'+x.name+" · "+x.year+'<small>'+x.dates.length+" "+cityUnit(x.dates.length)+"</small></button>"}).join("")+(!aa.length&&!tt.length?'<p style="color:#bbb;padding:10px">'+t.searchEmpty+"</p>":"");
+tt.map(function(x){return '<button type="button" data-tour="'+x.id+'">'+x.name+" · "+x.year+'<small>'+x.dates.length+" "+cityUnit(x.dates.length)+"</small></button>"}).join("")+(!aa.length&&!tt.length?'<p class="search-empty">'+t.searchEmpty+"</p>":"");
 }
 search.addEventListener("input",searchRender);
 document.addEventListener("click",function(e){if(!e.target.closest("#searchPanel,#searchToggle")&&searchPanel.classList.contains("open")){searchPanel.classList.remove("open");searchToggle.setAttribute("aria-expanded","false")}});
