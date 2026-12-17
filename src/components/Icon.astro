@@ -1,0 +1,11 @@
+---
+interface Props { name: "search" | "menu" | "info" | "calendar" | "arrow" }
+const { name } = Astro.props;
+---
+<svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+  {name === "search" && <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></>}
+  {name === "menu" && <path d="M3 6h18M3 12h18M3 18h18" />}
+  {name === "info" && <><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7v2" /></>}
+  {name === "calendar" && <><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></>}
+  {name === "arrow" && <path d="M7 17 17 7M8 7h9v9" />}
+</svg>

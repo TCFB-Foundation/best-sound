@@ -1,0 +1,130 @@
+import { $, type SiteData } from "./types";
+import { initUpcoming } from "./upcoming";
+import { initMotionToggle } from "./motion";
+
+const data = JSON.parse($("siteData").textContent ?? "{}") as SiteData;
+const nav = $("siteNav");
+const menu = $("menuToggle");
+const searchToggle = $("searchToggle");
+const searchPanel = $("searchPanel");
+const search = $("siteSearch") as HTMLInputElement;
+const results = $("searchResults");
+const dialog = $("detailsDialog") as HTMLDialogElement;
+let lastTrigger: HTMLElement | null = null;
+
+// --- Header -------------------------------------------------------------
+const updateNav = () => nav.classList.toggle("scrolled", window.scrollY > 30);
+window.addEventListener("scroll", updateNav, { passive: true });
+updateNav();
+
+function setMenu(open: boolean) {
+  nav.classList.toggle("open", open);
+  menu.setAttribute("aria-expanded", String(open));
+}
+function setSearch(open: boolean) {
+  searchPanel.classList.toggle("open", open);
+  searchToggle.setAttribute("aria-expanded", String(open));
+  if (open) { setMenu(false); search.focus(); }
+}
+menu.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
+document.querySelectorAll("#navLinks a").forEach(a => a.addEventListener("click", () => setMenu(false)));
+searchToggle.addEventListener("click", () => setSearch(!searchPanel.classList.contains("open")));
+
+// --- Search (UC-BS-02) ----------------------------------------------------
+const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+function escapeHtml(s: string) {
+  return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+}
+function renderSearch() {
+  const q = norm(search.value.trim());
+  if (!q) { results.innerHTML = ""; return; }
+  const aa = data.artists.filter(a => norm(`${a.name} ${a.description}`).includes(q));
+  const tt = data.tours.filter(x => norm(`${artistName(x.artist)} ${x.year} ${x.title} ${x.dates.map(d => d.cityAll).join(" ")}`).includes(q)).slice(0, 7);
+  results.innerHTML =
+    aa.map(a => `<button type="button" data-artist="${a.id}">${escapeHtml(a.name)}<small>${escapeHtml(a.description)}</small></button>`).join("") +
+    tt.map(x => `<button type="button" data-tour="${x.id}">${escapeHtml(artistName(x.artist))} · ${x.year}<small>${escapeHtml(x.title)} · ${escapeHtml(x.count)}</small></button>`).join("") +
+    (!aa.length && !tt.length ? `<p class="search-empty">${escapeHtml(data.ui.searchEmpty)}</p>` : "");
+}
+search.addEventListener("input", renderSearch);
+const artistName = (id: string) => data.artists.find(a => a.id === id)?.name ?? id;
+
+// --- Details dialog (UC-BS-03) --------------------------------------------
+const mail = (subject: string) => `mailto:BESTJU@YANDEX.RU?subject=${encodeURIComponent(subject)}`;
+function openDetail(kind: "tour" | "artist", id: string, trigger: HTMLElement) {
+  setSearch(false);
+  const meta = $("modalMeta"), title = $("modalTitle"), desc = $("modalDesc"), dates = $("modalDates");
+  const image = $("modalImage") as HTMLImageElement, mailLink = $("modalMail") as HTMLAnchorElement;
+  let artistId = id;
+  if (kind === "tour") {
+    const tour = data.tours.find(x => x.id === id);
+    if (!tour) return;
+    artistId = tour.artist;
+    meta.textContent = `${data.ui.modalArchive} / ${tour.year} / ${tour.title}`;
+    title.textContent = artistName(tour.artist);
+    desc.textContent = tour.count;
+    dates.innerHTML = `<div class="section-label">${escapeHtml(data.ui.modalDates)}</div><ul class="modal-list">${tour.dates.map(d => `<li>${escapeHtml(d.label)} · ${escapeHtml(d.city)}</li>`).join("")}</ul>`;
+  } else {
+    const artist = data.artists.find(a => a.id === id);
+    if (!artist) return;
+    meta.textContent = artist.genre;
+    title.textContent = artist.name;
+    desc.textContent = artist.description;
+    dates.innerHTML = `<div class="section-label">${escapeHtml(data.ui.modalArchive)}</div><ul class="modal-list">${data.tours.filter(x => x.artist === id).map(x => `<li>${x.year} · ${escapeHtml(x.title)} · ${escapeHtml(x.count)}</li>`).join("")}</ul>`;
+  }
+  const name = artistName(artistId);
+  image.src = data.images[artistId] ?? "";
+  image.alt = name;
+  mailLink.href = mail(`BEST SOUND — ${name}`);
+  lastTrigger = trigger;
+  dialog.showModal();
+}
+function closeDialog() { dialog.close(); }
+dialog.addEventListener("close", () => {
+  const back = lastTrigger && lastTrigger.isConnected && lastTrigger.offsetParent !== null ? lastTrigger : searchToggle;
+  back.focus();
+  lastTrigger = null;
+});
+$("modalClose").addEventListener("click", closeDialog);
+$("modalDone").addEventListener("click", closeDialog);
+dialog.addEventListener("click", e => { if (e.target === dialog) closeDialog(); });
+
+// --- Global clicks and keys -------------------------------------------
+document.addEventListener("click", e => {
+  const target = e.target as HTMLElement;
+  const tour = target.closest<HTMLElement>("[data-tour]");
+  const artist = target.closest<HTMLElement>("[data-artist]");
+  const scroll = target.closest<HTMLButtonElement>("[data-scroll]");
+  if (tour) openDetail("tour", tour.dataset.tour!, tour);
+  else if (artist) openDetail("artist", artist.dataset.artist!, artist);
+  else if (scroll) {
+    const row = document.getElementById(scroll.dataset.scroll!);
+    row?.scrollBy({ left: Math.round(row.clientWidth * 0.8) * Number(scroll.dataset.dir), behavior: "smooth" });
+  }
+  if (!target.closest("#searchPanel, #searchToggle") && searchPanel.classList.contains("open")) setSearch(false);
+});
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if (searchPanel.classList.contains("open")) { setSearch(false); searchToggle.focus(); }
+  if (nav.classList.contains("open")) { setMenu(false); menu.focus(); }
+});
+
+// --- Row arrows: disable when a row does not scroll ---------------------
+function updateRowControls() {
+  document.querySelectorAll<HTMLButtonElement>("[data-scroll]").forEach(b => {
+    const row = document.getElementById(b.dataset.scroll!);
+    b.disabled = !row || row.scrollWidth <= row.clientWidth + 2;
+  });
+}
+window.addEventListener("resize", updateRowControls);
+requestAnimationFrame(updateRowControls);
+
+// --- Photo fallback: initials instead of an empty card -----------------
+function markBroken(img: HTMLImageElement) {
+  img.style.visibility = "hidden";
+  img.closest(".artist-card, .gallery-item, .upcoming-photo, .editorial-image")?.classList.add("no-photo");
+}
+document.addEventListener("error", e => { if (e.target instanceof HTMLImageElement) markBroken(e.target); }, true);
+document.querySelectorAll<HTMLImageElement>("img").forEach(img => { if (img.complete && img.naturalWidth === 0 && img.currentSrc) markBroken(img); });
+
+initUpcoming();
+initMotionToggle();

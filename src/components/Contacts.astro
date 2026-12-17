@@ -1,0 +1,20 @@
+---
+import { CONTACT, mailto, ui, type Lang } from "../i18n/ui";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+<section class="contacts" id="contacts">
+  <div class="container contacts-inner" data-reveal>
+    <div>
+      <div class="eyebrow">{t.contactEyebrow}</div>
+      <h2>{t.contactTitle}</h2>
+      <p>{t.contactText}</p>
+      <a class="btn btn-red" href={mailto("BEST SOUND — Request")}>{t.modalRequest} ↗</a>
+    </div>
+    <div class="contact-links">
+      <a class="contact-tile" href={`mailto:${CONTACT.email}`}><small>{t.email}</small><strong>{CONTACT.email} ↗</strong></a>
+      <a class="contact-tile" href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener noreferrer"><small>{t.messengers}</small><strong>{CONTACT.phone} ↗</strong></a>
+    </div>
+  </div>
+</section>

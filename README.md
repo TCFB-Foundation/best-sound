@@ -1,107 +1,90 @@
 # BEST SOUND — Concert Agency
 
-Сайт концертного агентства BEST SOUND с кинематографичной структурой каталога: большой экран с артистом, горизонтальные подборки, интерактивный архив гастролей, поиск, карточки артистов и контакты.
+Сайт концертного агентства BEST SOUND: первый экран с артистом, блок ближайших концертов, артисты, архив гастролей с поиском, фотогалерея и контакты. Языки: RU (основной), EN, IT.
 
-## Что нужно прислать для завершения
+Живой сайт: https://tcfb-foundation.github.io/best-sound/
 
-Полный чек-лист исходных материалов, контента, юридических данных и настроек: **[CONTENT_REQUEST.md](./CONTENT_REQUEST.md)**.
+## Документация (первична, код следует за ней)
 
-## Запуск и публикация
+| Документ | Что внутри |
+|---|---|
+| [docs/RAD.md](docs/RAD.md) | Требования BS-R / BS-NF, сценарии SC-BS, use case UC-BS |
+| [docs/test/TCS.md](docs/test/TCS.md) | Тест-кейсы TC-BS-01…14 |
+| [docs/TRACEABILITY.md](docs/TRACEABILITY.md) | Требование → сценарий → use case → тест → код |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Технические решения BS-D |
+| [IMPROVEMENTS.md](IMPROVEMENTS.md) | Список улучшений и их статус |
+| [CONTENT_REQUEST.md](CONTENT_REQUEST.md) | Что нужно получить от агентства |
 
-Это обычный статический сайт без сборщика, npm и серверной части.
+Порядок работы: сначала сценарий, по нему use case, по нему тест-кейс, затем код.
 
-- Русский (основной): `index.html`
-- English: `lang-en.html`
-- Italiano: `lang-it.html`
+## Технологии
 
-Все языки используют один шаблон `src/showcase.js` и одни стили `src/showcase.css`. Это предотвращает расхождение верстки при изменениях.
+- **Astro 7 + TypeScript (strict)**: страницы собираются в статический HTML, тексты видны без JavaScript.
+- **Content collections**: артисты и туры в `src/content/*.json`, схема в `src/content.config.ts`. Ошибка в данных (несуществующая дата, неизвестный город) останавливает сборку.
+- **Изображения**: оригиналы в `src/assets/photos/` (JPEG). При сборке `astro:assets` + sharp создают AVIF и WebP нескольких ширин; браузер выбирает формат и размер сам. Для телефона отдельный вертикальный кадр первого экрана.
+- **GSAP + ScrollTrigger**: появление секций, заголовок первого экрана, счётчики.
+- **Three.js + GLSL**: свет сцены на первом экране (`src/scripts/stage-light.ts`). Загружается отдельным модулем только на экранах от 900 px с WebGL; останавливается, когда первый экран не виден.
+- **Анимации выключаются** системной настройкой «уменьшить движение» или переключателем «Анимации» в подвале (выбор запоминается).
+- **Inter** из `public/assets/fonts/` (OFL), без сторонних запросов.
 
-Локальный просмотр:
+## Разработка
+
+Нужен Node.js 22.12+.
 
 ```bash
-python -m http.server 8000
+npm ci
+npm run dev        # http://localhost:4321/best-sound/
+npm run build      # проверка типов + сборка в dist/
+npm test           # сборка + Playwright (80 проверок: 3 языка × десктоп/телефон)
 ```
 
-Затем открыть `http://localhost:8000/`.
+Перед первым запуском тестов локально: `npx playwright install chromium`.
 
-GitHub Pages: **Settings → Pages → Deploy from a branch → main → /root**. Ожидаемый URL: `https://denis7kom.github.io/best-sound/`.
+## Как обновить афишу или артистов (UC-BS-05)
 
-## Реализовано
+1. Тур: добавить объект в `src/content/tours.json` (`id`, `artist`, `year`, `title` на трёх языках, `dates` с `YYYY-MM-DD` и городом). Новый город сначала добавить в `src/i18n/cities.ts`.
+2. Артист: объект в `src/content/artists.json`, фото в `src/assets/photos/`, связь id → фото в `src/lib/site.ts`.
+3. Открыть PR. CI проверит данные, соберёт сайт и прогонит тесты. После слияния сайт опубликуется.
 
-- Обложка с Alessandro Safina и переходом к подтверждённым проектам.
-- Карточки Alessandro Safina, Joe Lynn Turner, Federico Paciotti.
-- Архив концертных туров с опубликованными датами, городами и деталями во всплывающем окне.
-- Горизонтальные подборки, кнопки прокрутки, поиск артиста/города, мобильная навигация.
-- Официальный слоган BEST SOUND, заявленные преимущества и контакты.
-- Полноценная локализация интерфейса RU / EN / IT в общей структуре.
-- Favicon, Open Graph, sitemap, privacy, LICENSE, SECURITY.md.
-- Уважение системной настройки `prefers-reduced-motion`.
-- Фотогалерея — сетка из четырёх снимков (а не повтор карточек артистов); клик открывает карточку артиста.
-- Если внешнее фото не загрузилось, карточка показывает инициалы артиста вместо пустого прямоугольника.
-- Шапка на телефонах от 375 px занимает одну строку (66 px); две строки остаются только на экранах уже 375 px.
-- Кнопки прокрутки 40 px (44 px на телефоне), кнопка закрытия окна 44 px — минимальный размер области нажатия.
+Тур с датами в будущем показывается в «Ближайших концертах». Прошедшие даты скрываются у посетителя сразу, а в архив тур переходит при следующей сборке (CI пересобирает сайт каждый понедельник).
 
-## Источники и актуальность
+## Публикация
 
-Тексты об агентстве, артисты, концерты и даты подготовлены по публичным материалам [BEST SOUND](https://sound-agency.ru/). Даты 2022–2026 представлены **только как архив**; это не актуальная билетная афиша. Информации о новых продажах билетов сайт не заявляет.
+GitHub Actions (`.github/workflows/deploy.yml`): `npm ci` → `npm run build` → Playwright → деплой `dist/` на GitHub Pages. В **Settings → Pages → Build and deployment → Source** должно быть выбрано **GitHub Actions**.
 
-**Фотографии артистов хранятся в репозитории** (`assets/photos/`, WebP). Они взяты с официального сайта агентства [sound-agency.ru](https://sound-agency.ru/) по указанию владельца проекта, обрезаны под макет и сжаты (все фото вместе около 400 КБ). Внешние хотлинки больше не используются, поэтому сайт не зависит от чужих серверов. Перед коммерческой передачей нужно подтвердить у агентства права и авторов снимков.
+## Фотографии
 
-| Файл | Где используется | Исходник на sound-agency.ru |
+Взяты с официального сайта [sound-agency.ru](https://sound-agency.ru/) по решению владельца проекта (BS-D01). Перед коммерческой передачей нужно подтвердить у агентства права и авторов.
+
+| Файл в `src/assets/photos/` | Где используется | Исходник на sound-agency.ru |
 | --- | --- | --- |
-| `hero-safina-piano.webp`, `hero-safina-piano-mobile.webp` | Первый экран (десктоп / телефон) | `/img/39771648.jpg` |
-| `safina-card.webp` | Карточка Alessandro Safina | `/img/55157365.jpg` |
-| `turner-card.webp` | Карточка Joe Lynn Turner | `/img/37115371.jpg` |
-| `paciotti-card.webp` | Карточка и галерея Federico Paciotti | `/img/42207158.jpg` |
-| `turner-stage.webp` | Галерея | `/img/37115471.jpg` |
-| `safina-orchestra.webp` | Галерея | `/img/37115308.jpg` |
-| `safina-flowers.webp` | Галерея | `/img/37115350.jpg` |
-| `safina-bow.webp` | Блок «Об агентстве» | `/img/37115315.jpg` |
-
-**Шрифт Inter** подключён из репозитория (`assets/fonts/`, вариативный WOFF2, наборы latin, latin-ext, cyrillic) из пакета `@fontsource-variable/inter` 5.3.2. Лицензия SIL Open Font License, текст в `assets/fonts/OFL.txt`.
-
-## Проверка (smoke-тест)
-
-`tests/smoke.cjs` проверяет три языка на десктопе и телефоне: заголовки, отсутствие горизонтального скролла и битых картинок, загрузку Inter, поиск, открытие и закрытие окон с клавиатуры, возврат фокуса, мобильное меню, skip-ссылку и ошибки JS.
-
-```bash
-python -m http.server 8000
-npm i -g playwright && npx playwright install chromium   # один раз
-node tests/smoke.cjs http://localhost:8000/
-```
+| `hero-safina-piano.jpg`, `hero-safina-piano-mobile.jpg` | Первый экран (десктоп / телефон) | `/img/39771648.jpg` |
+| `safina-card.jpg` | Карточка Safina, блок ближайших концертов | `/img/55157365.jpg` |
+| `turner-card.jpg` | Карточка Joe Lynn Turner | `/img/37115371.jpg` |
+| `paciotti-card.jpg` | Карточка и галерея Federico Paciotti | `/img/42207158.jpg` |
+| `turner-stage.jpg` | Галерея | `/img/37115471.jpg` |
+| `safina-orchestra.jpg` | Галерея | `/img/37115308.jpg` |
+| `safina-flowers.jpg` | Галерея | `/img/37115350.jpg` |
+| `safina-bow.jpg` | Блок «Об агентстве» | `/img/37115315.jpg` |
 
 ## Структура
 
 ```text
-index.html
-lang-en.html
-lang-it.html
-privacy.html
+docs/                 RAD, TCS, трассировка, решения
+public/               favicon, og-preview, шрифты, robots.txt, sitemap.xml
 src/
-  showcase.js       # общий контент, локализация, интерактивность
-  showcase.css      # новая дизайн-система
-assets/
-  photos/           # фото артистов (WebP)
-  fonts/            # Inter + лицензия OFL
-  favicon.svg
-  og-preview.svg
-tests/
-  smoke.cjs         # smoke-тест Playwright
-LICENSE
-SECURITY.md
-README.md
+  content/            artists.json, tours.json (данные)
+  content.config.ts   схема данных
+  i18n/               тексты интерфейса RU/EN/IT, названия городов
+  lib/site.ts         загрузка данных, фото, деление на ближайшие и архив
+  components/         Header, Hero, Upcoming, ArtistCard, TourCard, Gallery, About, Contacts, Footer, DetailsDialog
+  layouts/Layout.astro
+  pages/              index, lang-en, lang-it, privacy (адреса как раньше: /lang-en.html и т. д.)
+  scripts/            main.ts (меню, поиск, окна), upcoming.ts, motion.ts (GSAP), stage-light.ts (Three.js/GLSL)
+  styles/global.css
+tests/                smoke.spec.ts (TC-BS-01…14), serve.mjs
 ```
-
-Старые `src/styles.css`, `src/production.css`, `src/official.css`, `assets/logo.svg` пока сохранены в репозитории для истории, но основной сайт их не подключает.
 
 ## Права и безопасность
 
-В репозитории действует `LICENSE` с формулировкой **All rights reserved**; доступность исходного кода не даёт разрешения на копирование и перепродажу. Сообщения об уязвимостях — согласно `SECURITY.md`. Сторонние материалы защищены правами их авторов и не охватываются лицензией проекта.
-
-## Перед коммерческой передачей
-
-1. Подтвердить у агентства права и авторов фотографий из `assets/photos/`.
-2. Проверить фактическую доступность и права на все медиа и логотипы.
-3. Добавить актуальные туры/афишу, только после подтверждения организатором.
-4. Утвердить реквизиты и юридически проверить политику обработки данных.
-5. Провести визуальную проверку страниц на мобильных и больших экранах.
+`LICENSE`: **All rights reserved**. Уязвимости — по `SECURITY.md`. Сторонние материалы (фото, шрифт Inter по OFL) принадлежат их авторам.

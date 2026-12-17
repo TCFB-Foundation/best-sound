@@ -2,11 +2,16 @@
 
 These are proposed improvements for the existing multilingual concert-agency website.
 
-## Status (Dec 2026)
-- Done: artist photos moved from third-party hotlinks to `assets/photos/` (from sound-agency.ru; rights still to confirm).
-- Done: Inter self-hosted; WebP images (~400 KB total); separate portrait hero crop for phones.
-- Done: browser smoke test `tests/smoke.cjs` (3 languages × desktop/phone, search, cards, dialogs, keyboard, focus return, mobile menu).
-- Done: responsive header, touch targets, focus and Escape handling checked by the smoke test.
+## Status (17 Dec 2026, v2.0)
+- Done: photos from sound-agency.ru stored in the repo; AVIF/WebP in several widths generated at build time (`astro:assets` + sharp).
+- Done: contacts and privacy text updated (no third-party requests at runtime, localStorage only for the animation switch). Legal operator details still to be supplied by the agency.
+- Done: archive vs. upcoming separated automatically by date; upcoming dates (Safina 2027) taken from the official site; past dates hide on the visitor's side, the archive refreshes on the weekly CI rebuild.
+- Done: responsive layout, keyboard navigation, focus return, language switching and reduced motion covered by Playwright (TC-BS-01…14, 80 checks).
+- Done: images optimised; Three.js loaded only on wide screens with WebGL and animations on; GSAP bundle ~47 KB gzip.
+- Done: content editing via JSON content collections with a schema, validated in CI (UC-BS-05). A hosted CMS is not needed yet.
+- Done: GSAP reveals/counters and a GLSL stage-light shader (Three.js) with reduced-motion and switch fallbacks.
+- Done: TypeScript (strict) via Astro.
+- Open: Lighthouse/field performance measurement after deployment; confirm photo rights; confirm "November 31, 2026 — Kirov" with the agency.
 
 ## High priority
 - Replace externally hosted artist photographs with approved assets or confirm usage rights and hosting terms, as described in CONTENT_REQUEST.md and the README.

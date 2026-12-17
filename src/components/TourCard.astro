@@ -1,0 +1,12 @@
+---
+import { cityCount, ui, type Lang } from "../i18n/ui";
+interface Props { lang: Lang; id: string; name: string; year: number; title: string; count: number }
+const { lang, id, name, year, title, count } = Astro.props;
+---
+<button class="tour-card" type="button" data-tour={id} aria-label={`${ui[lang].seeDetails}: ${name} ${year}, ${title}`}>
+  <span class="tour-year" aria-hidden="true">{year}</span>
+  <span class="tour-artist">{title}</span>
+  <span class="tour-name">{name}</span>
+  <span class="tour-city">{cityCount(lang, count)}</span>
+  <span class="tour-arrow" aria-hidden="true">↗</span>
+</button>

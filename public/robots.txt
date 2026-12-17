@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tcfb-foundation.github.io/best-sound/sitemap.xml

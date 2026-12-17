@@ -1,0 +1,462 @@
+[
+  {
+    "id": "safina27",
+    "artist": "safina",
+    "year": 2027,
+    "title": {
+      "ru": "Тур с большим оркестром",
+      "en": "Tour with grand orchestra",
+      "it": "Tour con grande orchestra"
+    },
+    "dates": [
+      {
+        "date": "2027-02-28",
+        "city": "Kaliningrad"
+      },
+      {
+        "date": "2027-03-03",
+        "city": "Saint Petersburg"
+      },
+      {
+        "date": "2027-03-05",
+        "city": "Moscow"
+      },
+      {
+        "date": "2027-03-08",
+        "city": "Essentuki"
+      },
+      {
+        "date": "2027-03-10",
+        "city": "Rostov-on-Don"
+      },
+      {
+        "date": "2027-03-12",
+        "city": "Volgograd"
+      },
+      {
+        "date": "2027-03-14",
+        "city": "Sochi"
+      },
+      {
+        "date": "2027-03-16",
+        "city": "Krasnodar"
+      },
+      {
+        "date": "2027-03-18",
+        "city": "Stavropol"
+      }
+    ]
+  },
+  {
+    "id": "safina26autumn",
+    "artist": "safina",
+    "year": 2026,
+    "title": {
+      "ru": "Осенний тур",
+      "en": "Autumn tour",
+      "it": "Tour d'autunno"
+    },
+    "dates": [
+      {
+        "date": "2026-11-29",
+        "city": "Izhevsk"
+      },
+      {
+        "date": "2026-12-02",
+        "city": "Yaroslavl"
+      },
+      {
+        "date": "2026-12-04",
+        "city": "Kazan"
+      },
+      {
+        "date": "2026-12-06",
+        "city": "Nizhny Novgorod"
+      },
+      {
+        "date": "2026-12-10",
+        "city": "Kaluga"
+      },
+      {
+        "date": "2026-12-12",
+        "city": "Penza"
+      },
+      {
+        "date": "2026-12-14",
+        "city": "Voronezh"
+      }
+    ]
+  },
+  {
+    "id": "safina26",
+    "artist": "safina",
+    "year": 2026,
+    "title": {
+      "ru": "Европа и Азия",
+      "en": "Europe & Asia",
+      "it": "Europa e Asia"
+    },
+    "dates": [
+      {
+        "date": "2026-02-21",
+        "city": "Tashkent"
+      },
+      {
+        "date": "2026-02-24",
+        "city": "Bishkek"
+      },
+      {
+        "date": "2026-02-26",
+        "city": "Minsk"
+      },
+      {
+        "date": "2026-02-28",
+        "city": "Kaliningrad"
+      },
+      {
+        "date": "2026-03-02",
+        "city": "Saint Petersburg"
+      },
+      {
+        "date": "2026-03-04",
+        "city": "Moscow"
+      },
+      {
+        "date": "2026-03-08",
+        "city": "Chelyabinsk"
+      },
+      {
+        "date": "2026-03-10",
+        "city": "Ufa"
+      },
+      {
+        "date": "2026-03-12",
+        "city": "Ekaterinburg"
+      },
+      {
+        "date": "2026-03-14",
+        "city": "Samara"
+      },
+      {
+        "date": "2026-03-16",
+        "city": "Novosibirsk"
+      },
+      {
+        "date": "2026-03-18",
+        "city": "Omsk"
+      }
+    ]
+  },
+  {
+    "id": "safina25",
+    "artist": "safina",
+    "year": 2025,
+    "title": {
+      "ru": "Осенний тур",
+      "en": "Autumn tour",
+      "it": "Tour d'autunno"
+    },
+    "dates": [
+      {
+        "date": "2025-09-23",
+        "city": "Krasnodar"
+      },
+      {
+        "date": "2025-09-25",
+        "city": "Essentuki"
+      },
+      {
+        "date": "2025-09-29",
+        "city": "Sochi"
+      },
+      {
+        "date": "2025-10-02",
+        "city": "Volgograd"
+      },
+      {
+        "date": "2025-11-24",
+        "city": "Kostroma"
+      },
+      {
+        "date": "2025-11-26",
+        "city": "Pskov"
+      },
+      {
+        "date": "2025-11-28",
+        "city": "Velikiy Novgorod"
+      },
+      {
+        "date": "2025-11-30",
+        "city": "Cherepovets"
+      },
+      {
+        "date": "2025-12-02",
+        "city": "Ivanovo"
+      },
+      {
+        "date": "2025-12-04",
+        "city": "Vladimir"
+      }
+    ]
+  },
+  {
+    "id": "safina25spring",
+    "artist": "safina",
+    "year": 2025,
+    "title": {
+      "ru": "Весенний тур",
+      "en": "Spring tour",
+      "it": "Tour di primavera"
+    },
+    "dates": [
+      {
+        "date": "2025-02-27",
+        "city": "Minsk"
+      },
+      {
+        "date": "2025-03-01",
+        "city": "Kaliningrad"
+      },
+      {
+        "date": "2025-03-03",
+        "city": "Moscow"
+      },
+      {
+        "date": "2025-03-05",
+        "city": "Saint Petersburg"
+      },
+      {
+        "date": "2025-03-07",
+        "city": "Samara"
+      },
+      {
+        "date": "2025-03-09",
+        "city": "Ufa"
+      },
+      {
+        "date": "2025-03-11",
+        "city": "Ekaterinburg"
+      },
+      {
+        "date": "2025-03-13",
+        "city": "Tyumen"
+      },
+      {
+        "date": "2025-03-15",
+        "city": "Novosibirsk"
+      },
+      {
+        "date": "2025-03-17",
+        "city": "Krasnoyarsk"
+      },
+      {
+        "date": "2025-03-20",
+        "city": "Nizhny Novgorod"
+      },
+      {
+        "date": "2025-03-23",
+        "city": "Kazan"
+      }
+    ]
+  },
+  {
+    "id": "turner24",
+    "artist": "turner",
+    "year": 2024,
+    "title": {
+      "ru": "Рок-тур",
+      "en": "Rock tour",
+      "it": "Tour rock"
+    },
+    "dates": [
+      {
+        "date": "2024-10-24",
+        "city": "Moscow"
+      },
+      {
+        "date": "2024-10-26",
+        "city": "Ekaterinburg"
+      }
+    ]
+  },
+  {
+    "id": "paciotti24",
+    "artist": "paciotti",
+    "year": 2024,
+    "title": {
+      "ru": "Кроссовер",
+      "en": "Crossover",
+      "it": "Crossover"
+    },
+    "dates": [
+      {
+        "date": "2024-10-26",
+        "city": "Kaliningrad"
+      }
+    ]
+  },
+  {
+    "id": "safina24",
+    "artist": "safina",
+    "year": 2024,
+    "title": {
+      "ru": "Тур",
+      "en": "Tour",
+      "it": "Tour"
+    },
+    "dates": [
+      {
+        "date": "2024-03-03",
+        "city": "Kaliningrad"
+      },
+      {
+        "date": "2024-03-05",
+        "city": "Saint Petersburg"
+      },
+      {
+        "date": "2024-03-07",
+        "city": "Moscow"
+      },
+      {
+        "date": "2024-03-09",
+        "city": "Ufa"
+      },
+      {
+        "date": "2024-03-11",
+        "city": "Chelyabinsk"
+      },
+      {
+        "date": "2024-03-13",
+        "city": "Ekaterinburg"
+      },
+      {
+        "date": "2024-03-17",
+        "city": "Tyumen"
+      },
+      {
+        "date": "2024-03-19",
+        "city": "Novosibirsk"
+      },
+      {
+        "date": "2024-03-21",
+        "city": "Volgograd"
+      },
+      {
+        "date": "2024-07-09",
+        "city": "Krasnodar"
+      },
+      {
+        "date": "2024-07-11",
+        "city": "Sochi"
+      },
+      {
+        "date": "2024-07-15",
+        "city": "Essentuki"
+      },
+      {
+        "date": "2024-07-18",
+        "city": "Gelendzhik"
+      }
+    ]
+  },
+  {
+    "id": "turner23",
+    "artist": "turner",
+    "year": 2023,
+    "title": {
+      "ru": "Рок-тур",
+      "en": "Rock tour",
+      "it": "Tour rock"
+    },
+    "dates": [
+      {
+        "date": "2023-10-03",
+        "city": "Moscow"
+      },
+      {
+        "date": "2023-10-05",
+        "city": "Nizhny Novgorod"
+      },
+      {
+        "date": "2023-10-07",
+        "city": "Perm"
+      },
+      {
+        "date": "2023-10-09",
+        "city": "Izhevsk"
+      },
+      {
+        "date": "2023-10-11",
+        "city": "Ekaterinburg"
+      },
+      {
+        "date": "2023-10-19",
+        "city": "Krasnodar"
+      }
+    ]
+  },
+  {
+    "id": "safina23",
+    "artist": "safina",
+    "year": 2023,
+    "title": {
+      "ru": "Международный тур",
+      "en": "International tour",
+      "it": "Tour internazionale"
+    },
+    "dates": [
+      {
+        "date": "2023-11-16",
+        "city": "Kazan"
+      },
+      {
+        "date": "2023-11-18",
+        "city": "Samara"
+      },
+      {
+        "date": "2023-11-20",
+        "city": "Saratov"
+      },
+      {
+        "date": "2023-11-22",
+        "city": "Nizhny Novgorod"
+      },
+      {
+        "date": "2023-11-24",
+        "city": "Tashkent"
+      },
+      {
+        "date": "2023-11-27",
+        "city": "Astana"
+      },
+      {
+        "date": "2023-11-29",
+        "city": "Almaty"
+      },
+      {
+        "date": "2023-12-01",
+        "city": "Baku"
+      },
+      {
+        "date": "2023-12-03",
+        "city": "Tbilisi"
+      },
+      {
+        "date": "2023-12-05",
+        "city": "Istanbul"
+      },
+      {
+        "date": "2023-12-07",
+        "city": "Ankara"
+      },
+      {
+        "date": "2023-12-09",
+        "city": "Athens"
+      },
+      {
+        "date": "2023-12-11",
+        "city": "Vienna"
+      }
+    ]
+  }
+]
