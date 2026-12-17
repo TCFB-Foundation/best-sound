@@ -20,11 +20,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Verify source files
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Verify the site builds
         shell: bash
         run: |
-          test -s index.html && test -s lang-en.html && test -s lang-it.html && test -s privacy.html
-          node --check src/showcase.js
+          npm ci
+          npm run build
+          test -s dist/index.html && test -s dist/lang-en.html && test -s dist/lang-it.html && test -s dist/privacy.html
       - name: Verify version selection and repeat runs
         shell: bash
         run: |
@@ -86,11 +91,16 @@ jobs:
           ref: main
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify source files
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Verify the site builds
         shell: bash
         run: |
-          test -s index.html && test -s lang-en.html && test -s lang-it.html && test -s privacy.html
-          node --check src/showcase.js
+          npm ci
+          npm run build
+          test -s dist/index.html && test -s dist/lang-en.html && test -s dist/lang-it.html && test -s dist/privacy.html
       - name: Publish a classified release
         env:
           GH_TOKEN: ${{ github.token }}

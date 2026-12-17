@@ -1,0 +1,47 @@
+[
+  {
+    "id": "safina",
+    "name": "Alessandro Safina",
+    "genre": {
+      "ru": "Опера · Кроссовер",
+      "en": "Opera · Crossover",
+      "it": "Opera · Crossover"
+    },
+    "description": {
+      "ru": "Итальянский тенор с симфоническим оркестром",
+      "en": "Italian tenor with symphony orchestra",
+      "it": "Tenore italiano con orchestra sinfonica"
+    },
+    "order": 1
+  },
+  {
+    "id": "turner",
+    "name": "Joe Lynn Turner",
+    "genre": {
+      "ru": "Rock · Live",
+      "en": "Rock · Live",
+      "it": "Rock · Live"
+    },
+    "description": {
+      "ru": "Рок-вокалист, известный по Rainbow и Deep Purple",
+      "en": "Rock vocalist known for Rainbow and Deep Purple",
+      "it": "Cantante rock noto per Rainbow e Deep Purple"
+    },
+    "order": 2
+  },
+  {
+    "id": "paciotti",
+    "name": "Federico Paciotti",
+    "genre": {
+      "ru": "Opera · Rock",
+      "en": "Opera · Rock",
+      "it": "Opera · Rock"
+    },
+    "description": {
+      "ru": "Итальянский тенор и виртуозный гитарист",
+      "en": "Italian tenor and virtuoso guitarist",
+      "it": "Tenore italiano e chitarrista virtuoso"
+    },
+    "order": 3
+  }
+]

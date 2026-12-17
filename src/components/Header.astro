@@ -1,0 +1,34 @@
+---
+import { languages, pathOf, ui, type Lang } from "../i18n/ui";
+import Brand from "./Brand.astro";
+import Icon from "./Icon.astro";
+interface Props { lang: Lang; hasUpcoming: boolean }
+const { lang, hasUpcoming } = Astro.props;
+const t = ui[lang];
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+<a class="skip" href="#main">{t.skip}</a>
+<header class="nav" id="siteNav">
+  <div class="container nav-inner">
+    <Brand href={base + pathOf[lang]} />
+    <nav class="nav-links" id="navLinks" aria-label={t.menu}>
+      {hasUpcoming && <a href="#upcoming" data-upcoming-link>{t.navUpcoming}</a>}
+      <a href="#artists">{t.navArtists}</a>
+      <a href="#concerts">{t.navArchive}</a>
+      <a href="#gallery">{t.navGallery}</a>
+      <a href="#about">{t.navAbout}</a>
+      <a href="#contacts">{t.navContacts}</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" type="button" id="searchToggle" aria-label={t.search} aria-controls="searchPanel" aria-expanded="false"><Icon name="search" /></button>
+      <div class="lang" role="group" aria-label={t.language}>
+        {languages.map(l => <a href={base + pathOf[l]} class={l === lang ? "current" : ""} lang={l} aria-current={l === lang ? "page" : undefined}>{l.toUpperCase()}</a>)}
+      </div>
+      <button class="menu-button" type="button" id="menuToggle" aria-label={t.menu} aria-controls="navLinks" aria-expanded="false"><Icon name="menu" /></button>
+    </div>
+    <div class="search-panel" id="searchPanel">
+      <input id="siteSearch" type="search" autocomplete="off" placeholder={t.searchPlaceholder} aria-label={t.search} />
+      <div class="search-list" id="searchResults" aria-live="polite"></div>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,41 @@
+---
+import { getImage } from "astro:assets";
+import { ui, type Lang } from "../i18n/ui";
+import { photos } from "../lib/site";
+import Icon from "./Icon.astro";
+interface Props { lang: Lang; genre: string; upcomingTourId?: string | undefined }
+const { lang, genre, upcomingTourId } = Astro.props;
+const t = ui[lang];
+// Mobile art direction: a portrait crop with the face above the title.
+const mobileAvif = await getImage({ src: photos.heroMobile, format: "avif", widths: [480, 800], quality: 60 });
+const mobileWebp = await getImage({ src: photos.heroMobile, format: "webp", widths: [480, 800], quality: 72 });
+const deskAvif = await getImage({ src: photos.heroDesktop, format: "avif", widths: [1280, 1920, 2400], quality: 60 });
+const deskWebp = await getImage({ src: photos.heroDesktop, format: "webp", widths: [1280, 1920, 2400], quality: 72 });
+const fallback = await getImage({ src: photos.heroDesktop, format: "jpg", width: 1920, quality: 75 });
+---
+<section class="hero" id="home">
+  <div class="hero-bg">
+    <picture>
+      <source media="(max-width: 720px)" type="image/avif" srcset={mobileAvif.srcSet.attribute} sizes="100vw" />
+      <source media="(max-width: 720px)" type="image/webp" srcset={mobileWebp.srcSet.attribute} sizes="100vw" />
+      <source type="image/avif" srcset={deskAvif.srcSet.attribute} sizes="100vw" />
+      <source type="image/webp" srcset={deskWebp.srcSet.attribute} sizes="100vw" />
+      <img src={fallback.src} width={fallback.attributes.width} height={fallback.attributes.height} alt="Alessandro Safina" fetchpriority="high" decoding="async" />
+    </picture>
+  </div>
+  <div class="stage-light" id="stageLight" aria-hidden="true"></div>
+  <div class="container hero-content">
+    <div class="hero-copy">
+      <div class="hero-eyebrow">{t.heroKicker}</div>
+      <h1 data-hero-title><span>ALESSANDRO</span><span>SAFINA</span></h1>
+      <div class="hero-hint"><span>{upcomingTourId ? t.heroUpcoming : t.archive}</span><i></i><span>{genre}</span></div>
+      <p class="hero-description">{t.heroDesc}</p>
+      <div class="hero-actions">
+        {upcomingTourId
+          ? <a class="btn btn-light" href="#upcoming"><Icon name="calendar" />{t.discover}</a>
+          : <a class="btn btn-light" href="#concerts"><Icon name="calendar" />{t.archive}</a>}
+        <button type="button" class="btn btn-dark" data-artist="safina"><Icon name="info" />{t.aboutArtist}</button>
+      </div>
+    </div>
+  </div>
+</section>

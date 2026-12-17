@@ -1,0 +1,19 @@
+---
+import { mailto, ui, type Lang } from "../i18n/ui";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+<dialog class="dialog" id="detailsDialog" aria-labelledby="modalTitle">
+  <div class="modal-banner"><img id="modalImage" alt="" /><button class="modal-close" id="modalClose" type="button" aria-label={t.close}>×</button></div>
+  <div class="modal-content">
+    <div class="eyebrow" id="modalMeta"></div>
+    <h2 class="modal-title" id="modalTitle"></h2>
+    <p class="modal-desc" id="modalDesc"></p>
+    <div id="modalDates"></div>
+    <div class="modal-actions">
+      <a class="btn btn-red" id="modalMail" href={mailto("BEST SOUND — Artist booking")}>{t.modalRequest}</a>
+      <button class="btn btn-dark" id="modalDone" type="button">{t.close}</button>
+    </div>
+  </div>
+</dialog>

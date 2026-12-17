@@ -1,82 +1,90 @@
 # BEST SOUND — Concert Agency
 
-Сайт концертного агентства BEST SOUND с кинематографичной структурой каталога: большой экран с артистом, горизонтальные подборки, интерактивный архив гастролей, поиск, карточки артистов и контакты.
+Сайт концертного агентства BEST SOUND: первый экран с артистом, блок ближайших концертов, артисты, архив гастролей с поиском, фотогалерея и контакты. Языки: RU (основной), EN, IT.
 
-## Что нужно прислать для завершения
+Живой сайт: https://tcfb-foundation.github.io/best-sound/
 
-Полный чек-лист исходных материалов, контента, юридических данных и настроек: **[CONTENT_REQUEST.md](./CONTENT_REQUEST.md)**.
+## Документация (первична, код следует за ней)
 
-## Запуск и публикация
+| Документ | Что внутри |
+|---|---|
+| [docs/RAD.md](docs/RAD.md) | Требования BS-R / BS-NF, сценарии SC-BS, use case UC-BS |
+| [docs/test/TCS.md](docs/test/TCS.md) | Тест-кейсы TC-BS-01…14 |
+| [docs/TRACEABILITY.md](docs/TRACEABILITY.md) | Требование → сценарий → use case → тест → код |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Технические решения BS-D |
+| [IMPROVEMENTS.md](IMPROVEMENTS.md) | Список улучшений и их статус |
+| [CONTENT_REQUEST.md](CONTENT_REQUEST.md) | Что нужно получить от агентства |
 
-Это обычный статический сайт без сборщика, npm и серверной части.
+Порядок работы: сначала сценарий, по нему use case, по нему тест-кейс, затем код.
 
-- Русский (основной): `index.html`
-- English: `lang-en.html`
-- Italiano: `lang-it.html`
+## Технологии
 
-Все языки используют один шаблон `src/showcase.js` и одни стили `src/showcase.css`. Это предотвращает расхождение верстки при изменениях.
+- **Astro 7 + TypeScript (strict)**: страницы собираются в статический HTML, тексты видны без JavaScript.
+- **Content collections**: артисты и туры в `src/content/*.json`, схема в `src/content.config.ts`. Ошибка в данных (несуществующая дата, неизвестный город) останавливает сборку.
+- **Изображения**: оригиналы в `src/assets/photos/` (JPEG). При сборке `astro:assets` + sharp создают AVIF и WebP нескольких ширин; браузер выбирает формат и размер сам. Для телефона отдельный вертикальный кадр первого экрана.
+- **GSAP + ScrollTrigger**: появление секций, заголовок первого экрана, счётчики.
+- **Three.js + GLSL**: свет сцены на первом экране (`src/scripts/stage-light.ts`). Загружается отдельным модулем только на экранах от 900 px с WebGL; останавливается, когда первый экран не виден.
+- **Анимации выключаются** системной настройкой «уменьшить движение» или переключателем «Анимации» в подвале (выбор запоминается).
+- **Inter** из `public/assets/fonts/` (OFL), без сторонних запросов.
 
-Локальный просмотр:
+## Разработка
+
+Нужен Node.js 22.12+.
 
 ```bash
-python -m http.server 8000
+npm ci
+npm run dev        # http://localhost:4321/best-sound/
+npm run build      # проверка типов + сборка в dist/
+npm test           # сборка + Playwright (80 проверок: 3 языка × десктоп/телефон)
 ```
 
-Затем открыть `http://localhost:8000/`.
+Перед первым запуском тестов локально: `npx playwright install chromium`.
 
-GitHub Pages: **Settings → Pages → Deploy from a branch → main → /root**. Ожидаемый URL: `https://denis7kom.github.io/best-sound/`.
+## Как обновить афишу или артистов (UC-BS-05)
 
-## Реализовано
+1. Тур: добавить объект в `src/content/tours.json` (`id`, `artist`, `year`, `title` на трёх языках, `dates` с `YYYY-MM-DD` и городом). Новый город сначала добавить в `src/i18n/cities.ts`.
+2. Артист: объект в `src/content/artists.json`, фото в `src/assets/photos/`, связь id → фото в `src/lib/site.ts`.
+3. Открыть PR. CI проверит данные, соберёт сайт и прогонит тесты. После слияния сайт опубликуется.
 
-- Обложка с Alessandro Safina и переходом к подтверждённым проектам.
-- Карточки Alessandro Safina, Joe Lynn Turner, Federico Paciotti.
-- Архив концертных туров с опубликованными датами, городами и деталями во всплывающем окне.
-- Горизонтальные подборки, кнопки прокрутки, поиск артиста/города, мобильная навигация.
-- Официальный слоган BEST SOUND, заявленные преимущества и контакты.
-- Полноценная локализация интерфейса RU / EN / IT в общей структуре.
-- Favicon, Open Graph, sitemap, privacy, LICENSE, SECURITY.md.
-- Уважение системной настройки `prefers-reduced-motion`.
+Тур с датами в будущем показывается в «Ближайших концертах». Прошедшие даты скрываются у посетителя сразу, а в архив тур переходит при следующей сборке (CI пересобирает сайт каждый понедельник).
 
-## Источники и актуальность
+## Публикация
 
-Тексты об агентстве, артисты, концерты и даты подготовлены по публичным материалам [BEST SOUND](https://sound-agency.ru/). Даты 2022–2026 представлены **только как архив**; это не актуальная билетная афиша. Информации о новых продажах билетов сайт не заявляет.
+GitHub Actions (`.github/workflows/deploy.yml`): `npm ci` → `npm run build` → Playwright → деплой `dist/` на GitHub Pages. В **Settings → Pages → Build and deployment → Source** должно быть выбрано **GitHub Actions**.
 
-**Изображения артистов сейчас загружаются с внешних ресурсов**. Использованы фото исполнителей для визуальной сборки:
-- `safina.top/photos/safina-3.jpg`;
-- `bstars.eu/media/djcatalog2/images/item/9/alessandro-safina.1.jpg`;
-- `rockthenight.eu/wp/wp-content/uploads/2023/11/ahat-joe-lynn-turner-7798.jpg`;
-- `vice.com/wp-content/uploads/sites/2/2017/07/1499675776591-FedericoPaciotti1003_phPaoloDeFrancesco-scaled.jpeg`.
+## Фотографии
 
-Изображения **не принадлежат автоматически владельцу этого репозитория**. Перед коммерческим использованием нужно получить права на фотографии или заменить их оригинальными одобренными материалами BEST SOUND, поместить файлы в `assets/` и изменить пути в `src/showcase.js`. Внешняя загрузка изображений также зависит от доступности серверов-источников.
+Взяты с официального сайта [sound-agency.ru](https://sound-agency.ru/) по решению владельца проекта (BS-D01). Перед коммерческой передачей нужно подтвердить у агентства права и авторов.
+
+| Файл в `src/assets/photos/` | Где используется | Исходник на sound-agency.ru |
+| --- | --- | --- |
+| `hero-safina-piano.jpg`, `hero-safina-piano-mobile.jpg` | Первый экран (десктоп / телефон) | `/img/39771648.jpg` |
+| `safina-card.jpg` | Карточка Safina, блок ближайших концертов | `/img/55157365.jpg` |
+| `turner-card.jpg` | Карточка Joe Lynn Turner | `/img/37115371.jpg` |
+| `paciotti-card.jpg` | Карточка и галерея Federico Paciotti | `/img/42207158.jpg` |
+| `turner-stage.jpg` | Галерея | `/img/37115471.jpg` |
+| `safina-orchestra.jpg` | Галерея | `/img/37115308.jpg` |
+| `safina-flowers.jpg` | Галерея | `/img/37115350.jpg` |
+| `safina-bow.jpg` | Блок «Об агентстве» | `/img/37115315.jpg` |
 
 ## Структура
 
 ```text
-index.html
-lang-en.html
-lang-it.html
-privacy.html
+docs/                 RAD, TCS, трассировка, решения
+public/               favicon, og-preview, шрифты, robots.txt, sitemap.xml
 src/
-  showcase.js       # общий контент, локализация, интерактивность
-  showcase.css      # новая дизайн-система
-assets/
-  favicon.svg
-  og-preview.svg
-LICENSE
-SECURITY.md
-README.md
+  content/            artists.json, tours.json (данные)
+  content.config.ts   схема данных
+  i18n/               тексты интерфейса RU/EN/IT, названия городов
+  lib/site.ts         загрузка данных, фото, деление на ближайшие и архив
+  components/         Header, Hero, Upcoming, ArtistCard, TourCard, Gallery, About, Contacts, Footer, DetailsDialog
+  layouts/Layout.astro
+  pages/              index, lang-en, lang-it, privacy (адреса как раньше: /lang-en.html и т. д.)
+  scripts/            main.ts (меню, поиск, окна), upcoming.ts, motion.ts (GSAP), stage-light.ts (Three.js/GLSL)
+  styles/global.css
+tests/                smoke.spec.ts (TC-BS-01…14), serve.mjs
 ```
-
-Старые `src/styles.css`, `src/production.css`, `src/official.css`, `assets/logo.svg` пока сохранены в репозитории для истории, но основной сайт их не подключает.
 
 ## Права и безопасность
 
-В репозитории действует `LICENSE` с формулировкой **All rights reserved**; доступность исходного кода не даёт разрешения на копирование и перепродажу. Сообщения об уязвимостях — согласно `SECURITY.md`. Сторонние материалы защищены правами их авторов и не охватываются лицензией проекта.
-
-## Перед коммерческой передачей
-
-1. Заменить внешние фотографии на разрешённые материалы заказчика.
-2. Проверить фактическую доступность и права на все медиа и логотипы.
-3. Добавить актуальные туры/афишу, только после подтверждения организатором.
-4. Утвердить реквизиты и юридически проверить политику обработки данных.
-5. Провести визуальную проверку страниц на мобильных и больших экранах.
+`LICENSE`: **All rights reserved**. Уязвимости — по `SECURITY.md`. Сторонние материалы (фото, шрифт Inter по OFL) принадлежат их авторам.
