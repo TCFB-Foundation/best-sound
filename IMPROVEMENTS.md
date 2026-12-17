@@ -2,6 +2,12 @@
 
 These are proposed improvements for the existing multilingual concert-agency website.
 
+## Status (Dec 2026)
+- Done: artist photos moved from third-party hotlinks to `assets/photos/` (from sound-agency.ru; rights still to confirm).
+- Done: Inter self-hosted; WebP images (~400 KB total); separate portrait hero crop for phones.
+- Done: browser smoke test `tests/smoke.cjs` (3 languages × desktop/phone, search, cards, dialogs, keyboard, focus return, mobile menu).
+- Done: responsive header, touch targets, focus and Escape handling checked by the smoke test.
+
 ## High priority
 - Replace externally hosted artist photographs with approved assets or confirm usage rights and hosting terms, as described in CONTENT_REQUEST.md and the README.
 - Verify contact details, privacy information and client-approved content before commercial handover.

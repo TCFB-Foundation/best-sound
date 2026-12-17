@@ -7,10 +7,15 @@ if(!["ru","en","it"].includes(lang))lang="ru";
 var locale={ru:"ru-RU",en:"en-GB",it:"it-IT"}[lang];
 var links={ru:"./index.html",en:"./lang-en.html",it:"./lang-it.html"};
 var photo={
-safina:"https://safina.top/photos/safina-3.jpg",
-safinaPortrait:"https://bstars.eu/media/djcatalog2/images/item/9/alessandro-safina.1.jpg",
-turner:"https://rockthenight.eu/wp/wp-content/uploads/2023/11/ahat-joe-lynn-turner-7798.jpg",
-paciotti:"https://www.vice.com/wp-content/uploads/sites/2/2017/07/1499675776591-FedericoPaciotti1003_phPaoloDeFrancesco-scaled.jpeg"
+hero:"./assets/photos/hero-safina-piano.webp",
+heroMobile:"./assets/photos/hero-safina-piano-mobile.webp",
+safina:"./assets/photos/safina-card.webp",
+turner:"./assets/photos/turner-card.webp",
+paciotti:"./assets/photos/paciotti-card.webp",
+turnerStage:"./assets/photos/turner-stage.webp",
+safinaOrchestra:"./assets/photos/safina-orchestra.webp",
+safinaFlowers:"./assets/photos/safina-flowers.webp",
+safinaBow:"./assets/photos/safina-bow.webp"
 };
 var tr={
 ru:{
@@ -20,7 +25,7 @@ genre:"Опера · Кроссовер",archive:"Архив гастролей"
 stripe:"КОНЦЕРТНЫЕ ПРОЕКТЫ BEST SOUND",stripeEnd:"ИСКУССТВО ЖИВОГО ЗВУКА",
 artistsTitle:"Артисты BEST SOUND",artistsInfo:"Музыканты, представленные в проектах агентства",archiveTitle:"Архив концертов",archiveInfo:"Подтверждённые события прошлых лет",
 galleryTitle:"Фотогалерея артистов",galleryInfo:"Фотографии исполнителей BEST SOUND",feature:"КОНЦЕРТНОЕ АГЕНТСТВО",featureTitle:"Наши концерты — произведение искусства.",
-featureDesc:"Более 20 лет опыта. Концерты с мировыми звёздами, широкая география и тысячи зрителей — именно так BEST SOUND описывает свою работу.",
+featureDesc:"Более 20 лет опыта. Концерты с мировыми звёздами, широкая география и десятки тысяч зрителей — именно так BEST SOUND описывает свою работу.",
 source:"Официальный сайт агентства",statYears:"лет опыта",statEvents:"успешных событий",statAudience:"довольных зрителей",
 contactEyebrow:"СВЯЗАТЬСЯ С НАМИ",contactTitle:"Создадим следующий концерт вместе",contactText:"Для организации выступления, сотрудничества и запросов артистов свяжитесь с командой BEST SOUND.",
 email:"Электронная почта",messengers:"WhatsApp",rights:"Все права защищены",privacy:"Политика обработки данных",
@@ -36,7 +41,7 @@ genre:"Opera · Crossover",archive:"Tour archive",discover:"Explore projects",ab
 stripe:"BEST SOUND CONCERT PROJECTS",stripeEnd:"THE ART OF LIVE MUSIC",
 artistsTitle:"BEST SOUND artists",artistsInfo:"Performers featured in the agency's concert projects",archiveTitle:"Concert archive",archiveInfo:"Published events from previous years",
 galleryTitle:"Artist gallery",galleryInfo:"Photographs of BEST SOUND performers",feature:"CONCERT AGENCY",featureTitle:"Our concerts are works of art.",
-featureDesc:"Over 20 years of experience. Concerts with international stars, a wide touring geography and thousands of spectators — as described by BEST SOUND.",
+featureDesc:"Over 20 years of experience. Concerts with international stars, a wide touring geography and tens of thousands of spectators — as described by BEST SOUND.",
 source:"Agency website",statYears:"years of experience",statEvents:"successful events",statAudience:"satisfied spectators",
 contactEyebrow:"GET IN TOUCH",contactTitle:"Let's create the next show",contactText:"Contact BEST SOUND for artist booking, concert production and partnerships.",
 email:"Email",messengers:"WhatsApp",rights:"All rights reserved",privacy:"Privacy policy",
@@ -52,7 +57,7 @@ genre:"Opera · Crossover",archive:"Archivio tournée",discover:"Esplora i proge
 stripe:"PROGETTI CONCERTISTICI BEST SOUND",stripeEnd:"L'ARTE DELLA MUSICA DAL VIVO",
 artistsTitle:"Artisti BEST SOUND",artistsInfo:"Musicisti dei progetti concertistici dell'agenzia",archiveTitle:"Archivio concerti",archiveInfo:"Eventi pubblicati degli anni passati",
 galleryTitle:"Galleria degli artisti",galleryInfo:"Fotografie degli artisti BEST SOUND",feature:"AGENZIA DI CONCERTI",featureTitle:"I nostri concerti sono opere d'arte.",
-featureDesc:"Oltre 20 anni di esperienza. Concerti con star internazionali, tournée in numerosi Paesi e migliaia di spettatori: così BEST SOUND presenta la propria attività.",
+featureDesc:"Oltre 20 anni di esperienza. Concerti con star internazionali, tournée in numerosi Paesi e decine di migliaia di spettatori: così BEST SOUND presenta la propria attività.",
 source:"Sito ufficiale dell'agenzia",statYears:"anni di esperienza",statEvents:"eventi di successo",statAudience:"spettatori soddisfatti",
 contactEyebrow:"CONTATTACI",contactTitle:"Creiamo insieme il prossimo concerto",contactText:"Contatta BEST SOUND per artist booking, produzione concerti e collaborazioni.",
 email:"Email",messengers:"WhatsApp",rights:"Tutti i diritti riservati",privacy:"Informativa privacy",
@@ -69,7 +74,7 @@ var cityTr={
 var lid={ru:0,en:1,it:2}[lang];function city(name){return cityTr[name]?cityTr[name][lid]:name}
 function spots(str){return str.trim().split("|").map(function(part){var a=part.split(":");return {date:a[0],city:a[1]}})}
 var artists=[
-{id:"safina",name:"Alessandro Safina",img:photo.safinaPortrait,genre:0,description:t.artistDesc[0]},
+{id:"safina",name:"Alessandro Safina",img:photo.safina,genre:0,description:t.artistDesc[0]},
 {id:"turner",name:"Joe Lynn Turner",img:photo.turner,genre:1,description:t.artistDesc[1]},
 {id:"paciotti",name:"Federico Paciotti",img:photo.paciotti,genre:2,description:t.artistDesc[2]}
 ];
@@ -93,7 +98,7 @@ function initials(name){return name.split(" ").map(function(w){return w.charAt(0
 function artistCard(a){return '<button class="artist-card" type="button" data-artist="'+a.id+'" data-initials="'+initials(a.name)+'" aria-label="'+t.seeDetails+': '+a.name+'"><img src="'+a.img+'" alt="'+a.name+'" loading="lazy" decoding="async"><span class="round-plus" aria-hidden="true">+</span><span class="card-content"><span class="card-overline">'+tagLabel(a.genre)+'</span><span class="card-title">'+a.name+'</span><span class="card-desc">'+a.description+'</span></span></button>'}
 function tourCard(a){return '<button class="tour-card" type="button" data-tour="'+a.id+'" aria-label="'+t.seeDetails+': '+a.name+' '+a.year+'"><span class="tour-year">'+a.year+'</span><span class="tour-artist">'+a.region+'</span><span class="tour-name">'+a.name+'</span><span class="tour-city">'+a.dates.length+' '+cityUnit(a.dates.length)+'</span><span class="tour-arrow" aria-hidden="true">↗</span></button>'}
 function sectionHead(title,subtitle,scrollId){return '<div class="section-head"><div><h2 class="section-title">'+title+'</h2><p class="section-intro">'+subtitle+'</p></div>'+(scrollId?'<div class="row-arrows"><button type="button" data-scroll="'+scrollId+'" data-dir="-1" aria-label="Previous">‹</button><button type="button" data-scroll="'+scrollId+'" data-dir="1" aria-label="Next">›</button></div>':'')+'</div>'}
-var gallery=[{artist:"safina",img:photo.safina},{artist:"safina",img:photo.safinaPortrait},{artist:"turner",img:photo.turner},{artist:"paciotti",img:photo.paciotti}];
+var gallery=[{artist:"turner",img:photo.turnerStage},{artist:"safina",img:photo.safinaOrchestra},{artist:"paciotti",img:photo.paciotti},{artist:"safina",img:photo.safinaFlowers}];
 function galleryItem(g){var a=artists.find(function(x){return x.id===g.artist});return '<button class="gallery-item" type="button" data-artist="'+a.id+'" data-initials="'+initials(a.name)+'" aria-label="'+t.seeDetails+': '+a.name+'"><img src="'+g.img+'" alt="'+a.name+'" loading="lazy" decoding="async"><span class="gallery-caption">'+a.name+'</span></button>'}
 function cityUnit(n){if(lang!=="ru")return t.cityCount;var v=n%100,k=n%10;return v>=11&&v<=14?"городов":k===1?"город":k>=2&&k<=4?"города":"городов"}
 function safeMail(subject){return 'mailto:BESTJU@YANDEX.RU?subject='+encodeURIComponent(subject)}
@@ -108,7 +113,7 @@ root.innerHTML =
 '<button class="menu-button" type="button" id="menuToggle" aria-label="'+t.menu+'" aria-expanded="false">'+iconMenu+'</button></div>'+
 '<div class="search-panel" id="searchPanel"><input id="siteSearch" type="search" autocomplete="off" placeholder="'+t.searchPlaceholder+'" aria-label="'+t.search+'"><div class="search-list" id="searchResults"></div></div>'+
 '</div></header>'+
-'<section class="hero" id="home"><div class="hero-bg"><img src="'+photo.safina+'" alt="Alessandro Safina" fetchpriority="high"></div>'+
+'<section class="hero" id="home"><div class="hero-bg"><picture><source media="(max-width:720px)" srcset="'+photo.heroMobile+'"><img src="'+photo.hero+'" alt="Alessandro Safina" fetchpriority="high"></picture></div>'+
 '<div class="container hero-content"><div class="hero-copy"><div class="hero-eyebrow">'+t.heroKicker+'</div><h1><span>ALESSANDRO</span><span>SAFINA</span></h1>'+
 '<div class="hero-hint"><span>2026</span><i></i><span>'+t.genre+'</span><i></i><span>'+t.archive+'</span></div>'+
 '<p class="hero-description">'+t.heroDesc+'</p><div class="hero-actions">'+
@@ -119,8 +124,8 @@ root.innerHTML =
 '<section class="section" id="concerts">'+sectionHead(t.archiveTitle,t.archiveInfo,"tourScroller")+'<div class="scroller" id="tourScroller">'+tours.map(tourCard).join("")+'</div></section>'+
 '<section class="section" id="gallery">'+sectionHead(t.galleryTitle,t.galleryInfo)+
 '<div class="gallery-grid">'+gallery.map(galleryItem).join("")+'</div></section>'+
-'<section class="section" id="about"><div class="editorial"><div class="editorial-image"><img loading="lazy" decoding="async" src="'+photo.safina+'" alt="Alessandro Safina"></div><div class="editorial-copy"><div class="eyebrow">'+t.feature+'</div><h2>'+t.featureTitle+'</h2><p>'+t.featureDesc+'</p><a class="text-link" href="https://sound-agency.ru/" target="_blank" rel="noopener noreferrer">'+t.source+' ↗</a></div></div>'+
-'<div class="metrics"><div class="metric"><strong>20+</strong><span>'+t.statYears+'</span></div><div class="metric"><strong>100+</strong><span>'+t.statEvents+'</span></div><div class="metric"><strong>1000+</strong><span>'+t.statAudience+'</span></div></div></section></main>'+
+'<section class="section" id="about"><div class="editorial"><div class="editorial-image"><img loading="lazy" decoding="async" src="'+photo.safinaBow+'" alt="Alessandro Safina"></div><div class="editorial-copy"><div class="eyebrow">'+t.feature+'</div><h2>'+t.featureTitle+'</h2><p>'+t.featureDesc+'</p><a class="text-link" href="https://sound-agency.ru/" target="_blank" rel="noopener noreferrer">'+t.source+' ↗</a></div></div>'+
+'<div class="metrics"><div class="metric"><strong>20+</strong><span>'+t.statYears+'</span></div><div class="metric"><strong>100+</strong><span>'+t.statEvents+'</span></div><div class="metric"><strong>50000+</strong><span>'+t.statAudience+'</span></div></div></section></main>'+
 '<section class="contacts" id="contacts"><div class="container contacts-inner"><div><div class="eyebrow">'+t.contactEyebrow+'</div><h2>'+t.contactTitle+'</h2><p>'+t.contactText+'</p><a class="btn btn-red" href="'+safeMail("BEST SOUND — Request")+'">'+t.modalRequest+' ↗</a></div><div class="contact-links">'+
 '<a class="contact-tile" href="mailto:BESTJU@YANDEX.RU"><small>'+t.email+'</small><strong>BESTJU@YANDEX.RU ↗</strong></a>'+
 '<a class="contact-tile" href="https://wa.me/79269115740" target="_blank" rel="noopener noreferrer"><small>'+t.messengers+'</small><strong>+7 (926) 911-57-40 ↗</strong></a>'+

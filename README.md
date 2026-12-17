@@ -45,13 +45,30 @@ GitHub Pages: **Settings → Pages → Deploy from a branch → main → /root**
 
 Тексты об агентстве, артисты, концерты и даты подготовлены по публичным материалам [BEST SOUND](https://sound-agency.ru/). Даты 2022–2026 представлены **только как архив**; это не актуальная билетная афиша. Информации о новых продажах билетов сайт не заявляет.
 
-**Изображения артистов сейчас загружаются с внешних ресурсов**. Использованы фото исполнителей для визуальной сборки:
-- `safina.top/photos/safina-3.jpg`;
-- `bstars.eu/media/djcatalog2/images/item/9/alessandro-safina.1.jpg`;
-- `rockthenight.eu/wp/wp-content/uploads/2023/11/ahat-joe-lynn-turner-7798.jpg`;
-- `vice.com/wp-content/uploads/sites/2/2017/07/1499675776591-FedericoPaciotti1003_phPaoloDeFrancesco-scaled.jpeg`.
+**Фотографии артистов хранятся в репозитории** (`assets/photos/`, WebP). Они взяты с официального сайта агентства [sound-agency.ru](https://sound-agency.ru/) по указанию владельца проекта, обрезаны под макет и сжаты (все фото вместе около 400 КБ). Внешние хотлинки больше не используются, поэтому сайт не зависит от чужих серверов. Перед коммерческой передачей нужно подтвердить у агентства права и авторов снимков.
 
-Изображения **не принадлежат автоматически владельцу этого репозитория**. Перед коммерческим использованием нужно получить права на фотографии или заменить их оригинальными одобренными материалами BEST SOUND, поместить файлы в `assets/` и изменить пути в `src/showcase.js`. Внешняя загрузка изображений также зависит от доступности серверов-источников.
+| Файл | Где используется | Исходник на sound-agency.ru |
+| --- | --- | --- |
+| `hero-safina-piano.webp`, `hero-safina-piano-mobile.webp` | Первый экран (десктоп / телефон) | `/img/39771648.jpg` |
+| `safina-card.webp` | Карточка Alessandro Safina | `/img/55157365.jpg` |
+| `turner-card.webp` | Карточка Joe Lynn Turner | `/img/37115371.jpg` |
+| `paciotti-card.webp` | Карточка и галерея Federico Paciotti | `/img/42207158.jpg` |
+| `turner-stage.webp` | Галерея | `/img/37115471.jpg` |
+| `safina-orchestra.webp` | Галерея | `/img/37115308.jpg` |
+| `safina-flowers.webp` | Галерея | `/img/37115350.jpg` |
+| `safina-bow.webp` | Блок «Об агентстве» | `/img/37115315.jpg` |
+
+**Шрифт Inter** подключён из репозитория (`assets/fonts/`, вариативный WOFF2, наборы latin, latin-ext, cyrillic) из пакета `@fontsource-variable/inter` 5.3.2. Лицензия SIL Open Font License, текст в `assets/fonts/OFL.txt`.
+
+## Проверка (smoke-тест)
+
+`tests/smoke.cjs` проверяет три языка на десктопе и телефоне: заголовки, отсутствие горизонтального скролла и битых картинок, загрузку Inter, поиск, открытие и закрытие окон с клавиатуры, возврат фокуса, мобильное меню, skip-ссылку и ошибки JS.
+
+```bash
+python -m http.server 8000
+npm i -g playwright && npx playwright install chromium   # один раз
+node tests/smoke.cjs http://localhost:8000/
+```
 
 ## Структура
 
@@ -64,8 +81,12 @@ src/
   showcase.js       # общий контент, локализация, интерактивность
   showcase.css      # новая дизайн-система
 assets/
+  photos/           # фото артистов (WebP)
+  fonts/            # Inter + лицензия OFL
   favicon.svg
   og-preview.svg
+tests/
+  smoke.cjs         # smoke-тест Playwright
 LICENSE
 SECURITY.md
 README.md
@@ -79,7 +100,7 @@ README.md
 
 ## Перед коммерческой передачей
 
-1. Заменить внешние фотографии на разрешённые материалы заказчика.
+1. Подтвердить у агентства права и авторов фотографий из `assets/photos/`.
 2. Проверить фактическую доступность и права на все медиа и логотипы.
 3. Добавить актуальные туры/афишу, только после подтверждения организатором.
 4. Утвердить реквизиты и юридически проверить политику обработки данных.
