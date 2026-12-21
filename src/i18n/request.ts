@@ -3,7 +3,7 @@ import type { Lang } from "./ui";
 /** BS-R37, BS-R38: text of the request form. */
 export const requestText = {
   ru: {
-    eyebrow: "Заявка", title: "Оставить заявку", text: "Чем точнее дата, город и бюджет, тем предметнее будет ответ агентства.",
+    eyebrow: "Связь с организаторами", title: "Расскажите, какой концерт вы хотите", steps: ["Заполните форму: хватит имени и телефона или почты.", "Организаторы прочитают заявку и напишут или позвонят вам.", "Вместе обсудите артиста, дату и условия."], errOffline: "Нет сети. Всё, что вы ввели, осталось на странице: отправьте заявку, когда появится связь.", text: "Чем точнее дата, город и бюджет, тем предметнее будет ответ агентства.",
     name: "Имя", phone: "Телефон", email: "Почта", contactHint: "Нужен телефон или почта",
     artist: "Артист", anyArtist: "Пока не выбрал", city: "Город", date: "Желаемая дата", type: "Тип события",
     types: ["Корпоратив", "Свадьба", "Фестиваль", "Городской праздник", "Частное мероприятие", "Другое"],
@@ -17,7 +17,7 @@ export const requestText = {
     errCheck: "Не удалось проверить, что вы человек. Попробуйте ещё раз."
   },
   en: {
-    eyebrow: "Request", title: "Send a request", text: "The clearer the date, city and budget, the more specific our answer.",
+    eyebrow: "Talk to the organisers", title: "Tell us what concert you have in mind", steps: ["Fill in the form: a name and a phone or email are enough.", "The organisers read your request and write or call you.", "Together you discuss the artist, the date and the terms."], errOffline: "You are offline. Everything you typed is still on the page: send it once you are back online.", text: "The clearer the date, city and budget, the more specific our answer.",
     name: "Name", phone: "Phone", email: "Email", contactHint: "Phone or email is required",
     artist: "Artist", anyArtist: "Not chosen yet", city: "City", date: "Preferred date", type: "Event type",
     types: ["Corporate event", "Wedding", "Festival", "City celebration", "Private event", "Other"],
@@ -31,7 +31,7 @@ export const requestText = {
     errCheck: "We could not confirm you are a human. Please try again."
   },
   it: {
-    eyebrow: "Richiesta", title: "Invia una richiesta", text: "Più precisi sono data, città e budget, più concreta sarà la risposta.",
+    eyebrow: "Parlate con gli organizzatori", title: "Raccontateci il concerto che desiderate", steps: ["Compilate il modulo: bastano il nome e un telefono o un'email.", "Gli organizzatori leggono la richiesta e vi scrivono o vi chiamano.", "Insieme parlate dell'artista, della data e delle condizioni."], errOffline: "Siete offline. Quello che avete scritto resta nella pagina: inviatelo quando torna la rete.", text: "Più precisi sono data, città e budget, più concreta sarà la risposta.",
     name: "Nome", phone: "Telefono", email: "Email", contactHint: "Servono telefono o email",
     artist: "Artista", anyArtist: "Non ancora scelto", city: "Città", date: "Data desiderata", type: "Tipo di evento",
     types: ["Evento aziendale", "Matrimonio", "Festival", "Festa cittadina", "Evento privato", "Altro"],

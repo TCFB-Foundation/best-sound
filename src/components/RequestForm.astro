@@ -1,19 +1,21 @@
 ---
 import { CONTACT, type Lang } from "../i18n/ui";
 import { requestText } from "../i18n/request";
+import Contacts from "./Contacts.astro";
 import { TURNSTILE_SITE_KEY } from "../lib/supabase";
 interface Props { lang: Lang; artists: { id: string; name: string }[] }
 const { lang, artists } = Astro.props;
 const r = requestText[lang];
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
-const payload = JSON.stringify({ lang, ok: r.ok, errName: r.errName, errContact: r.errContact, errEmail: r.errEmail, errConsent: r.errConsent, errLimit: r.errLimit, errDown: r.errDown, errCheck: r.errCheck, sending: r.sending, send: r.send, email: CONTACT.email });
+const payload = JSON.stringify({ lang, ok: r.ok, errName: r.errName, errContact: r.errContact, errEmail: r.errEmail, errConsent: r.errConsent, errLimit: r.errLimit, errDown: r.errDown, errCheck: r.errCheck, errOffline: r.errOffline, sending: r.sending, send: r.send, email: CONTACT.email });
 ---
 <section class="request" id="request" aria-labelledby="requestTitle">
   <div class="container request-inner" data-reveal>
     <div class="request-copy">
       <div class="eyebrow">{r.eyebrow}</div>
-      <h2 id="requestTitle">{r.title}</h2>
+      <h2 id="requestTitle" tabindex="-1">{r.title}</h2>
       <p>{r.text}</p>
+      <ol class="request-steps">{r.steps.map(x => <li>{x}</li>)}</ol>
     </div>
     <form class="request-form" id="requestForm" novalidate data-config={payload}>
       <div class="field"><label for="rfName">{r.name} *</label><input id="rfName" name="name" autocomplete="name" maxlength="120" required /><small class="err" data-err="name" role="alert"></small></div>
@@ -42,6 +44,7 @@ const payload = JSON.stringify({ lang, ok: r.ok, errName: r.errName, errContact:
       <button class="btn btn-red" type="submit" id="rfSend">{r.send}</button>
       <p class="rf-status" id="rfStatus" role="status" aria-live="polite"></p>
     </form>
+    <Contacts lang={lang} />
   </div>
   <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </section>

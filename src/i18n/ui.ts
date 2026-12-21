@@ -21,8 +21,8 @@ const ru = {
   feature: "Концертное агентство", featureTitle: "Наши концерты — произведение искусства.",
   featureDesc: "Мы привозим оперных и рок-музыкантов не только в столицы. В наших маршрутах есть Псков, Кострома, Ессентуки и Геленджик.",
   source: "Официальный сайт агентства", statYears: "лет опыта", statEvents: "успешных событий", statAudience: "довольных зрителей",
-  contactEyebrow: "Связаться с нами", contactTitle: "Прямая связь с агентством",
-  contactText: "Партнёрам, площадкам и прессе удобнее написать напрямую: на почту или в WhatsApp.",
+  contactTitle: "Удобнее написать самим?",
+  contactText: "Партнёрам, площадкам и прессе отвечаем по тем же адресам.",
   email: "Электронная почта", messengers: "WhatsApp", rights: "Все права защищены", privacy: "Политика обработки данных", adminLink: "Вход для админа",
   modalArchive: "Архив выступлений", modalBio: "Биография", modalSource: "Источники", modalListen: "С чего начать слушать", modalRequest: "Запросить артиста", modalDates: "Даты и города", close: "Закрыть",
   search: "Поиск", searchPlaceholder: "Поиск артиста или города", searchEmpty: "Совпадений не найдено",
@@ -33,7 +33,8 @@ const ru = {
   slidesLabel: "Смена фото", photoN: "Фото",
   timelineTitle: "Хроника", timelineInfo: "Чем запомнился каждый сезон",
   view: "Вид", viewTitle: "Оформление", accent: "Акцентный цвет", accentRed: "Красный", accentGold: "Золото", accentTeal: "Бирюза",
-  motion: "Анимации", motionOn: "вкл", motionOff: "выкл", language: "Язык"
+  motion: "Анимации", motionOn: "вкл", motionOff: "выкл", language: "Язык",
+  ctaTalk: "Обсудить концерт", ctaRequest: "Оставить заявку", bandTitle: "Хотите такой вечер в своём городе?", bandText: "Расскажите о городе, дате и площадке. Дальше разговор продолжат организаторы.", waText: "Здравствуйте! Хочу обсудить концерт.", install: "Установить", installHelp: "Чтобы поставить сайт на экран: нажмите «Поделиться» в браузере и выберите «На экран „Домой“».", offline: "Нет сети. Афиша и биографии доступны, заявку можно отправить, когда появится связь.", updateReady: "Вышла новая версия сайта", updateBtn: "Обновить"
 };
 type Dict = typeof ru;
 
@@ -53,8 +54,8 @@ const en: Dict = {
   feature: "Concert agency", featureTitle: "Our concerts are works of art.",
   featureDesc: "We bring opera and rock musicians beyond the capitals too. Our routes include Pskov, Kostroma, Essentuki and Gelendzhik.",
   source: "Agency website", statYears: "years of experience", statEvents: "successful events", statAudience: "satisfied spectators",
-  contactEyebrow: "Get in touch", contactTitle: "Reach the agency directly",
-  contactText: "Partners, venues and press are welcome to write directly, by email or WhatsApp.",
+  contactTitle: "Prefer to write yourself?",
+  contactText: "Partners, venues and press can use the same addresses.",
   email: "Email", messengers: "WhatsApp", rights: "All rights reserved", privacy: "Privacy policy", adminLink: "Admin sign-in",
   modalArchive: "Performance archive", modalBio: "Biography", modalSource: "Sources", modalListen: "Where to start listening", modalRequest: "Request an artist", modalDates: "Dates and cities", close: "Close",
   search: "Search", searchPlaceholder: "Search artists or cities", searchEmpty: "No matching results",
@@ -65,7 +66,8 @@ const en: Dict = {
   slidesLabel: "Photo slideshow", photoN: "Photo",
   timelineTitle: "Chronicle", timelineInfo: "What made each season different",
   view: "View", viewTitle: "Appearance", accent: "Accent colour", accentRed: "Red", accentGold: "Gold", accentTeal: "Teal",
-  motion: "Animations", motionOn: "on", motionOff: "off", language: "Language"
+  motion: "Animations", motionOn: "on", motionOff: "off", language: "Language",
+  ctaTalk: "Discuss a concert", ctaRequest: "Send a request", bandTitle: "Want an evening like this in your city?", bandText: "Tell us the city, the date and the venue. The organisers will take it from there.", waText: "Hello! I would like to discuss a concert.", install: "Install", installHelp: "To put the site on your screen, tap Share in the browser and choose “Add to Home Screen”.", offline: "You are offline. Dates and biographies still open; a request can be sent once you are back online.", updateReady: "A new version of the site is ready", updateBtn: "Update"
 };
 
 const it: Dict = {
@@ -84,8 +86,8 @@ const it: Dict = {
   feature: "Agenzia di concerti", featureTitle: "I nostri concerti sono opere d'arte.",
   featureDesc: "Portiamo musicisti d'opera e rock anche lontano dalle capitali. Nei nostri percorsi ci sono Pskov, Kostroma, Essentuki e Gelendžik.",
   source: "Sito ufficiale dell'agenzia", statYears: "anni di esperienza", statEvents: "eventi di successo", statAudience: "spettatori soddisfatti",
-  contactEyebrow: "Contattaci", contactTitle: "Contatto diretto con l'agenzia",
-  contactText: "Partner, sale e stampa possono scriverci direttamente, via email o WhatsApp.",
+  contactTitle: "Preferite scriverci voi?",
+  contactText: "Partner, sale e stampa possono usare gli stessi recapiti.",
   email: "Email", messengers: "WhatsApp", rights: "Tutti i diritti riservati", privacy: "Informativa privacy", adminLink: "Accesso admin",
   modalArchive: "Archivio esibizioni", modalBio: "Biografia", modalSource: "Fonti", modalListen: "Da dove cominciare l'ascolto", modalRequest: "Richiedi un artista", modalDates: "Date e città", close: "Chiudi",
   search: "Cerca", searchPlaceholder: "Cerca artisti o città", searchEmpty: "Nessun risultato",
@@ -96,7 +98,8 @@ const it: Dict = {
   slidesLabel: "Presentazione di foto", photoN: "Foto",
   timelineTitle: "Cronologia", timelineInfo: "Che cosa ha distinto ogni stagione",
   view: "Aspetto", viewTitle: "Aspetto", accent: "Colore d'accento", accentRed: "Rosso", accentGold: "Oro", accentTeal: "Turchese",
-  motion: "Animazioni", motionOn: "on", motionOff: "off", language: "Lingua"
+  motion: "Animazioni", motionOn: "on", motionOff: "off", language: "Lingua",
+  ctaTalk: "Parliamo di un concerto", ctaRequest: "Invia una richiesta", bandTitle: "Volete una serata così nella vostra città?", bandText: "Diteci città, data e sala. Al resto della conversazione pensano gli organizzatori.", waText: "Buongiorno! Vorrei parlare di un concerto.", install: "Installa", installHelp: "Per avere il sito sulla schermata: toccate Condividi nel browser e scegliete «Aggiungi alla schermata Home».", offline: "Siete offline. Date e biografie restano disponibili; la richiesta si può inviare al ritorno della rete.", updateReady: "È pronta una nuova versione del sito", updateBtn: "Aggiorna"
 };
 
 export const ui: Record<Lang, Dict> = { ru, en, it };
@@ -126,4 +129,9 @@ export const CONTACT = { email: "BESTJU@YANDEX.RU", whatsapp: "79269115740", pho
 
 export function mailto(subject: string): string {
   return `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}`;
+}
+
+/** WhatsApp chat with the agency and a first line already typed. */
+export function whatsapp(text: string): string {
+  return `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(text)}`;
 }

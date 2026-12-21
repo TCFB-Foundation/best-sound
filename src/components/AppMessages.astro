@@ -1,0 +1,11 @@
+---
+import { ui, type Lang } from "../i18n/ui";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+<!-- BS-R51, BS-R52: messages of the installed site. src/scripts/pwa.ts shows them. -->
+<div class="app-messages" role="status" aria-live="polite">
+  <div class="app-message" id="offlineChip" hidden>{t.offline}</div>
+  <div class="app-message" id="updateToast" hidden><span>{t.updateReady}</span><button type="button" class="btn btn-light" id="updateBtn">{t.updateBtn}</button></div>
+</div>

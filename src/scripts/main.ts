@@ -6,6 +6,8 @@ import { initGenerative } from "./generative";
 import { initTilt } from "./tilt";
 import { initSlideshows } from "./slideshow";
 import { initVideos } from "./videos";
+import { goToRequest, initCtaBar } from "./cta";
+import { initPwa } from "./pwa";
 import { initRequestForm } from "./request";
 
 const data = JSON.parse($("siteData").textContent ?? "{}") as SiteData;
@@ -17,6 +19,8 @@ const search = $("siteSearch") as HTMLInputElement;
 const results = $("searchResults");
 const dialog = $("detailsDialog") as HTMLDialogElement;
 let lastTrigger: HTMLElement | null = null;
+let dialogArtist = "";
+let toRequest = false;
 
 // --- Header -------------------------------------------------------------
 const updateNav = () => nav.classList.toggle("scrolled", window.scrollY > 30);
@@ -55,7 +59,6 @@ search.addEventListener("input", renderSearch);
 const artistName = (id: string) => data.artists.find(a => a.id === id)?.name ?? id;
 
 // --- Details dialog (UC-BS-03) --------------------------------------------
-const mail = (subject: string) => `mailto:BESTJU@YANDEX.RU?subject=${encodeURIComponent(subject)}`;
 /** BS-R34: biography, recordings to start with and the sources; hidden for tours. */
 function renderBio(artist?: SiteData["artists"][number]) {
   const box = $("modalBio");
@@ -70,7 +73,7 @@ function renderBio(artist?: SiteData["artists"][number]) {
 function openDetail(kind: "tour" | "artist", id: string, trigger: HTMLElement) {
   setSearch(false);
   const meta = $("modalMeta"), title = $("modalTitle"), desc = $("modalDesc"), dates = $("modalDates");
-  const image = $("modalImage") as HTMLImageElement, mailLink = $("modalMail") as HTMLAnchorElement;
+  const image = $("modalImage") as HTMLImageElement;
   let artistId = id;
   if (kind === "tour") {
     const tour = data.tours.find(x => x.id === id);
@@ -94,7 +97,7 @@ function openDetail(kind: "tour" | "artist", id: string, trigger: HTMLElement) {
   image.src = (kind === "tour" ? data.tourImages[id] : undefined) ?? data.images[artistId] ?? "";
   image.style.objectPosition = (kind === "tour" ? data.focus.tours[id] : undefined) ?? data.focus.artists[artistId] ?? "50% 30%";
   image.alt = name;
-  mailLink.href = mail(`BEST SOUND — ${name}`);
+  dialogArtist = artistId;
   lastTrigger = trigger;
   morph(trigger, () => dialog.showModal(), "open");
 }
@@ -116,12 +119,14 @@ function morph(trigger: HTMLElement | null, change: () => void, dir: "open" | "c
 }
 function closeDialog() { morph(lastTrigger, () => dialog.close(), "close"); }
 dialog.addEventListener("close", () => {
+  if (toRequest) { toRequest = false; lastTrigger = null; goToRequest(dialogArtist); return; }
   const back = lastTrigger && lastTrigger.isConnected && lastTrigger.offsetParent !== null ? lastTrigger : searchToggle;
   back.focus();
   lastTrigger = null;
 });
 $("modalClose").addEventListener("click", closeDialog);
 $("modalDone").addEventListener("click", closeDialog);
+$("modalRequest").addEventListener("click", e => { e.preventDefault(); toRequest = true; dialog.close(); });
 dialog.addEventListener("click", e => { if (e.target === dialog) closeDialog(); });
 
 // --- Global clicks and keys -------------------------------------------
@@ -170,3 +175,5 @@ initGenerative();
 initTilt();
 initSlideshows();
 initVideos();
+initCtaBar();
+initPwa();

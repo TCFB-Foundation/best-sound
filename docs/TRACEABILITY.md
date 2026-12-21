@@ -65,5 +65,10 @@
 | BS-R45 | SC-BS-24 | UC-BS-22 | TC-BS-64, TC-BS-67, TC-BS-68 | `src/scripts/admin.ts`, `src/pages/admin.astro`, `supabase/migrations/20261221_003_admin_delete.sql` |
 | BS-R46 | SC-BS-25 | UC-BS-23 | TC-BS-69 | `src/pages/privacy.astro` |
 | BS-R47 | SC-BS-26 | UC-BS-15 | TC-BS-70 | `src/i18n/ui.ts`, `src/i18n/chronicle.ts`, `src/content/artists.json`, `src/components/Timeline.astro` |
+| BS-R48 | SC-BS-27 | UC-BS-24 | TC-BS-71, TC-BS-72 | `src/components/Hero.astro`, `Header.astro`, `CtaBar.astro`, `CtaBand.astro`, `src/scripts/cta.ts` |
+| BS-R49 | SC-BS-27 | UC-BS-24 | TC-BS-73 | `src/components/RequestForm.astro`, `Contacts.astro`, `Home.astro` |
+| BS-R50 | SC-BS-28 | UC-BS-25 | TC-BS-74, TC-BS-75 | `src/pages/[manifest].webmanifest.ts`, `public/assets/pwa/`, `src/scripts/pwa.ts` |
+| BS-R51 | SC-BS-28 | UC-BS-25 | TC-BS-76 | `pwa/sw.js`, `pwa/integration.mjs`, `src/scripts/request.ts` |
+| BS-R52 | SC-BS-28 | UC-BS-25 | TC-BS-77 | `pwa/sw.js`, `src/scripts/pwa.ts` |
 | BS-NF10 | SC-BS-20, SC-BS-21 | — | TC-BS-55, TC-BS-62 | все этапы |
 | BS-NF11 | SC-BS-20 | UC-BS-17 | TC-BS-63 | `src/scripts/request.ts` (сообщение и почта агентства), данные сайта из JSON при сборке |

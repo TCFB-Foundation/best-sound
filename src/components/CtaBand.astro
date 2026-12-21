@@ -1,0 +1,10 @@
+---
+import { ui, type Lang } from "../i18n/ui";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+<aside class="cta-band" id="ctaBand" data-reveal>
+  <div><h2>{t.bandTitle}</h2><p>{t.bandText}</p></div>
+  <a class="btn btn-red" href="#request">{t.ctaTalk}</a>
+</aside>

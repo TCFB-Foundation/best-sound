@@ -1,0 +1,11 @@
+---
+import { ui, whatsapp, type Lang } from "../i18n/ui";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+<!-- BS-R48: the request button stays at hand on narrow screens. src/scripts/cta.ts shows and hides the bar. -->
+<div class="cta-bar" id="ctaBar" inert>
+  <a class="btn btn-red" href="#request">{t.ctaRequest}</a>
+  <a class="btn btn-dark" href={whatsapp(t.waText)} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+</div>

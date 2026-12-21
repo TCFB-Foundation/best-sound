@@ -379,7 +379,7 @@ test("TC-BS-51 compact menu with five items", async ({ page }, info) => {
   await page.goto("./");
   const links = page.locator("#navLinks a");
   const hrefs = await links.evaluateAll(as => as.map(a => (a as HTMLAnchorElement).getAttribute("href")));
-  expect(hrefs.filter(h => h !== "#upcoming")).toEqual(["#artists", "#concerts", "#gallery", "#contacts"]);
+  expect(hrefs.filter(h => h !== "#upcoming")).toEqual(["#artists", "#gallery", "#concerts", "#contacts"]);
   expect(hrefs.length).toBeLessThanOrEqual(5);
   if (info.project.name === "desktop") {
     const tops = await links.evaluateAll(as => new Set(as.map(a => Math.round(a.getBoundingClientRect().top))).size);

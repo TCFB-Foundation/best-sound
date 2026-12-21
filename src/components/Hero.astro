@@ -40,10 +40,10 @@ const fallback = await getImage({ src: photos.heroDesktop, format: "jpg", width:
       <div class="hero-hint"><span>{upcomingTourId ? t.heroUpcoming : t.archive}</span><i></i><span>{genre}</span></div>
       <p class="hero-description">{t.heroDesc}</p>
       <div class="hero-actions">
+        <a class="btn btn-red" href="#request">{t.ctaTalk}</a>
         {upcomingTourId
           ? <a class="btn btn-light" href="#upcoming"><Icon name="calendar" />{t.discover}</a>
           : <a class="btn btn-light" href="#concerts"><Icon name="calendar" />{t.archive}</a>}
-        <button type="button" class="btn btn-dark" data-artist="safina"><Icon name="info" />{t.aboutArtist}</button>
       </div>
     </div>
   </div>

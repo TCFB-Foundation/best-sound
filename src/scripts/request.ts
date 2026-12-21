@@ -5,7 +5,7 @@
  */
 import { SUPABASE_KEY, SUPABASE_URL } from "../lib/supabase";
 
-type Config = { lang: string; ok: string; errName: string; errContact: string; errEmail: string; errConsent: string; errLimit: string; errDown: string; errCheck: string; sending: string; send: string; email: string };
+type Config = { lang: string; ok: string; errName: string; errContact: string; errEmail: string; errConsent: string; errLimit: string; errDown: string; errCheck: string; errOffline: string; sending: string; send: string; email: string };
 
 export function initRequestForm(): void {
   const form = document.getElementById("requestForm") as HTMLFormElement | null;
@@ -16,6 +16,16 @@ export function initRequestForm(): void {
   const val = (n: string): string => (form.elements.namedItem(n) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement).value.trim();
   const orNull = (n: string): string | null => val(n) || null;
   const setErr = (key: string, msg: string) => { const el = form.querySelector<HTMLElement>(`[data-err="${key}"]`); if (el) el.textContent = msg; };
+
+  // The page was opened offline: load the human check when the network returns.
+  window.addEventListener("online", () => {
+    const check = document.querySelector<HTMLScriptElement>('script[src*="challenges.cloudflare.com"]');
+    if (!check || "turnstile" in window) return;
+    const again = document.createElement("script");
+    again.src = check.src;
+    again.async = true;
+    check.replaceWith(again);
+  });
 
   form.addEventListener("submit", async ev => {
     ev.preventDefault();
@@ -31,6 +41,8 @@ export function initRequestForm(): void {
     if (bad) { form.querySelector<HTMLElement>("[data-err]:not(:empty)")?.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
 
     if (val("website")) { form.reset(); status.textContent = cfg.ok; status.classList.add("is-ok"); return; } // trap: fake success
+
+    if (!navigator.onLine) { status.textContent = cfg.errOffline; status.classList.add("is-err"); return; } // BS-R51
 
     const token = (form.querySelector('[name="cf-turnstile-response"]') as HTMLInputElement | null)?.value ?? "";
     if (!token) { setErr("check", cfg.errCheck); return; }

@@ -1,19 +1,15 @@
 ---
-import { CONTACT, ui, type Lang } from "../i18n/ui";
+import { CONTACT, ui, whatsapp, type Lang } from "../i18n/ui";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang];
 ---
-<section class="contacts" id="contacts">
-  <div class="container contacts-inner" data-reveal>
-    <div>
-      <div class="eyebrow">{t.contactEyebrow}</div>
-      <h2>{t.contactTitle}</h2>
-      <p>{t.contactText}</p>
-    </div>
-    <div class="contact-links">
-      <a class="contact-tile" href={`mailto:${CONTACT.email}`}><small>{t.email}</small><strong>{CONTACT.email} ↗</strong></a>
-      <a class="contact-tile" href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener noreferrer"><small>{t.messengers}</small><strong>{CONTACT.phone} ↗</strong></a>
-    </div>
+<!-- BS-R49: direct contacts live next to the request form. -->
+<div class="contacts" id="contacts">
+  <h3>{t.contactTitle}</h3>
+  <p>{t.contactText}</p>
+  <div class="contact-links">
+    <a class="contact-tile" href={whatsapp(t.waText)} target="_blank" rel="noopener noreferrer"><small>{t.messengers}</small><strong>{CONTACT.phone} ↗</strong></a>
+    <a class="contact-tile" href={`mailto:${CONTACT.email}`}><small>{t.email}</small><strong>{CONTACT.email} ↗</strong></a>
   </div>
-</section>
+</div>
