@@ -42,7 +42,7 @@ html[data-motion=off] .slide{transition:none}
 .contacts small{font-size:12px}
 
 /* --- Round "+" on artist cards: a drawn cross, exactly centred (BS-R30) -- */
-.round-plus{font-size:0;line-height:0;position:absolute}
+.round-plus{font-size:0;line-height:0;position:absolute;right:auto;left:16px}
 .round-plus::before,.round-plus::after{content:"";position:absolute;left:50%;top:50%;width:15px;height:2px;border-radius:1px;background:#fff;translate:-50% -50%}
 .round-plus::after{width:2px;height:15px}
 
@@ -68,3 +68,10 @@ html[data-motion=off] .video-grid[data-ready] .video-card{opacity:1;transform:no
 html:not([data-motion=off]) .video-card.is-playing .eq i{animation:bs-eq 1s ease-in-out infinite alternate}
 .eq i:nth-child(2){animation-delay:-.3s!important}.eq i:nth-child(3){animation-delay:-.6s!important}.eq i:nth-child(4){animation-delay:-.15s!important}
 @keyframes bs-eq{0%{transform:scaleY(.2)}100%{transform:scaleY(1)}}
+
+/* --- Sound button for the intro clip (BS-R31) ------------------------- */
+.sound-fab{position:fixed;left:16px;bottom:16px;z-index:60;min-height:44px;display:inline-flex;align-items:center;gap:9px;padding:8px 18px 8px 14px;border-radius:999px;border:1px solid var(--glass-line);background:rgba(10,10,12,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font-size:13px;font-weight:700}
+.sound-fab[hidden]{display:none}
+.sound-fab[aria-pressed=true]{border-color:var(--red)}
+.sound-fab[aria-pressed=true] span:first-child{color:var(--accent-text)}
+.sound-fab:hover{background:rgba(10,10,12,.9)}

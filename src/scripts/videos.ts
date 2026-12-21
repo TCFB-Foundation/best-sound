@@ -6,6 +6,48 @@ const root = document.documentElement;
 const motionOn = (): boolean => root.dataset.motion !== "off";
 const saveData = (): boolean => Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
 
+let introActive = false;
+
+/** BS-R31: the Istanbul clip plays with sound as the page opens; if the browser refuses, the first gesture unlocks it. */
+function startIntro(cards: HTMLElement[]): void {
+  const video = document.querySelector<HTMLVideoElement>("video[data-intro]");
+  const fab = document.getElementById("soundFab");
+  if (!video || !fab || !motionOn() || saveData()) return;
+  const text = fab.querySelector("[data-sound-text]");
+  const sync = () => {
+    fab.setAttribute("aria-pressed", String(!video.muted && !video.paused));
+    if (text) text.textContent = !video.muted && !video.paused ? fab.dataset.on ?? "" : fab.dataset.off ?? "";
+  };
+  const unlock = () => {
+    video.muted = false;
+    void video.play().then(sync).catch(sync);
+    off();
+  };
+  const events = ["pointerdown", "keydown", "touchend"] as const;
+  const off = () => events.forEach(ev => window.removeEventListener(ev, unlock));
+  introActive = true;
+  fab.hidden = false;
+  video.muted = false;
+  video.volume = 0.8;
+  video.play().then(() => { off(); sync(); }).catch(() => {
+    video.muted = true;
+    void video.play().catch(() => { /* poster stays */ });
+    events.forEach(ev => window.addEventListener(ev, unlock, { once: false, passive: true }));
+    sync();
+  });
+  fab.addEventListener("click", ev => {
+    ev.stopPropagation();
+    if (video.paused || video.muted) { video.muted = false; void video.play().then(sync).catch(sync); }
+    else { video.muted = true; }
+    off();
+    sync();
+  });
+  video.addEventListener("volumechange", sync);
+  video.addEventListener("play", sync);
+  video.addEventListener("pause", sync);
+  void cards;
+}
+
 export function initVideos(): void {
   const grid = document.getElementById("videoGrid");
   if (!grid) return;
@@ -20,6 +62,8 @@ export function initVideos(): void {
     void video.play().catch(() => { /* the browser refused autoplay: the poster and controls remain */ });
   };
 
+  startIntro(cards);
+
   const reveal = new IntersectionObserver(entries => {
     for (const e of entries) if (e.isIntersecting) { e.target.querySelector(".video-card")?.classList.add("is-in"); reveal.unobserve(e.target); }
   }, { threshold: 0.15 });
@@ -29,6 +73,7 @@ export function initVideos(): void {
       const card = e.target.querySelector<HTMLElement>(".video-card")!;
       const video = card.querySelector("video");
       if (!video) continue;
+      if (video.hasAttribute("data-intro") && introActive) continue; // keeps playing while scrolling
       if (e.isIntersecting) play(card, video);
       else video.pause();
     }
