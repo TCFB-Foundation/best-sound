@@ -15,3 +15,32 @@ html.bs-morph::view-transition-new(root) { animation: none; }
 
 /* BS-R36: five menu items fit in one row. */
 .nav-links { gap: 26px; }
+
+/* BS-R37: request form. */
+.request { padding: clamp(32px, 6vw, 72px) 0; background: #101114; border-top: 1px solid var(--glass-line, #2b2c33); }
+.request-inner { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(24px, 5vw, 64px); align-items: start; }
+.request-copy h2 { margin: 6px 0 10px; font-size: clamp(24px, 3vw, 36px); letter-spacing: -.03em; }
+.request-copy p { margin: 0; color: #a7a8b1; max-width: 36ch; }
+.request-form { display: grid; gap: 14px; }
+.field { display: grid; gap: 6px; min-width: 0; }
+.field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; }
+.field label { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: #c3c5cc; }
+.request-form :is(input:not([type=checkbox]), select, textarea) {
+  box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 8px;
+  border: 1px solid #3a3b43; background: #18191d; color: #fff; font: inherit; font-size: 16px;
+}
+.request-form textarea { min-height: 96px; resize: vertical; }
+.request-form :is(input, select, textarea):focus-visible { outline: 2px solid var(--red); outline-offset: 1px; border-color: transparent; }
+.consent { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: #c3c5cc; }
+.consent input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--red); }
+.consent a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.hint { color: #8c8d94; font-size: 12px; margin-top: -8px; }
+.err { color: #ff8a8f; font-size: 13px; min-height: 0; }
+.err:empty { display: none; }
+.rf-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.rf-status { margin: 0; font-size: 14px; min-height: 1.4em; }
+.rf-status.is-ok { color: #7ddc9a; }
+.rf-status.is-err { color: #ff8a8f; }
+.request-form .btn { justify-self: start; }
+.request-form .btn:disabled { opacity: .6; cursor: progress; }
+@media (max-width: 760px) { .request-inner { grid-template-columns: 1fr; } }

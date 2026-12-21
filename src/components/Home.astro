@@ -13,6 +13,7 @@ import About from "./About.astro";
 import Geography from "./Geography.astro";
 import Timeline from "./Timeline.astro";
 import Contacts from "./Contacts.astro";
+import RequestForm from "./RequestForm.astro";
 import Footer from "./Footer.astro";
 import DetailsDialog from "./DetailsDialog.astro";
 import { pathOf, ui, type Lang } from "../i18n/ui";
@@ -58,6 +59,7 @@ const data = JSON.stringify({ ...clientData, images: dialogImages, tourImages, u
     <Videos lang={lang} />
     <About lang={lang} stats={stats} />
   </main>
+  <RequestForm lang={lang} artists={artists.map(a => ({ id: a.id, name: a.name }))} />
   <Contacts lang={lang} />
   <Footer lang={lang} />
   <DetailsDialog lang={lang} />
