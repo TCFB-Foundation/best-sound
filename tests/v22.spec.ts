@@ -271,3 +271,34 @@ test("TC-BS-43 link preview image is a 1200x630 JPEG with absolute URLs", async 
   expect(res.status()).toBe(200);
   expect(res.headers()["content-type"]).toContain("image/jpeg");
 });
+
+/** TC-BS-44, TC-BS-45 · BS-NF09 · UC-BS-14: heavy effects are off on phones and stay on desktop. */
+test("TC-BS-44/45 heavy effects follow the screen", async ({ page }, info) => {
+  await page.goto("./");
+  await page.locator(".tour-cover img").first().waitFor({ state: "attached" });
+  const s = await page.evaluate(() => {
+    const css = (sel: string, prop: string, pseudo?: string) => {
+      const el = document.querySelector(sel);
+      return el ? getComputedStyle(el, pseudo)[prop as never] as string : "missing";
+    };
+    return {
+      grain: css("body", "display", "::after"),
+      glass: css(".artist-card .card-content", "backdropFilter"),
+      cover: css(".tour-cover img", "filter"),
+      heroAnim: css(".hero-bg img", "animationName"),
+      h1Anim: css(".hero h1", "animationName")
+    };
+  });
+  if (info.project.name === "phone") {
+    expect(s.grain).toBe("none");
+    expect(s.glass).toBe("none");
+    expect(s.cover).not.toContain("url(");
+    expect(s.heroAnim).toBe("none");
+    expect(s.h1Anim).toBe("none");
+  } else {
+    expect(s.grain).toBe("block");
+    expect(s.cover).toContain("url(");
+    expect(s.heroAnim).toContain("bs-hero-drift");
+    expect(s.h1Anim).toContain("bs-weight");
+  }
+});

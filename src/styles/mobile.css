@@ -1,0 +1,21 @@
+/* BS-NF09 / UC-BS-14: лёгкий режим для телефонов.
+   Эффекты ниже заставляют слабый GPU перерисовывать экран при каждом кадре прокрутки.
+   Включается на узких и сенсорных экранах; на десктопе с мышью ничего не меняется. */
+@media (max-width: 899px), (hover: none) and (pointer: coarse) {
+  /* Зерно поверх всей страницы: SVG-фильтр + режим смешивания на весь экран. */
+  body::after { display: none; }
+
+  /* Размытие стекла под липкими и прокручиваемыми слоями. Фон делаем плотнее, чтобы читалось так же. */
+  .nav.scrolled, .nav.open { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .artist-card .card-content { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(10, 10, 12, .62); }
+  .gallery-caption { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(10, 10, 12, .62); }
+  .dialog, .view-panel { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(24, 25, 29, .96); }
+
+  /* SVG-фильтр на каждой обложке тура: заменяем лёгким CSS-фильтром, который считается один раз. */
+  .tour-cover img { filter: grayscale(.55) contrast(1.05) brightness(.9); }
+  .tour-card:hover .tour-cover img, .tour-card:focus-visible .tour-cover img { filter: none; }
+
+  /* Анимации по прокрутке, которые каждый кадр меняют крупную картинку или вес шрифта. */
+  html:not([data-motion=off]) .hero-bg img,
+  html:not([data-motion=off]) .hero h1 { animation: none; }
+}
