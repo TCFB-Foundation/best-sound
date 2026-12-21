@@ -3,7 +3,12 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 /** TC-BS-52…54, 56, 62, 63 · BS-R37…R39, BS-NF10, BS-NF11 · UC-BS-17. The database is mocked: tests never create real requests. */
-const DB = "**/rest/v1/requests";
+const DB = "**/functions/v1/verify-request";
+/** Turnstile is stubbed offline: the widget adds a hidden token field, as the real one does. */
+const TURNSTILE_STUB = `document.querySelectorAll(".cf-turnstile").forEach(el => { const i = document.createElement("input"); i.type = "hidden"; i.name = "cf-turnstile-response"; i.value = "test-token"; el.appendChild(i); });`;
+async function stubTurnstile(page: Page) {
+  await page.route("**/challenges.cloudflare.com/**", route => route.fulfill({ status: 200, contentType: "application/javascript", body: TURNSTILE_STUB }));
+}
 const pages = ["./", "lang-en.html", "lang-it.html"] as const;
 
 async function fill(page: Page, over: Record<string, string> = {}) {
@@ -17,7 +22,8 @@ test.describe("request form", () => {
   for (const path of pages) {
     test(`TC-BS-52 sends a request on ${path}`, async ({ page }) => {
       const sent: Record<string, unknown>[] = [];
-      await page.route(DB, async route => { sent.push(route.request().postDataJSON()); await route.fulfill({ status: 201, body: "" }); });
+      await stubTurnstile(page);
+      await page.route(DB, async route => { sent.push(route.request().postDataJSON().row); await route.fulfill({ status: 201, body: "" }); });
       await page.goto(path);
       await fill(page);
       await page.locator("#requestForm .consent input").check();
@@ -31,6 +37,7 @@ test.describe("request form", () => {
 
   test("TC-BS-53 validation messages, nothing sent", async ({ page }) => {
     let calls = 0;
+    await stubTurnstile(page);
     await page.route(DB, async route => { calls++; await route.fulfill({ status: 201, body: "" }); });
     await page.goto("./");
     const consent = page.locator("#requestForm .consent input");
@@ -47,6 +54,7 @@ test.describe("request form", () => {
 
   test("TC-BS-54 no consent, no request, policy link nearby", async ({ page }) => {
     let calls = 0;
+    await stubTurnstile(page);
     await page.route(DB, async route => { calls++; await route.fulfill({ status: 201, body: "" }); });
     await page.goto("./");
     await fill(page);
@@ -58,6 +66,7 @@ test.describe("request form", () => {
 
   test("TC-BS-56 hidden trap gets a fake success and sends nothing", async ({ page }) => {
     let calls = 0;
+    await stubTurnstile(page);
     await page.route(DB, async route => { calls++; await route.fulfill({ status: 201, body: "" }); });
     await page.goto("./");
     await fill(page);
@@ -69,6 +78,7 @@ test.describe("request form", () => {
   });
 
   test("TC-BS-56 rate limit message", async ({ page }) => {
+    await stubTurnstile(page);
     await page.route(DB, route => route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ message: "rate_limit" }) }));
     await page.goto("./");
     await fill(page);
@@ -77,7 +87,20 @@ test.describe("request form", () => {
     await expect(page.locator("#rfStatus.is-err")).toContainText("Слишком много");
   });
 
+  test("TC-BS-56b no token: nothing is sent, check message shows", async ({ page }) => {
+    let calls = 0;
+    await page.route("**/challenges.cloudflare.com/**", route => route.fulfill({ status: 200, contentType: "application/javascript", body: "" }));
+    await page.route(DB, async route => { calls++; await route.fulfill({ status: 201, body: "" }); });
+    await page.goto("./");
+    await fill(page);
+    await page.locator("#requestForm .consent input").check();
+    await page.locator("#rfSend").click();
+    await expect(page.locator('[data-err="check"]')).not.toBeEmpty();
+    expect(calls).toBe(0);
+  });
+
   test("TC-BS-63 database down: site works, form shows the agency email", async ({ page }) => {
+    await stubTurnstile(page);
     await page.route("**/*.supabase.co/**", route => route.abort());
     await page.goto("./");
     await expect(page.locator(".artist-card").first()).toBeVisible();
