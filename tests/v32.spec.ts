@@ -100,6 +100,34 @@ test("TC-BS-75b install hint on iPhone", async ({ browser, baseURL }) => {
   await context.close();
 });
 
+/** TC-BS-78 · BS-R53: the face on the first photo is whole and clear of the title. */
+test("TC-BS-78 the face is not cut", async ({ page }, info) => {
+  const sizes = info.project.name === "phone" ? [[320, 640], [360, 740], [390, 844]] : [[768, 1024], [1024, 768], [1440, 900], [1920, 1080]];
+  for (const [width, height] of sizes as [number, number][]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("./");
+    const m = await page.evaluate(() => {
+      const img = document.querySelector<HTMLImageElement>("#heroSlides picture img")!;
+      const box = img.getBoundingClientRect(), css = getComputedStyle(img);
+      const [px, py] = css.objectPosition.split(" ").map(v => parseFloat(v) / 100) as [number, number];
+      const scale = Math.max(box.width / 2400, box.height / 1350);
+      const x = (v: number) => box.left + (box.width - 2400 * scale) * px + v * scale, y = (v: number) => box.top + (box.height - 1350 * scale) * py + v * scale;
+      // The profile in the 2400x1350 photo: from the ear to the nose, from the hair to the chin.
+      // Letters only: the lines of the title are blocks wider than their text.
+      const title: DOMRect[] = [], walk = document.createTreeWalker(document.querySelector(".hero h1")!, NodeFilter.SHOW_TEXT);
+      while (walk.nextNode()) { const range = document.createRange(); range.selectNodeContents(walk.currentNode); title.push(...range.getClientRects()); }
+      const face = { left: x(1230), right: x(1630), top: y(310), bottom: y(1000) };
+      return { face, frame: { left: box.left, right: box.right, bottom: box.bottom }, covered: title.some(t => t.left < face.right && t.right > face.left && t.top < face.bottom - 12 && t.bottom > face.top) };
+    });
+    const at = `${width}x${height}`;
+    expect(m.face.left, at).toBeGreaterThan(Math.max(0, m.frame.left));
+    expect(m.face.right, at).toBeLessThan(Math.min(width, m.frame.right));
+    expect(m.face.top, at).toBeGreaterThan(60);
+    expect(m.face.bottom, at).toBeLessThan(Math.min(height, m.frame.bottom));
+    expect(m.covered, at).toBe(false);
+  }
+});
+
 const controlled = (page: Page) => page.waitForFunction(() => navigator.serviceWorker.controller?.state === "activated");
 
 test.describe("with the service worker", () => {

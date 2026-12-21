@@ -70,5 +70,7 @@
 | BS-R50 | SC-BS-28 | UC-BS-25 | TC-BS-74, TC-BS-75 | `src/pages/[manifest].webmanifest.ts`, `public/assets/pwa/`, `src/scripts/pwa.ts` |
 | BS-R51 | SC-BS-28 | UC-BS-25 | TC-BS-76 | `pwa/sw.js`, `pwa/integration.mjs`, `src/scripts/request.ts` |
 | BS-R52 | SC-BS-28 | UC-BS-25 | TC-BS-77 | `pwa/sw.js`, `src/scripts/pwa.ts` |
+| BS-R53 | SC-BS-01 | UC-BS-01 | TC-BS-78 | `src/components/Hero.astro`, `src/styles/v23.css` |
+| BS-R54 | SC-BS-29 | UC-BS-18, UC-BS-22 | TC-BS-79 | `src/scripts/admin.ts`, `src/styles/admin.css` |
 | BS-NF10 | SC-BS-20, SC-BS-21 | — | TC-BS-55, TC-BS-62 | все этапы |
 | BS-NF11 | SC-BS-20 | UC-BS-17 | TC-BS-63 | `src/scripts/request.ts` (сообщение и почта агентства), данные сайта из JSON при сборке |

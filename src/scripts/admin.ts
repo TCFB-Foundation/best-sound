@@ -18,6 +18,9 @@ let filter = "all";
 let isAdmin = false;
 /** Unsaved edits by request id: they survive filtering, search and automatic refresh. */
 const drafts = new Map<string, { status: string; note: string }>();
+/** BS-R54: on a phone the card is short and opens on tap; wide screens show everything at once. */
+const narrow = matchMedia("(max-width: 720px)");
+const opened = new Set<string>();
 const COLUMNS = "id,created_at,name,phone,email,artist,city,event_date,event_type,budget,comment,lang,status,admin_note";
 const SUBJECT: Record<string, string> = { ru: "Ваша заявка в BEST SOUND", en: "Your request to BEST SOUND", it: "La vostra richiesta a BEST SOUND" };
 const DOWN = "База сейчас не отвечает. Попробуйте ещё раз.";
@@ -131,6 +134,10 @@ function card(row: Row): HTMLLIElement {
   head.append(el("h2", row.name), badge);
   const created = new Date(row.created_at).toLocaleString("ru-RU", { dateStyle: "medium", timeStyle: "short" });
   item.append(head, el("p", `Получена ${created}`, "admin-date"));
+  const brief = el("div", "", "admin-brief");
+  brief.append(el("p", [row.city, row.event_date && day(row.event_date), row.artist && (artistName.get(row.artist) ?? row.artist)].filter(Boolean).join(" · ")));
+  if (row.comment) brief.append(el("p", row.comment, "admin-quote"));
+  item.append(brief);
   const facts = el("dl");
   const fields: [string, string | HTMLElement | null][] = [
     ["Телефон", row.phone && link(`tel:${row.phone.replace(/[^\d+]/g, "")}`, row.phone)],
@@ -154,7 +161,8 @@ function card(row: Row): HTMLLIElement {
     a.rel = "noopener noreferrer";
     reply.append(a);
   }
-  if (row.email) reply.append(link(`mailto:${encodeURIComponent(row.email)}?subject=${encodeURIComponent(SUBJECT[row.lang] ?? SUBJECT.ru!)}`, "Ответить письмом"));
+  if (row.phone) reply.append(link(`tel:${row.phone.replace(/[^\d+]/g, "")}`, "Позвонить"));
+  if (row.email) reply.append(link(`mailto:${encodeURIComponent(row.email)}?subject=${encodeURIComponent(SUBJECT[row.lang] ?? SUBJECT.ru!)}`, "Письмо"));
   reply.hidden = !reply.childElementCount;
 
   const draft = drafts.get(row.id);
@@ -212,7 +220,7 @@ function card(row: Row): HTMLLIElement {
   confirm.setAttribute("role", "group");
   confirm.setAttribute("aria-label", "Подтверждение удаления");
   confirm.append(el("p", "Удалить заявку навсегда? Вернуть её будет нельзя."), yes, no);
-  const ask = (open: boolean) => { confirm.hidden = !open; actions.hidden = open; (open ? no : removeButton).focus(); };
+  const ask = (open: boolean) => { confirm.hidden = !open; actions.hidden = open; removeButton.hidden = open; (open ? no : removeButton).focus(); };
   removeButton.addEventListener("click", () => ask(true));
   no.addEventListener("click", () => ask(false));
   yes.addEventListener("click", async () => {
@@ -232,8 +240,12 @@ function card(row: Row): HTMLLIElement {
       yes.disabled = false;
     }
   });
-  actions.append(saveButton, removeButton);
-  item.append(facts, reply, statusLabel, noteLabel, actions, confirm, result);
+  actions.append(saveButton);
+  const more = el("details", "", "admin-more");
+  more.append(el("summary", "Вся заявка и заметка"), facts, noteLabel, removeButton);
+  more.open = !narrow.matches || opened.has(row.id) || Boolean(draft);
+  more.addEventListener("toggle", () => { if (narrow.matches) opened[more.open ? "add" : "delete"](row.id); });
+  item.append(reply, statusLabel, more, actions, confirm, result);
   return item;
 }
 
@@ -362,6 +374,7 @@ export function initAdmin() {
   $("adSearch").addEventListener("input", renderList);
   $("adSort").addEventListener("change", renderList);
   $("adCsv").addEventListener("click", downloadCsv);
+  narrow.addEventListener("change", () => { if (isAdmin && !$("adList").contains(document.activeElement)) renderList(); });
   setInterval(() => void refresh(), 60_000);
   window.addEventListener("beforeunload", event => { if (drafts.size) event.preventDefault(); });
   $("adReload").addEventListener("click", () => void showList());

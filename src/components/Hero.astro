@@ -7,9 +7,9 @@ import Icon from "./Icon.astro";
 interface Props { lang: Lang; genre: string; upcomingTourId?: string | undefined }
 const { lang, genre, upcomingTourId } = Astro.props;
 const t = ui[lang];
-// Mobile art direction: a portrait crop with the face above the title.
-const mobileAvif = await getImage({ src: photos.heroMobile, format: "avif", widths: [480, 800], quality: 60 });
-const mobileWebp = await getImage({ src: photos.heroMobile, format: "webp", widths: [480, 800], quality: 72 });
+// BS-R53: phones show the whole head above the title. The photo is 16:9 and about 400 px high there, so 711 px wide.
+const mobileAvif = await getImage({ src: photos.heroDesktop, format: "avif", widths: [800, 1280, 1600], quality: 60 });
+const mobileWebp = await getImage({ src: photos.heroDesktop, format: "webp", widths: [800, 1280, 1600], quality: 72 });
 const deskAvif = await getImage({ src: photos.heroDesktop, format: "avif", widths: [1280, 1920, 2400], quality: 60 });
 const deskWebp = await getImage({ src: photos.heroDesktop, format: "webp", widths: [1280, 1920, 2400], quality: 72 });
 const fallback = await getImage({ src: photos.heroDesktop, format: "jpg", width: 1920, quality: 75 });
@@ -17,14 +17,14 @@ const fallback = await getImage({ src: photos.heroDesktop, format: "jpg", width:
 <section class="hero" id="home">
   <div class="hero-bg" id="heroSlides" data-slideshow data-interval="6500">
     <picture>
-      <source media="(max-width: 720px)" type="image/avif" srcset={mobileAvif.srcSet.attribute} sizes="100vw" />
-      <source media="(max-width: 720px)" type="image/webp" srcset={mobileWebp.srcSet.attribute} sizes="100vw" />
+      <source media="(max-width: 720px)" type="image/avif" srcset={mobileAvif.srcSet.attribute} sizes="711px" />
+      <source media="(max-width: 720px)" type="image/webp" srcset={mobileWebp.srcSet.attribute} sizes="711px" />
       <source type="image/avif" srcset={deskAvif.srcSet.attribute} sizes="100vw" />
       <source type="image/webp" srcset={deskWebp.srcSet.attribute} sizes="100vw" />
       <img class="slide is-current" src={fallback.src} width={fallback.attributes.width} height={fallback.attributes.height} alt="Alessandro Safina" fetchpriority="high" decoding="async" />
     </picture>
     {heroSlides.map(sl => (
-      <Picture class="slide" src={photoOf(sl.file)} formats={["avif", "webp"]} widths={[1280, 1920]} sizes="100vw" quality={60} alt="" loading="lazy" decoding="async" style={`object-position:${sl.focus}`} />
+      <Picture class="slide" src={photoOf(sl.file)} formats={["avif", "webp"]} widths={[800, 1280, 1920]} sizes="(max-width: 720px) 711px, 100vw" quality={60} alt="" loading="lazy" decoding="async" style={`object-position:${sl.focus}`} />
     ))}
   </div>
   <div class="container hero-controls" data-slide-controls hidden>

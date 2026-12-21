@@ -5,11 +5,10 @@ import { cityCount, formatDate, langIndex, type Lang } from "../i18n/ui";
 
 import { assertUniquePhotos, photoOf } from "./photos";
 import heroDesktop from "../assets/photos/hero-safina-piano.jpg";
-import heroMobile from "../assets/photos/hero-safina-piano-mobile.jpg";
 
 export type ArtistId = CollectionEntry<"tours">["data"]["artist"];
 
-export const photos = { heroDesktop, heroMobile, about: photoOf("safina-bow.jpg") };
+export const photos = { heroDesktop, about: photoOf("safina-bow.jpg") };
 /** Artist card photos. Each file is used by one card only (BS-R11). */
 export const artistFile: Record<ArtistId, string> = { safina: "safina-card.jpg", turner: "turner-card.jpg", paciotti: "paciotti-card.jpg" };
 export const artistPhoto: Record<ArtistId, ImageMetadata> = {

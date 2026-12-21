@@ -10,6 +10,9 @@ const row = {
 };
 const LINK = "admin.html#access_token=a&refresh_token=r&expires_in=3600&token_type=bearer";
 
+/** On a phone the note and "Удалить" are inside the closed part of the card (BS-R54). */
+const unfold = (page: Page) => page.locator(".admin-more").first().evaluate(d => { (d as HTMLDetailsElement).open = true; });
+
 async function mock(page: Page, isAdmin: boolean, rows: object[] = [row]) {
   const calls: { method: string; url: string; body: string | null }[] = [];
   await page.route(/supabase\.co\/(auth|rest)\//, async route => {
@@ -40,6 +43,7 @@ test("TC-BS-57 sign in by link, change status and note, sign out", async ({ page
   expect(page.url()).not.toContain("access_token");
 
   await page.selectOption('.admin-card [name="status"]', "in_progress");
+  await unfold(page);
   await page.fill('.admin-card [name="admin_note"]', "перезвонить");
   await page.click(".admin-actions .btn");
   await expect(page.locator(".admin-result")).toHaveText("Сохранено");
@@ -94,7 +98,7 @@ test("TC-BS-66 filter by status, counters, contact links", async ({ page }) => {
   await expect(button("all").locator("b")).toHaveText("2");
   await button("closed").click();
   await expect(page.locator(".admin-card h2")).toHaveText(["Анна"]);
-  await expect(page.locator('.admin-card a[href="tel:+79000000000"]')).toBeVisible();
+  await expect(page.locator('.admin-card a[href="tel:+79000000000"]').first()).toBeVisible();
   await button("new").click();
   await expect(page.locator(".admin-card")).toHaveCount(1);
   await page.selectOption('.admin-card [name="status"]', "in_progress");
@@ -123,6 +127,7 @@ test("TC-BS-67 search, order, draft, reply links and CSV", async ({ page }) => {
   await expect(page.locator(".admin-reply a").first()).toHaveAttribute("href", "https://wa.me/79000000000");
   await expect(page.locator(".admin-reply a").last()).toHaveAttribute("href", /^mailto:.*subject=/);
 
+  await unfold(page);
   await page.fill('.admin-card [name="admin_note"]', "черновик");
   await page.fill("#adSearch", "сочи");
   await expect(names).toHaveText(["=1+1"]);
@@ -140,6 +145,7 @@ test("TC-BS-68 delete asks first and keeps the card on failure", async ({ page }
   const calls = await mock(page, true, three.slice(0, 1));
   await page.goto(LINK);
   const deletes = () => calls.filter(c => c.method === "DELETE").length;
+  await unfold(page);
   await page.click(".admin-remove");
   await page.click(".admin-confirm .btn-dark");
   expect(deletes()).toBe(0);
@@ -163,4 +169,23 @@ test("TC-BS-69 the policy describes what the site really does", async ({ page })
   const text = page.locator("main");
   for (const part of ["форме заявки", "Supabase", "Cloudflare Turnstile", "GitHub Pages", "удалить"]) await expect(text).toContainText(part);
   await expect(text).not.toContainText(/нет встроенной формы|не ведётся собственная база/);
+});
+
+/** TC-BS-79 · BS-R54 · SC-BS-29: the admin on a phone. */
+test("TC-BS-79 the admin is handy on a phone", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone", "phone layout");
+  await mock(page, true, three);
+  await page.goto(LINK);
+  const first = page.locator(".admin-card").first();
+  await expect(first.locator(".admin-brief")).toContainText("Казань · 01.05.2027 · Alessandro Safina");
+  for (const name of ["WhatsApp", "Позвонить", "Письмо"]) await expect(first.getByRole("link", { name, exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(first.locator('[name="admin_note"]')).toBeHidden();
+  await expect(first.locator(".admin-actions .btn")).toBeHidden();
+  await first.locator("summary").click();
+  await expect(first.locator('[name="admin_note"]')).toBeVisible();
+  await first.locator('[name="status"]').selectOption("in_progress");
+  await expect(first.locator(".admin-actions .btn")).toBeVisible();
+  const low = await page.locator(".admin :is(button, select, input, summary, .admin-reply a)").evaluateAll(els => els.filter(e => (e as HTMLElement).offsetParent && e.getBoundingClientRect().height < 43.5).map(e => e.textContent));
+  expect(low).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
 });

@@ -23,7 +23,7 @@ const ogLocale = { ru: "ru_RU", en: "en_GB", it: "it_IT" }[lang];
 
 // Preload the LCP image in the same format/width <Picture> will pick first (AVIF).
 const heroDesk = preloadHero ? await getImage({ src: photos.heroDesktop, format: "avif", widths: [1280, 1920, 2400], quality: 60 }) : null;
-const heroMob = preloadHero ? await getImage({ src: photos.heroMobile, format: "avif", widths: [480, 800], quality: 60 }) : null;
+const heroMob = preloadHero ? await getImage({ src: photos.heroDesktop, format: "avif", widths: [800, 1280, 1600], quality: 60 }) : null;
 ---
 <!doctype html>
 <html lang={lang} data-motion="on">
@@ -59,7 +59,7 @@ const heroMob = preloadHero ? await getImage({ src: photos.heroMobile, format: "
     <link rel="preload" href={`${base}assets/fonts/inter-latin-wght-normal.woff2`} as="font" type="font/woff2" crossorigin />
     {lang === "ru" && <link rel="preload" href={`${base}assets/fonts/inter-cyrillic-wght-normal.woff2`} as="font" type="font/woff2" crossorigin />}
     {heroDesk && <link rel="preload" as="image" imagesrcset={heroDesk.srcSet.attribute} imagesizes="100vw" type="image/avif" media="(min-width: 721px)" fetchpriority="high" />}
-    {heroMob && <link rel="preload" as="image" imagesrcset={heroMob.srcSet.attribute} imagesizes="100vw" type="image/avif" media="(max-width: 720px)" fetchpriority="high" />}
+    {heroMob && <link rel="preload" as="image" imagesrcset={heroMob.srcSet.attribute} imagesizes="711px" type="image/avif" media="(max-width: 720px)" fetchpriority="high" />}
     <script is:inline>
       // BS-R10 / BS-NF03: decide motion before first paint. Stored choice wins over the system setting.
       (function () {

@@ -45,10 +45,40 @@
 .admin-reply a:hover { background: rgba(255, 255, 255, .06); }
 .admin-actions { display: flex; gap: 12px; }
 .admin-actions .btn { flex: 1; }
+.admin-more > * + * { margin-top: 12px; }
+.admin-brief p { margin: 0; line-height: 1.45; overflow-wrap: anywhere; }
+.admin-quote { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: #a7a8b1; }
 .admin-remove { min-height: 44px; padding: 8px 12px; border: 0; background: none; color: #a7a8b1; font: inherit; font-size: 14px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .admin-remove:hover { color: #ff6b72; }
 .admin-confirm { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .admin-confirm p { grid-column: 1 / -1; margin: 0; font-size: 14px; }
+@media (min-width: 721px) {
+  .admin-brief, .admin-more > summary { display: none; }
+}
+/* BS-R54: one hand, one screen. Contacts and status first, the rest opens on tap. */
 @media (max-width: 720px) {
-  .admin-tools { grid-template-columns: 1fr; }   .admin { padding-top: 96px; }
+  .admin { padding: 78px 0 calc(40px + env(safe-area-inset-bottom)); }
+  .admin-top { flex-wrap: nowrap; align-items: center; margin-bottom: 14px; }
+  .admin-top .eyebrow { display: none; }
+  .admin h1 { margin: 0; font-size: 28px; }
+  .admin-bar { gap: 8px; }
+  .admin-bar .btn { padding: 8px 14px; font-size: 13px; }
+  .admin-filters { flex-wrap: nowrap; gap: 6px; margin: 0 -14px 12px; padding: 2px 14px; overflow-x: auto; scrollbar-width: none; }
+  .admin-filters::-webkit-scrollbar { display: none; }
+  .admin-filters button { flex: none; padding: 8px 11px; font-size: 13px; }
+  .admin-tools { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-bottom: 14px; }
+  .admin-tools label { gap: 0; font-size: 0; }
+  .admin-tools label:first-child { grid-column: 1 / -1; }
+  .admin-tools .btn { padding: 8px 16px; font-size: 13px; }
+  .admin-list { gap: 12px; }
+  .admin-card { gap: 10px; padding: 16px; border-left: 3px solid var(--tone); }
+  .admin-reply { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .admin-reply a { justify-content: center; min-height: 48px; padding: 8px; border-radius: 12px; background: #1b1c21; font-weight: 700; }
+  .admin-card > label { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; }
+  .admin-more > summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; color: #c3c5cc; font-size: 14px; cursor: pointer; list-style: none; }
+  .admin-more > summary::-webkit-details-marker { display: none; }
+  .admin-more > summary::after { content: "+"; font-size: 22px; }
+  .admin-more[open] > summary::after { content: "−"; }
+  .admin-actions:has(.btn:disabled) { display: none; }
+  .admin-actions .btn { min-height: 48px; }
 }
