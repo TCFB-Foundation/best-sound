@@ -27,6 +27,10 @@ const ru = {
   modalArchive: "Архив выступлений", modalRequest: "Запросить артиста", modalDates: "Даты и города", close: "Закрыть",
   search: "Поиск", searchPlaceholder: "Поиск артиста или города", searchEmpty: "Совпадений не найдено",
   seeDetails: "Подробнее", skip: "Перейти к содержанию", menu: "Меню", prev: "Назад", next: "Вперёд",
+  factCities: "городов в хронике", factTours: "туров", factConcerts: "концертов в архиве",
+  geoTitle: "География", geoInfo: "Города, где прошли и пройдут концерты", geoCities: "городов",
+  timelineTitle: "Хроника", timelineInfo: "Туры по годам",
+  view: "Вид", viewTitle: "Оформление", accent: "Акцентный цвет", accentRed: "Красный", accentGold: "Золото", accentTeal: "Бирюза",
   motion: "Анимации", motionOn: "вкл", motionOff: "выкл", language: "Язык"
 };
 type Dict = typeof ru;
@@ -53,6 +57,10 @@ const en: Dict = {
   modalArchive: "Performance archive", modalRequest: "Request an artist", modalDates: "Dates and cities", close: "Close",
   search: "Search", searchPlaceholder: "Search artists or cities", searchEmpty: "No matching results",
   seeDetails: "View details", skip: "Skip to content", menu: "Menu", prev: "Previous", next: "Next",
+  factCities: "cities in the chronicle", factTours: "tours", factConcerts: "concerts in the archive",
+  geoTitle: "Geography", geoInfo: "Cities where concerts took place or are planned", geoCities: "cities",
+  timelineTitle: "Chronicle", timelineInfo: "Tours by year",
+  view: "View", viewTitle: "Appearance", accent: "Accent colour", accentRed: "Red", accentGold: "Gold", accentTeal: "Teal",
   motion: "Animations", motionOn: "on", motionOff: "off", language: "Language"
 };
 
@@ -78,6 +86,10 @@ const it: Dict = {
   modalArchive: "Archivio esibizioni", modalRequest: "Richiedi un artista", modalDates: "Date e città", close: "Chiudi",
   search: "Cerca", searchPlaceholder: "Cerca artisti o città", searchEmpty: "Nessun risultato",
   seeDetails: "Dettagli", skip: "Vai al contenuto", menu: "Menu", prev: "Precedente", next: "Successivo",
+  factCities: "città nella cronologia", factTours: "tournée", factConcerts: "concerti in archivio",
+  geoTitle: "Geografia", geoInfo: "Città dei concerti passati e futuri", geoCities: "città",
+  timelineTitle: "Cronologia", timelineInfo: "Tournée per anno",
+  view: "Aspetto", viewTitle: "Aspetto", accent: "Colore d'accento", accentRed: "Rosso", accentGold: "Oro", accentTeal: "Turchese",
   motion: "Animazioni", motionOn: "on", motionOff: "off", language: "Lingua"
 };
 

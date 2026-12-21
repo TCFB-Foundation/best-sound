@@ -3,27 +3,25 @@ import type { ImageMetadata } from "astro";
 import { cityNames } from "../i18n/cities";
 import { cityCount, formatDate, langIndex, type Lang } from "../i18n/ui";
 
+import { assertUniquePhotos, photoOf } from "./photos";
 import heroDesktop from "../assets/photos/hero-safina-piano.jpg";
 import heroMobile from "../assets/photos/hero-safina-piano-mobile.jpg";
-import safinaCard from "../assets/photos/safina-card.jpg";
-import turnerCard from "../assets/photos/turner-card.jpg";
-import paciottiCard from "../assets/photos/paciotti-card.jpg";
-import turnerStage from "../assets/photos/turner-stage.jpg";
-import safinaOrchestra from "../assets/photos/safina-orchestra.jpg";
-import safinaFlowers from "../assets/photos/safina-flowers.jpg";
-import safinaBow from "../assets/photos/safina-bow.jpg";
 
 export type ArtistId = CollectionEntry<"tours">["data"]["artist"];
 
-export const photos = { heroDesktop, heroMobile, safinaBow };
-export const artistPhoto: Record<ArtistId, ImageMetadata> = { safina: safinaCard, turner: turnerCard, paciotti: paciottiCard };
+export const photos = { heroDesktop, heroMobile, about: photoOf("safina-bow.jpg") };
+/** Artist card photos. Each file is used by one card only (BS-R11). */
+export const artistFile: Record<ArtistId, string> = { safina: "safina-card.jpg", turner: "turner-card.jpg", paciotti: "paciotti-card.jpg" };
+export const artistPhoto: Record<ArtistId, ImageMetadata> = {
+  safina: photoOf(artistFile.safina), turner: photoOf(artistFile.turner), paciotti: photoOf(artistFile.paciotti)
+};
 /** Focus point of each card photo (CSS object-position). */
 export const artistFocus: Record<ArtistId, string> = { safina: "center 30%", turner: "center 22%", paciotti: "center 24%" };
-export const gallery: { artist: ArtistId; image: ImageMetadata; focus: string }[] = [
-  { artist: "turner", image: turnerStage, focus: "center 40%" },
-  { artist: "safina", image: safinaOrchestra, focus: "center 20%" },
-  { artist: "paciotti", image: paciottiCard, focus: "center 25%" },
-  { artist: "safina", image: safinaFlowers, focus: "center 35%" }
+export type GalleryItem = { artist: ArtistId; file: string; focus: string; span: "wide" | "tall" | "big" | "" };
+export const gallery: GalleryItem[] = [
+  { artist: "turner", file: "turner-stage.jpg", focus: "center 40%", span: "big" },
+  { artist: "safina", file: "safina-orchestra.jpg", focus: "center 20%", span: "wide" },
+  { artist: "safina", file: "safina-flowers.jpg", focus: "center 35%", span: "" }
 ];
 
 export function city(lang: Lang, name: string): string {
@@ -48,6 +46,20 @@ export async function loadSite(lang: Lang) {
   const archive = tours.filter(t => lastDate(t) < now).sort((a, b) => lastDate(b).localeCompare(lastDate(a)));
 
   // Data for client-side search and dialogs (localized, small).
+  // BS-R11: every card has its own file; the build fails on a repeat.
+  assertUniquePhotos([
+    ...artists.map(a => ({ where: `artist ${a.id}`, file: artistFile[a.id] })),
+    ...tours.filter(t => t.photo).map(t => ({ where: `tour ${t.id}`, file: t.photo! })),
+    ...gallery.map(g => ({ where: `gallery ${g.file}`, file: g.file })),
+    { where: "about", file: "safina-bow.jpg" }
+  ]);
+  const stats = {
+    tours: tours.length,
+    concerts: tours.reduce((n, t) => n + t.dates.length, 0),
+    cities: new Set(tours.flatMap(t => t.dates.map(d => d.city))).size
+  };
+  const cities = [...new Set(tours.flatMap(t => t.dates.map(d => d.city)))].sort((a, b) => a.localeCompare(b));
+
   const clientData = {
     lang,
     artists: artists.map(a => ({ id: a.id, name: a.name, genre: a.genre[lang], description: a.description[lang] })),
@@ -60,5 +72,5 @@ export async function loadSite(lang: Lang) {
       dates: t.dates.map(d => ({ date: d.date, label: formatDate(lang, d.date), city: city(lang, d.city), cityAll: (cityNames[d.city] ?? [d.city]).join(" ") }))
     }))
   };
-  return { artists, upcoming, archive, clientData };
+  return { artists, upcoming, archive, clientData, stats, cities, tours };
 }

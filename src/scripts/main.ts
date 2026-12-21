@@ -1,6 +1,9 @@
 import { $, type SiteData } from "./types";
 import { initUpcoming } from "./upcoming";
 import { initMotionToggle } from "./motion";
+import { initSettings } from "./settings";
+import { initGenerative } from "./generative";
+import { initTilt } from "./tilt";
 
 const data = JSON.parse($("siteData").textContent ?? "{}") as SiteData;
 const nav = $("siteNav");
@@ -72,13 +75,28 @@ function openDetail(kind: "tour" | "artist", id: string, trigger: HTMLElement) {
     dates.innerHTML = `<div class="section-label">${escapeHtml(data.ui.modalArchive)}</div><ul class="modal-list">${data.tours.filter(x => x.artist === id).map(x => `<li>${x.year} · ${escapeHtml(x.title)} · ${escapeHtml(x.count)}</li>`).join("")}</ul>`;
   }
   const name = artistName(artistId);
-  image.src = data.images[artistId] ?? "";
+  image.src = (kind === "tour" ? data.tourImages[id] : undefined) ?? data.images[artistId] ?? "";
   image.alt = name;
   mailLink.href = mail(`BEST SOUND — ${name}`);
   lastTrigger = trigger;
-  dialog.showModal();
+  morph(trigger, () => dialog.showModal(), "open");
 }
-function closeDialog() { dialog.close(); }
+// BS-R15 / UC-BS-11: the card photo grows into the dialog. No API or no motion: plain and instant.
+function morph(trigger: HTMLElement | null, change: () => void, dir: "open" | "close") {
+  const canMorph = typeof document.startViewTransition === "function" && document.documentElement.dataset.motion !== "off";
+  const photo = trigger?.querySelector<HTMLElement>("img, canvas") ?? null;
+  const banner = document.querySelector<HTMLElement>(".modal-banner");
+  if (!canMorph || !photo || !banner) { change(); return; }
+  const from = dir === "open" ? photo : banner;
+  from.style.viewTransitionName = "card-photo";
+  const t = document.startViewTransition(() => {
+    from.style.viewTransitionName = "";
+    (dir === "open" ? banner : photo).style.viewTransitionName = "card-photo";
+    change();
+  });
+  void t.finished.finally(() => { photo.style.viewTransitionName = ""; banner.style.viewTransitionName = ""; });
+}
+function closeDialog() { morph(lastTrigger, () => dialog.close(), "close"); }
 dialog.addEventListener("close", () => {
   const back = lastTrigger && lastTrigger.isConnected && lastTrigger.offsetParent !== null ? lastTrigger : searchToggle;
   back.focus();
@@ -128,3 +146,6 @@ document.querySelectorAll<HTMLImageElement>("img").forEach(img => { if (img.comp
 
 initUpcoming();
 initMotionToggle();
+initSettings();
+initGenerative();
+initTilt();

@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import "../styles/v21.css";
 import { languages, pathOf, ui, type Lang } from "../i18n/ui";
 import { getImage } from "astro:assets";
 import { photos } from "../lib/site";
@@ -48,10 +49,32 @@ const heroMob = preloadHero ? await getImage({ src: photos.heroMobile, format: "
         try { stored = localStorage.getItem("bs-motion"); } catch (e) {}
         var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
         document.documentElement.dataset.motion = stored ? stored : reduce ? "off" : "on";
+        // BS-R14: accent colour, also before first paint.
+        var accent = null;
+        try { accent = localStorage.getItem("bs-accent"); } catch (e) {}
+        if (accent === "gold" || accent === "teal") document.documentElement.dataset.accent = accent;
       })();
     </script>
   </head>
   <body>
+    <div class="scroll-progress" aria-hidden="true"></div>
+    <!-- BS-R18: SVG filters used from CSS (grain, duotone). -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <filter id="bs-duotone" color-interpolation-filters="sRGB">
+          <feColorMatrix type="matrix" values=".33 .33 .33 0 0  .33 .33 .33 0 0  .33 .33 .33 0 0  0 0 0 1 0" />
+          <feComponentTransfer>
+            <feFuncR type="table" tableValues=".05 .95" />
+            <feFuncG type="table" tableValues=".03 .62" />
+            <feFuncB type="table" tableValues=".07 .55" />
+          </feComponentTransfer>
+        </filter>
+        <filter id="bs-grain" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" stitchTiles="stitch" />
+          <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .5 0" />
+        </filter>
+      </defs>
+    </svg>
     <slot />
   </body>
 </html>

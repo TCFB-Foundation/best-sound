@@ -1,9 +1,10 @@
 ---
 import { Picture } from "astro:assets";
 import { formatDate, mailto, ui, type Lang } from "../i18n/ui";
-import { artistPhoto, city, type ArtistId } from "../lib/site";
+import { city, type ArtistId } from "../lib/site";
+import { photoOf } from "../lib/photos";
 import SectionHead from "./SectionHead.astro";
-interface Tour { id: string; artist: ArtistId; title: { ru: string; en: string; it: string }; dates: { date: string; city: string }[] }
+interface Tour { id: string; artist: ArtistId; photo?: string | undefined; title: { ru: string; en: string; it: string }; dates: { date: string; city: string }[] }
 interface Props { lang: Lang; tours: Tour[]; names: Record<string, string> }
 const { lang, tours, names } = Astro.props;
 const t = ui[lang];
@@ -17,7 +18,9 @@ const t = ui[lang];
       return (
         <article class="upcoming-card" data-upcoming-tour={tour.id}>
           <div class="upcoming-photo">
-            <Picture src={artistPhoto[tour.artist]} formats={["avif", "webp"]} widths={[480, 800]} sizes="(max-width: 720px) 100vw, 420px" quality={62} alt={name} loading="lazy" />
+            {tour.photo
+              ? <Picture src={photoOf(tour.photo)} formats={["avif", "webp"]} widths={[480, 800]} sizes="(max-width: 720px) 100vw, 420px" quality={62} alt={name} loading="lazy" />
+              : <canvas class="art" data-art={tour.id} width="840" height="900" role="img" aria-label={name}></canvas>}
           </div>
           <div class="upcoming-body">
             <div class="eyebrow">{tour.title[lang]}</div>

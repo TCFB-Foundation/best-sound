@@ -1,0 +1,22 @@
+---
+import { city } from "../lib/site";
+import { ui, type Lang } from "../i18n/ui";
+import SectionHead from "./SectionHead.astro";
+interface Props { lang: Lang; cities: string[]; count: number }
+const { lang, cities, count } = Astro.props;
+const t = ui[lang];
+const names = cities.map(c => city(lang, c));
+const half = Math.ceil(names.length / 2);
+const rows = [names.slice(0, half), names.slice(half)];
+---
+<section class="section geography" id="geography" data-reveal>
+  <SectionHead lang={lang} title={t.geoTitle} intro={t.geoInfo} />
+  <p class="geo-count"><strong data-geo-count>{count}</strong> <span>{t.geoCities}</span></p>
+  <div class="geo-ticker" aria-label={t.geoTitle}>
+    {rows.map((row, i) => (
+      <ul class:list={["geo-row", { reverse: i === 1 }]}>
+        {[0, 1].map(copy => row.map(n => <li aria-hidden={copy === 1 ? "true" : undefined}>{n}</li>))}
+      </ul>
+    ))}
+  </div>
+</section>

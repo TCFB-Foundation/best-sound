@@ -1,0 +1,221 @@
+/* BEST SOUND 2.1: depth, bento, subgrid, container queries, scroll-driven motion (BS-R11…R20).
+   Every modern feature sits behind @supports or degrades to a plain layout (BS-NF06). */
+
+/* --- Accent (BS-R14) and fluid base ---------------------------------- */
+:root{--accent-text:#fa6470;--accent-soft:#ff8f99;--glass:rgba(22,23,27,.55);--glass-line:rgba(255,255,255,.12);--spring:cubic-bezier(.34,1.56,.64,1)}
+[data-accent=gold]{--red:#d4a017;--accent-text:#e8bd52;--accent-soft:#f3d27a}
+[data-accent=teal]{--red:#12b5a5;--accent-text:#4fd1c3;--accent-soft:#8fe6dc}
+body{font-size:clamp(15px,.92rem + .1vw,17px);background:
+  radial-gradient(1100px 560px at 88% -8%,color-mix(in srgb,var(--red) 16%,transparent),transparent 62%),
+  radial-gradient(900px 520px at -8% 38%,rgba(90,110,255,.07),transparent 62%),
+  radial-gradient(800px 480px at 100% 78%,color-mix(in srgb,var(--red) 9%,transparent),transparent 60%),var(--bg)}
+.eyebrow{color:var(--accent-text)}
+.card-overline,.tour-artist{color:var(--accent-soft)}
+.section-title{font-size:clamp(1.5rem,1.05rem + 1.7vw,2.5rem)}
+.section-intro{font-size:clamp(.85rem,.8rem + .2vw,1rem)}
+body:has(dialog[open]){overflow:hidden}
+
+/* --- Grain on top of everything (BS-R18, SVG filter) ------------------ */
+body::after{content:"";position:fixed;inset:0;z-index:85;pointer-events:none;background:#fff;opacity:.05;filter:url(#bs-grain);mix-blend-mode:overlay}
+
+/* --- Scroll-driven motion (BS-R16) ---------------------------------- */
+.scroll-progress{position:fixed;z-index:95;top:0;left:0;right:0;height:3px;background:var(--red);transform:scaleX(0);transform-origin:0 50%;pointer-events:none}
+@keyframes bs-progress{to{transform:scaleX(1)}}
+@keyframes bs-rise{from{opacity:0;translate:0 44px;scale:.96}}
+@keyframes bs-hero-drift{to{translate:0 9%;scale:1.1}}
+@keyframes bs-weight{from{font-weight:900}to{font-weight:520}}
+/* The timeline is declared in its own rule: minifiers fold it into the `animation` shorthand, which not every engine parses. */
+@supports (animation-timeline:scroll()){
+  html:not([data-motion=off]) .scroll-progress{animation:bs-progress linear both}
+  html:not([data-motion=off]) :is(.scroll-progress){animation-timeline:scroll(root)}
+  html:not([data-motion=off]) .hero-bg img{animation:bs-hero-drift linear both;animation-range:0 100vh}
+  html:not([data-motion=off]) .hero-bg :is(img){animation-timeline:scroll(root)}
+  html:not([data-motion=off]) .hero h1{animation:bs-weight linear both;animation-range:0 70vh}
+  html:not([data-motion=off]) .hero :is(h1){animation-timeline:scroll(root)}
+}
+@supports (animation-timeline:view()){
+  html:not([data-motion=off]) :is(.tour-card,.artist-card,.gallery-item,.metric,.timeline-year){animation:bs-rise linear both;animation-range:entry 0% entry 38%}
+  html:not([data-motion=off]) :is(:is(.tour-card,.artist-card,.gallery-item,.metric,.timeline-year)){animation-timeline:view()}
+}
+html[data-motion=off] .scroll-progress{display:none}
+
+/* --- View Transitions (BS-R15) -------------------------------------- */
+@view-transition{navigation:auto}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.32s}
+::view-transition-group(card-photo){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.8,.2,1);overflow:clip}
+
+/* --- Artists: bento + shapes ---------------------------------------- */
+.bento-artists{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:clamp(190px,17vw,250px);gap:14px}
+.artist-card{flex:none;height:auto;min-height:0;grid-column:span 6;border-radius:8px;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .2s ease-out,box-shadow .25s;background:linear-gradient(140deg,#27222a,color-mix(in srgb,var(--red) 40%,#18191d))}
+.artist-card.is-big{grid-column:span 7;grid-row:span 2;clip-path:polygon(0 0,100% 0,100% calc(100% - 46px),calc(100% - 46px) 100%,0 100%)}
+.artist-card:not(.is-big){grid-column:span 5}
+.artist-card:nth-child(2){border-radius:8px 70px 8px 8px}
+.artist-card:nth-child(3){border-radius:8px 8px 8px 70px}
+.artist-card:hover,.artist-card:focus-visible{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.012)}
+.artist-card:active,.tour-card:active,.gallery-item:active{scale:.985}
+.artist-card .card-content{left:12px;right:12px;bottom:12px;padding:14px 16px;border-radius:12px;background:rgba(10,10,12,.34);backdrop-filter:blur(14px) saturate(1.35);-webkit-backdrop-filter:blur(14px) saturate(1.35);border:1px solid var(--glass-line)}
+.card-title{font-size:clamp(1.5rem,1.1rem + 1vw,2.1rem)}
+.artist-card.is-big .card-title{font-size:clamp(1.9rem,1.2rem + 2.2vw,3.6rem);font-weight:620;transition:font-weight .35s}
+.artist-card.is-big:hover .card-title{font-weight:900}
+.artist-card img{filter:brightness(.78) saturate(.9);transition:transform .8s cubic-bezier(.2,.8,.2,1),filter .4s}
+.artist-card:hover img{transform:scale(1.06);filter:brightness(.92) saturate(1.05)}
+.round-plus{transition:transform .5s var(--spring),background .25s}
+.artist-card:hover .round-plus{transform:rotate(90deg) scale(1.12);background:var(--red);border-color:var(--red)}
+
+/* --- Archive: subgrid + container queries (BS-R19) ------------------- */
+.tour-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));column-gap:14px;row-gap:0}
+.tour-card{flex:none;height:auto;padding:0;display:flex;flex-direction:column;margin-bottom:14px;container:tour/inline-size;border-radius:10px;overflow:hidden;background:linear-gradient(165deg,rgba(255,255,255,.075),rgba(255,255,255,.015));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--glass-line);transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .2s ease-out,opacity .3s,filter .3s,box-shadow .25s,border-color .25s}
+.tour-card:nth-child(n){background:linear-gradient(165deg,rgba(255,255,255,.075),rgba(255,255,255,.015))}
+.tour-card:before{left:auto;right:-90px;bottom:-110px;width:260px;height:260px;pointer-events:none;background:radial-gradient(circle,color-mix(in srgb,var(--red) 30%,transparent),transparent 65%);opacity:.5;transition:opacity .3s}
+.tour-card::after,.artist-card::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.14),transparent 60%);transition:opacity .3s}
+.tour-card:hover::after,.artist-card:hover::after{opacity:1}
+.tour-card:hover,.tour-card:focus-visible{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.018);border-color:color-mix(in srgb,var(--red) 70%,#fff 10%);box-shadow:0 18px 40px rgba(0,0,0,.5),0 0 0 1px color-mix(in srgb,var(--red) 50%,transparent)}
+.tour-card:hover:before{opacity:1}
+@supports (grid-template-rows:subgrid){
+  .tour-card{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0}
+}
+.tour-cover{position:relative;display:block;align-self:start;width:100%;height:62.5cqw;overflow:hidden;clip-path:polygon(0 0,100% 0,100% 86%,0 100%);background:#1a1b20}
+.tour-cover picture{display:contents}
+.tour-cover img,.tour-cover canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tour-cover img{filter:url(#bs-duotone);transform:scale(1.02);transition:filter .5s,transform .8s cubic-bezier(.2,.8,.2,1)}
+.tour-card:hover .tour-cover img,.tour-card:focus-visible .tour-cover img{filter:none;transform:scale(1.09)}
+.tour-year{position:absolute;right:auto;top:auto;left:16px;bottom:16px;font-size:clamp(2.2rem,1.5rem + 2.2vw,3.6rem);font-weight:850;line-height:1;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.9);transition:color .3s,-webkit-text-stroke-color .3s}
+.tour-card:hover .tour-year{color:color-mix(in srgb,var(--red) 85%,transparent);-webkit-text-stroke-color:transparent}
+.tour-artist,.tour-name,.tour-city{padding-inline:18px}
+.tour-artist{display:block;margin-top:14px;font-size:.72rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;line-height:1.3}
+.tour-name{margin-top:6px;font-size:clamp(1.15rem,1rem + .45vw,1.5rem);font-weight:650;letter-spacing:-.035em;line-height:1.08;transition:font-weight .35s,letter-spacing .35s}
+.tour-card:hover .tour-name{font-weight:900;letter-spacing:-.045em}
+.tour-city{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:10px;padding-bottom:18px;font-size:.78rem}
+.tour-arrow{position:static;font-size:1.3rem;line-height:1;color:var(--accent-soft);transition:translate .5s var(--spring)}
+.tour-card:hover .tour-arrow{translate:5px -5px}
+@container tour (max-width:215px){
+  .tour-name{font-size:1.02rem}
+  .tour-artist,.tour-name,.tour-city{padding-inline:12px}
+  .tour-year{left:10px;bottom:12px}
+}
+@container tour (min-width:330px){
+  .tour-cover{height:50cqw}
+  .tour-name{font-size:1.7rem}
+}
+@media(hover:hover){
+  .tour-grid:has(.tour-card:is(:hover,:focus-visible)) .tour-card:not(:is(:hover,:focus-visible)){opacity:.5;filter:saturate(.55)}
+  .bento-artists:has(.artist-card:is(:hover,:focus-visible)) .artist-card:not(:is(:hover,:focus-visible)){opacity:.62;filter:saturate(.6)}
+}
+.tour-card:has(canvas.art) .tour-year{-webkit-text-stroke-color:rgba(255,255,255,.7)}
+.upcoming-photo canvas.art{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* --- Gallery: bento with shapes -------------------------------------- */
+.gallery-grid{grid-template-columns:repeat(12,1fr);grid-template-rows:none;grid-auto-rows:clamp(80px,8vw,112px);gap:14px;grid-auto-flow:dense}
+.gallery-item{grid-column:span 5;grid-row:span 2;border-radius:8px;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .2s ease-out}
+.gallery-item:first-child,.gallery-item:last-child{grid-row:span 2;grid-column:span 5}
+.gallery-item.is-big{grid-column:span 7;grid-row:span 4;clip-path:polygon(0 0,100% 0,100% 100%,60px 100%,0 calc(100% - 60px))}
+.gallery-item.is-wide{grid-column:span 5;grid-row:span 2;border-radius:8px 8px 8px 60px}
+.gallery-item.is-tall{grid-column:span 4;grid-row:span 4;border-radius:70px 8px 8px 8px}
+.gallery-item:hover{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.012)}
+.gallery-caption{left:16px;right:16px;bottom:14px;width:max-content;max-width:calc(100% - 32px);padding:6px 12px;border-radius:999px;background:rgba(10,10,12,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--glass-line);font-size:.85rem}
+
+/* --- About: bento facts ------------------------------------------------ */
+.bento-facts{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-top:36px}
+.bento-facts .metric{grid-column:span 4;display:flex;flex-direction:column;justify-content:space-between;gap:14px;text-align:left;padding:clamp(18px,2.2vw,30px);border-radius:12px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.015));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--glass-line);transition:border-color .25s,translate .5s var(--spring)}
+.bento-facts .metric:hover{border-color:var(--red);translate:0 -4px}
+.bento-facts .metric strong{font-size:clamp(2.2rem,1.4rem + 3.2vw,4.6rem);font-weight:850;line-height:.95;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.bento-facts .metric:nth-child(3){background:linear-gradient(160deg,color-mix(in srgb,var(--red) 38%,#17181c),#141519)}
+.bento-facts .metric.fact{grid-column:span 3;background:transparent;border-style:dashed}
+.bento-facts .metric.fact:nth-child(4){grid-column:span 6}
+.bento-facts .metric.fact strong{font-size:clamp(1.8rem,1.2rem + 2.2vw,3.2rem);color:var(--accent-soft)}
+
+/* --- Geography ---------------------------------------------------------- */
+.geography{overflow:hidden}
+.geo-count{margin:0 0 18px;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.geo-count strong{font-size:clamp(4rem,2rem + 10vw,10rem);font-weight:900;line-height:.85;letter-spacing:-.07em;color:transparent;-webkit-text-stroke:2px var(--red);font-variant-numeric:tabular-nums}
+.geo-count span{font-size:clamp(1rem,.8rem + .8vw,1.6rem);font-weight:650;color:var(--dim)}
+.geo-ticker{display:grid;gap:6px;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.geo-row{display:flex;gap:0;margin:0;padding:0;list-style:none;width:max-content;animation:bs-marquee 70s linear infinite}
+.geo-row.reverse{animation-direction:reverse;animation-duration:85s}
+.geo-row li{font-size:clamp(1.4rem,1rem + 2.4vw,3rem);font-weight:750;letter-spacing:-.03em;color:rgba(255,255,255,.82);white-space:nowrap;transition:color .2s,font-weight .3s}
+.geo-row li::after{content:"✦";margin-inline:clamp(16px,2.4vw,32px);color:var(--red);font-size:.5em;vertical-align:.3em}
+.geo-row li:hover{color:var(--accent-soft);font-weight:900}
+.geo-ticker:hover .geo-row{animation-play-state:paused}
+@keyframes bs-marquee{to{transform:translateX(-50%)}}
+html[data-motion=off] .geo-row{animation:none;width:auto;flex-wrap:wrap;row-gap:4px}
+html[data-motion=off] .geo-row li[aria-hidden]{display:none}
+html[data-motion=off] .geo-ticker{mask-image:none;-webkit-mask-image:none}
+
+/* --- Timeline ----------------------------------------------------------- */
+.timeline-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.timeline-year{padding:18px 18px 28px 0;border-right:1px solid var(--line);padding-left:18px;transition:background .3s}
+.timeline-year:nth-child(even){padding-top:46px}
+.timeline-year:has(button:is(:hover,:focus-visible)){background:linear-gradient(180deg,color-mix(in srgb,var(--red) 14%,transparent),transparent 70%)}
+.timeline-year h3{margin:0 0 14px;font-size:clamp(2rem,1.4rem + 2.6vw,4rem);font-weight:850;letter-spacing:-.06em;line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.55);transition:color .3s,-webkit-text-stroke-color .3s}
+.timeline-year:has(button:hover) h3{color:var(--red);-webkit-text-stroke-color:transparent}
+.timeline-year ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.timeline-year button{display:block;width:100%;text-align:left;background:none;border:0;border-left:2px solid var(--line);padding:6px 0 6px 12px;color:#fff;transition:border-color .2s,padding-left .35s var(--spring)}
+.timeline-year button:hover{border-color:var(--red);padding-left:18px}
+.timeline-year button span{display:block;font-weight:700;font-size:.95rem;letter-spacing:-.02em}
+.timeline-year button small{display:block;color:var(--dim);font-size:.75rem}
+
+/* --- Footer controls: switch + view popover (BS-R13) ------------------- */
+.footer-meta{align-items:center}
+.footer-controls{display:flex;align-items:center;gap:10px}
+.switch,.view-btn{box-sizing:border-box;display:inline-flex;align-items:center;gap:10px;height:36px;margin:0;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);color:#d6d7dd;font-size:12px;font-weight:650;line-height:1;transition:border-color .2s,background .2s,scale .2s var(--spring)}
+.switch:hover,.view-btn:hover{border-color:rgba(255,255,255,.42);color:#fff}
+.switch:active,.view-btn:active{scale:.96}
+.switch-track{position:relative;flex:none;width:34px;height:20px;border-radius:999px;background:rgba(255,255,255,.18);transition:background .25s}
+.switch-track i{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:translate .35s var(--spring)}
+.switch[aria-checked=true] .switch-track{background:var(--red)}
+.switch[aria-checked=true] .switch-track i{translate:14px 0}
+.switch-state{min-width:2.2em;color:#fff}
+.switch[aria-checked=false] .switch-state{color:#8c8d94}
+.view-btn span{font-size:14px;line-height:1;transition:rotate .5s var(--spring)}
+.view-btn:hover span,.view-btn[aria-expanded=true] span{rotate:180deg}
+.view-panel{margin:auto;padding:16px;min-width:230px;border-radius:14px;color:#fff;background:rgba(24,25,29,.72);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--glass-line);box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.view-panel::backdrop{background:transparent}
+.view-title{margin:0 0 10px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.swatches{display:grid;gap:6px}
+.swatches button{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:10px;border:1px solid transparent;background:rgba(255,255,255,.05);color:#fff;font-size:13px;font-weight:650;text-align:left;transition:border-color .2s,background .2s}
+.swatches button:hover{background:rgba(255,255,255,.1)}
+.swatches button[aria-checked=true]{border-color:#fff}
+.swatches i{width:16px;height:16px;border-radius:50%;background:#e50914;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+.swatches [data-accent-set=gold] i{background:#d4a017}
+.swatches [data-accent-set=teal] i{background:#12b5a5}
+@supports (position-anchor:--a) and (anchor-name:--a){
+  .view-btn{anchor-name:--view}
+  .view-panel{position-anchor:--view;inset:auto;bottom:calc(anchor(top) + 10px);left:anchor(left);margin:0;position-try-fallbacks:flip-block,flip-inline}
+}
+
+/* --- Dialog: frosted glass --------------------------------------------- */
+.dialog{background:rgba(24,25,29,.84);backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);border-color:var(--glass-line)}
+.modal-banner{clip-path:polygon(0 0,100% 0,100% 88%,0 100%)}
+
+/* --- Upcoming: angled photo -------------------------------------------- */
+@media(min-width:721px){.upcoming-photo{clip-path:polygon(0 0,100% 0,90% 100%,0 100%)}}
+.upcoming-ask span[aria-hidden]{display:inline-block;transition:translate .5s var(--spring)}
+.upcoming-ask:hover span[aria-hidden]{translate:3px -3px}
+
+/* --- Micro-interactions ------------------------------------------------- */
+.btn,.icon-btn,.row-arrows button,.text-link{transition:scale .25s var(--spring),background .2s,color .2s,border-color .2s}
+.btn:active,.icon-btn:active{scale:.95}
+.btn:hover{scale:1.03}
+
+/* --- Motion off: everything static ------------------------------------- */
+html[data-motion=off] :is(.tour-card,.artist-card,.gallery-item){transform:none!important}
+html[data-motion=off] *,html[data-motion=off] *::before,html[data-motion=off] *::after{transition-duration:.01ms!important;animation:none!important}
+html[data-motion=off] .geo-row{animation:none!important}
+
+/* --- Phones ------------------------------------------------------------- */
+@media(max-width:720px){
+  body::after{display:none}
+  .bento-artists{grid-template-columns:1fr;grid-auto-rows:210px}
+  .artist-card,.artist-card:not(.is-big){grid-column:1}
+  .artist-card.is-big{grid-row:span 1;height:auto;grid-auto-rows:260px;clip-path:polygon(0 0,100% 0,100% calc(100% - 30px),calc(100% - 30px) 100%,0 100%)}
+  .tour-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
+  .gallery-grid{grid-template-columns:1fr 1fr;grid-auto-rows:150px;gap:10px}
+  .gallery-item,.gallery-item.is-wide,.gallery-item.is-tall,.gallery-item:first-child,.gallery-item:last-child{grid-column:span 1;grid-row:span 1}
+  .gallery-item.is-big{grid-column:span 2;grid-row:span 2;clip-path:none;border-radius:8px 8px 8px 40px}
+  .bento-facts{grid-template-columns:1fr 1fr;gap:10px}
+  .bento-facts .metric,.bento-facts .metric.fact,.bento-facts .metric.fact:nth-child(4){grid-column:span 1}
+  .bento-facts .metric:nth-child(1){grid-column:span 2}
+  .timeline-year:nth-child(even){padding-top:18px}
+  .footer-controls{flex-wrap:wrap}
+}
