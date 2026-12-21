@@ -16,26 +16,35 @@ export const artistPhoto: Record<ArtistId, ImageMetadata> = {
   safina: photoOf(artistFile.safina), turner: photoOf(artistFile.turner), paciotti: photoOf(artistFile.paciotti)
 };
 /** Focus point of each card photo (CSS object-position). */
-export const artistFocus: Record<ArtistId, string> = { safina: "center 30%", turner: "center 22%", paciotti: "center 24%" };
+export const artistFocus: Record<ArtistId, string> = { safina: "37% 22%", turner: "42% 12%", paciotti: "39% 22%" };
+/** BS-R26: face point of each tour photo and the About photo (CSS object-position). */
+export const photoFocus: Record<string, string> = {
+  "tour-safina27.jpg": "34% 20%", "tour-safina26autumn.jpg": "47% 20%", "tour-safina26.jpg": "57% 26%",
+  "tour-safina25.jpg": "50% 45%", "tour-safina25spring.jpg": "50% 50%", "tour-safina24.jpg": "42% 42%",
+  "tour-safina23.jpg": "45% 28%", "tour-turner24.jpg": "50% 50%", "tour-turner23.jpg": "50% 45%",
+  "tour-paciotti24.jpg": "40% 30%", "safina-bow.jpg": "50% 17%"
+};
+export const focusOf = (file: string | undefined): string => (file && photoFocus[file]) || "50% 30%";
+
 export type Slide = { file: string; focus: string };
 /** BS-R21: extra hero frames (the first frame is the preloaded piano photo). */
 export const heroSlides: Slide[] = [
-  { file: "hero-slide-band.jpg", focus: "62% 45%" },
-  { file: "hero-slide-handshake.jpg", focus: "68% 35%" },
+  { file: "hero-slide-band.jpg", focus: "60% 40%" },
+  { file: "hero-slide-handshake.jpg", focus: "72% 30%" },
   { file: "hero-slide-hall.jpg", focus: "55% 55%" },
   { file: "hero-slide-arena.jpg", focus: "60% 60%" }
 ];
 /** BS-R22: extra card frames per artist; the card photo itself is the first frame. */
 export const artistSlides: Record<ArtistId, Slide[]> = {
   safina: [
-    { file: "safina-slide-signing.jpg", focus: "center 30%" },
-    { file: "safina-slide-blue.jpg", focus: "center 20%" },
-    { file: "safina-slide-orchestra.jpg", focus: "center 55%" }
+    { file: "safina-slide-signing.jpg", focus: "50% 15%" },
+    { file: "safina-slide-blue.jpg", focus: "57% 35%" },
+    { file: "safina-slide-orchestra.jpg", focus: "50% 60%" }
   ],
   turner: [
-    { file: "turner-slide-mic.jpg", focus: "center 30%" },
-    { file: "turner-slide-purple.jpg", focus: "center 25%" },
-    { file: "turner-slide-stage.jpg", focus: "center 55%" }
+    { file: "turner-slide-mic.jpg", focus: "50% 28%" },
+    { file: "turner-slide-purple.jpg", focus: "50% 28%" },
+    { file: "turner-slide-stage.jpg", focus: "50% 60%" }
   ],
   paciotti: []
 };
@@ -45,17 +54,17 @@ export type VideoId = (typeof videos)[number];
 
 export type GalleryItem = { artist: ArtistId; file: string; focus: string; span: "wide" | "tall" | "big" | "" };
 export const gallery: GalleryItem[] = [
-  { artist: "turner", file: "turner-stage.jpg", focus: "center 40%", span: "big" },
-  { artist: "safina", file: "safina-orchestra.jpg", focus: "center 20%", span: "wide" },
-  { artist: "safina", file: "safina-flowers.jpg", focus: "center 35%", span: "wide" },
-  { artist: "safina", file: "gallery-safina-open-air.jpg", focus: "center 60%", span: "" },
-  { artist: "safina", file: "gallery-safina-portrait.jpg", focus: "center 25%", span: "tall" },
-  { artist: "safina", file: "gallery-safina-band.jpg", focus: "center 35%", span: "" },
-  { artist: "safina", file: "gallery-safina-star.jpg", focus: "center 30%", span: "" },
-  { artist: "safina", file: "gallery-safina-microphone.jpg", focus: "center 25%", span: "" },
-  { artist: "safina", file: "gallery-strings.jpg", focus: "center 70%", span: "" },
-  { artist: "safina", file: "gallery-orchestra-group.jpg", focus: "center 35%", span: "" },
-  { artist: "turner", file: "gallery-crowd.jpg", focus: "center 60%", span: "" }
+  { artist: "turner", file: "turner-stage.jpg", focus: "15% 48%", span: "big" },
+  { artist: "safina", file: "safina-orchestra.jpg", focus: "55% 40%", span: "wide" },
+  { artist: "safina", file: "safina-flowers.jpg", focus: "45% 22%", span: "wide" },
+  { artist: "safina", file: "gallery-safina-open-air.jpg", focus: "50% 45%", span: "" },
+  { artist: "safina", file: "gallery-safina-portrait.jpg", focus: "50% 32%", span: "tall" },
+  { artist: "safina", file: "gallery-safina-band.jpg", focus: "32% 28%", span: "" },
+  { artist: "safina", file: "gallery-safina-star.jpg", focus: "74% 25%", span: "" },
+  { artist: "safina", file: "gallery-safina-microphone.jpg", focus: "60% 20%", span: "" },
+  { artist: "safina", file: "gallery-strings.jpg", focus: "50% 55%", span: "" },
+  { artist: "safina", file: "gallery-orchestra-group.jpg", focus: "50% 40%", span: "" },
+  { artist: "turner", file: "gallery-crowd.jpg", focus: "50% 60%", span: "" }
 ];
 
 export function city(lang: Lang, name: string): string {
@@ -98,6 +107,10 @@ export async function loadSite(lang: Lang) {
 
   const clientData = {
     lang,
+    focus: {
+      artists: Object.fromEntries(artists.map(a => [a.id, artistFocus[a.id]])),
+      tours: Object.fromEntries(tours.filter(t => t.photo).map(t => [t.id, focusOf(t.photo)]))
+    },
     artists: artists.map(a => ({ id: a.id, name: a.name, genre: a.genre[lang], description: a.description[lang] })),
     tours: [...upcoming, ...archive].map(t => ({
       id: t.id,

@@ -126,7 +126,7 @@ for (const p of pages) {
         expect(await el.evaluate(e => getComputedStyle(e).opacity)).toBe("1");
       }
       await expect(page.locator(".stage-light-canvas")).toHaveCount(0);
-      await expect(page.locator("[data-count]").last()).toHaveText(/50.?000\+/);
+      await expect(page.locator("[data-count]").nth(2)).toHaveText(/50.?000\+/);
     });
 
     test("TC-BS-13 images load, use AVIF/WebP, no third-party requests", async ({ page, baseURL }) => {

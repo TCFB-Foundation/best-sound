@@ -1,7 +1,7 @@
 ---
 import { Picture } from "astro:assets";
 import { formatDate, mailto, ui, type Lang } from "../i18n/ui";
-import { city, type ArtistId } from "../lib/site";
+import { city, focusOf, type ArtistId } from "../lib/site";
 import { photoOf } from "../lib/photos";
 import SectionHead from "./SectionHead.astro";
 interface Tour { id: string; artist: ArtistId; photo?: string | undefined; title: { ru: string; en: string; it: string }; dates: { date: string; city: string }[] }
@@ -19,7 +19,7 @@ const t = ui[lang];
         <article class="upcoming-card" data-upcoming-tour={tour.id}>
           <div class="upcoming-photo">
             {tour.photo
-              ? <Picture src={photoOf(tour.photo)} formats={["avif", "webp"]} widths={[480, 800]} sizes="(max-width: 720px) 100vw, 420px" quality={62} alt={name} loading="lazy" />
+              ? <Picture src={photoOf(tour.photo)} formats={["avif", "webp"]} widths={[480, 800]} sizes="(max-width: 720px) 100vw, 420px" quality={62} alt={name} loading="lazy" style={`object-position:${focusOf(tour.photo)}`} />
               : <canvas class="art" data-art={tour.id} width="840" height="900" role="img" aria-label={name}></canvas>}
           </div>
           <div class="upcoming-body">

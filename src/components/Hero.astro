@@ -31,7 +31,6 @@ const fallback = await getImage({ src: photos.heroDesktop, format: "jpg", width:
     <div class="slide-dots" role="group" aria-label={t.slidesLabel}>
       {[0, ...heroSlides.map((_, i) => i + 1)].map(i => <button type="button" data-slide-dot={i} aria-label={`${t.photoN} ${i + 1} / ${heroSlides.length + 1}`}><i></i></button>)}
     </div>
-    <button type="button" class="slide-toggle" data-slide-toggle aria-pressed="false" data-pause={t.slidePause} data-play={t.slidePlay}><span data-slide-icon aria-hidden="true">❚❚</span><span data-slide-text>{t.slidePause}</span></button>
   </div>
   <div class="stage-light" id="stageLight" aria-hidden="true"></div>
   <div class="container hero-content">

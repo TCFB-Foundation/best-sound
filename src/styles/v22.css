@@ -20,14 +20,12 @@ html[data-motion=off] .slide{transition:none}
 .slide-dots i{display:block;width:8px;height:8px;border-radius:999px;background:rgba(255,255,255,.5);transition:width .35s var(--spring,ease),background .25s}
 .slide-dots button:hover i{background:#fff}
 .slide-dots button[aria-current=true] i{width:24px;background:var(--accent-text,#fff)}
-.slide-toggle{min-height:40px;display:inline-flex;align-items:center;gap:9px;padding:8px 16px;border-radius:999px;border:1px solid var(--glass-line);background:rgba(10,10,12,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font-size:13px;font-weight:700}
-.slide-toggle:hover{background:rgba(10,10,12,.72)}
-.slide-toggle [data-slide-icon]{font-size:10px;letter-spacing:-1px}
 .hero-controls :focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media(max-width:720px){.hero-controls{bottom:98px;justify-content:space-between}}
 
 /* --- Video ----------------------------------------------------------- */
 .video-grid{display:grid;gap:clamp(12px,1.6vw,20px)}
+.video-cell{display:block}
 .video-card{margin:0;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.015));border:1px solid var(--glass-line)}
 .video-card video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#000}
 .video-card figcaption{padding:12px 16px 14px;font-weight:800;letter-spacing:-.01em}
@@ -42,3 +40,31 @@ html[data-motion=off] .slide{transition:none}
 @media(min-width:721px){.video-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.video-grid{grid-template-columns:1fr}}
 .contacts small{font-size:12px}
+
+/* --- Round "+" on artist cards: a drawn cross, exactly centred (BS-R30) -- */
+.round-plus{font-size:0;line-height:0;position:absolute}
+.round-plus::before,.round-plus::after{content:"";position:absolute;left:50%;top:50%;width:15px;height:2px;border-radius:1px;background:#fff;translate:-50% -50%}
+.round-plus::after{width:2px;height:15px}
+
+/* --- Facts use the same counter cards as the metrics (BS-R28) ---------- */
+@media(max-width:720px){.bento-facts .metric:nth-child(1){grid-column:span 1}}
+
+/* --- Details window: one scroll, shorter banner on low screens (BS-R29) - */
+.modal-banner{height:clamp(130px,24vh,238px)}
+.modal-list{max-height:none;overflow:visible;margin:18px 0}
+@media(min-width:560px){.modal-list{grid-template-columns:1fr 1fr;column-gap:18px}}
+.dialog{scrollbar-width:thin;scrollbar-color:#5a5b63 transparent}
+.modal-banner img{width:100%;height:100%;object-fit:cover}
+
+/* --- Video: reveal and playing state ----------------------------------- */
+.video-grid[data-ready] .video-card{opacity:0;transform:translateY(48px) scale(.93) rotate(calc((var(--i,0) - 1.5) * .6deg));clip-path:inset(0 0 100% 0 round 12px);transition:opacity .8s ease,transform 1s var(--spring,ease),clip-path 1s cubic-bezier(.2,.8,.2,1),box-shadow .5s,border-color .5s;transition-delay:calc(var(--i,0) * 110ms)}
+.video-grid[data-ready] .video-card.is-in{opacity:1;transform:none;clip-path:inset(0 0 0 0 round 12px)}
+html[data-motion=off] .video-grid[data-ready] .video-card{opacity:1;transform:none;clip-path:none;transition:none}
+.video-card figcaption{display:flex;align-items:center;justify-content:space-between}
+.video-card.is-playing{border-color:var(--red);box-shadow:0 0 0 1px var(--red),0 24px 60px color-mix(in srgb,var(--red) 35%,transparent)}
+.eq{display:inline-flex;align-items:flex-end;gap:3px;height:16px;opacity:0;transition:opacity .3s}
+.eq i{display:block;width:3px;height:100%;background:var(--accent-text,#fff);border-radius:2px;transform-origin:bottom;transform:scaleY(.25)}
+.video-card.is-playing .eq{opacity:1}
+html:not([data-motion=off]) .video-card.is-playing .eq i{animation:bs-eq 1s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:-.3s!important}.eq i:nth-child(3){animation-delay:-.6s!important}.eq i:nth-child(4){animation-delay:-.15s!important}
+@keyframes bs-eq{0%{transform:scaleY(.2)}100%{transform:scaleY(1)}}
