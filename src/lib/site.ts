@@ -111,7 +111,7 @@ export async function loadSite(lang: Lang) {
       artists: Object.fromEntries(artists.map(a => [a.id, artistFocus[a.id]])),
       tours: Object.fromEntries(tours.filter(t => t.photo).map(t => [t.id, focusOf(t.photo)]))
     },
-    artists: artists.map(a => ({ id: a.id, name: a.name, genre: a.genre[lang], description: a.description[lang] })),
+    artists: artists.map(a => ({ id: a.id, name: a.name, genre: a.genre[lang], description: a.description[lang], bio: a.bio?.[lang] ?? "", wiki: a.wiki?.[lang] ?? "" })),
     tours: [...upcoming, ...archive].map(t => ({
       id: t.id,
       artist: t.artist,

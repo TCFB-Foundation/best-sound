@@ -80,10 +80,8 @@ function apply() {
 
 export function initMotionToggle(): void {
   const button = document.getElementById("motionToggle");
-  const label = button?.querySelector("[data-motion-state]");
   const sync = () => {
     button?.setAttribute("aria-checked", String(isOn()));
-    if (label && button) label.textContent = isOn() ? button.dataset.on ?? "on" : button.dataset.off ?? "off";
   };
   button?.addEventListener("click", () => {
     root.dataset.motion = isOn() ? "off" : "on";

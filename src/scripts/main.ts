@@ -55,6 +55,14 @@ const artistName = (id: string) => data.artists.find(a => a.id === id)?.name ?? 
 
 // --- Details dialog (UC-BS-03) --------------------------------------------
 const mail = (subject: string) => `mailto:BESTJU@YANDEX.RU?subject=${encodeURIComponent(subject)}`;
+/** BS-R34: short biography with a link to its Wikipedia source; hidden when an artist has none. */
+function renderBio(bio: string, wiki: string) {
+  const box = $("modalBio");
+  box.hidden = !bio;
+  if (!bio) { box.textContent = ""; return; }
+  const paragraphs = bio.split("\n\n").map(p => `<p>${escapeHtml(p)}</p>`).join("");
+  box.innerHTML = `<div class="section-label">${escapeHtml(data.ui.modalBio)}</div>${paragraphs}<a class="modal-source" href="${escapeHtml(wiki)}" target="_blank" rel="noopener noreferrer">${escapeHtml(data.ui.modalSource)} ↗</a>`;
+}
 function openDetail(kind: "tour" | "artist", id: string, trigger: HTMLElement) {
   setSearch(false);
   const meta = $("modalMeta"), title = $("modalTitle"), desc = $("modalDesc"), dates = $("modalDates");
@@ -67,6 +75,7 @@ function openDetail(kind: "tour" | "artist", id: string, trigger: HTMLElement) {
     meta.textContent = `${data.ui.modalArchive} / ${tour.year} / ${tour.title}`;
     title.textContent = artistName(tour.artist);
     desc.textContent = tour.count;
+    renderBio("", "");
     dates.innerHTML = `<div class="section-label">${escapeHtml(data.ui.modalDates)}</div><ul class="modal-list">${tour.dates.map(d => `<li>${escapeHtml(d.label)} · ${escapeHtml(d.city)}</li>`).join("")}</ul>`;
   } else {
     const artist = data.artists.find(a => a.id === id);
@@ -74,6 +83,7 @@ function openDetail(kind: "tour" | "artist", id: string, trigger: HTMLElement) {
     meta.textContent = artist.genre;
     title.textContent = artist.name;
     desc.textContent = artist.description;
+    renderBio(artist.bio, artist.wiki);
     dates.innerHTML = `<div class="section-label">${escapeHtml(data.ui.modalArchive)}</div><ul class="modal-list">${data.tours.filter(x => x.artist === id).map(x => `<li>${x.year} · ${escapeHtml(x.title)} · ${escapeHtml(x.count)}</li>`).join("")}</ul>`;
   }
   const name = artistName(artistId);
@@ -91,13 +101,14 @@ function morph(trigger: HTMLElement | null, change: () => void, dir: "open" | "c
   const banner = document.querySelector<HTMLElement>(".modal-banner");
   if (!canMorph || !photo || !banner) { change(); return; }
   const from = dir === "open" ? photo : banner;
+  document.documentElement.classList.add("bs-morph");
   from.style.viewTransitionName = "card-photo";
   const t = document.startViewTransition(() => {
     from.style.viewTransitionName = "";
     (dir === "open" ? banner : photo).style.viewTransitionName = "card-photo";
     change();
   });
-  void t.finished.finally(() => { photo.style.viewTransitionName = ""; banner.style.viewTransitionName = ""; });
+  void t.finished.finally(() => { document.documentElement.classList.remove("bs-morph"); photo.style.viewTransitionName = ""; banner.style.viewTransitionName = ""; });
 }
 function closeDialog() { morph(lastTrigger, () => dialog.close(), "close"); }
 dialog.addEventListener("close", () => {

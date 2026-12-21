@@ -302,3 +302,64 @@ test("TC-BS-44/45 heavy effects follow the screen", async ({ page }, info) => {
     expect(s.h1Anim).toContain("bs-weight");
   }
 });
+
+/** TC-BS-47 · BS-R33: opening the card window does not move the page. */
+test("TC-BS-47 card window keeps page width and position", async ({ page }) => {
+  await page.goto("./");
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollbarGutter)).toContain("stable");
+  await page.locator("#artists").scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => ({ w: document.documentElement.clientWidth, y: scrollY, nav: document.querySelector(".nav-links")!.getBoundingClientRect().left }));
+  await page.evaluate(() => (document.querySelector(".artist-card[data-artist]") as HTMLElement).click());
+  await expect(page.locator("#detailsDialog")).toHaveAttribute("open", "");
+  await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains("bs-morph"))).toBe(false);
+  const after = await page.evaluate(() => ({ w: document.documentElement.clientWidth, y: scrollY, nav: document.querySelector(".nav-links")!.getBoundingClientRect().left }));
+  expect(after).toEqual(before);
+});
+
+/** TC-BS-48 · BS-R34: biographies with a source link for Safina and Turner. */
+test("TC-BS-48 artists with a Wikipedia article have a biography and source", async ({ page }) => {
+  await page.goto("./");
+  for (const id of ["safina", "turner"]) {
+    await page.evaluate(i => (document.querySelector(`.artist-card[data-artist="${i}"]`) as HTMLElement).click(), id);
+    await expect(page.locator("#modalBio")).toBeVisible();
+    expect((await page.locator("#modalBio p").count())).toBeGreaterThanOrEqual(2);
+    const link = page.locator("#modalBio a.modal-source");
+    await expect(link).toHaveAttribute("href", /wikipedia\.org\/wiki\//);
+    await expect(link).toHaveAttribute("rel", /noopener/);
+    await expect(link).toHaveAttribute("target", "_blank");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#detailsDialog")).not.toHaveAttribute("open", "");
+  }
+});
+
+/** TC-BS-49 · BS-R34: nothing is invented for an artist without an article. */
+test("TC-BS-49 Paciotti has no biography block", async ({ page }) => {
+  await page.goto("./");
+  await page.evaluate(() => (document.querySelector('.artist-card[data-artist="paciotti"]') as HTMLElement).click());
+  await expect(page.locator("#detailsDialog")).toHaveAttribute("open", "");
+  await expect(page.locator("#modalBio")).toBeHidden();
+  await expect(page.locator("#modalDesc")).not.toBeEmpty();
+});
+
+/** TC-BS-50 · BS-R35: the switch is a slider with a name and no on/off words. */
+test("TC-BS-50 animation switch has no on/off text", async ({ page }) => {
+  await page.goto("./");
+  const sw = page.locator("#motionToggle");
+  await expect(sw).toHaveAttribute("aria-checked", "true");
+  expect(((await sw.textContent()) ?? "").replace(/\s+/g, " ").trim()).toBe("Анимации");
+  await sw.click();
+  await expect(sw).toHaveAttribute("aria-checked", "false");
+});
+
+/** TC-BS-51 · BS-R36: five menu items. */
+test("TC-BS-51 compact menu with five items", async ({ page }, info) => {
+  await page.goto("./");
+  const links = page.locator("#navLinks a");
+  const hrefs = await links.evaluateAll(as => as.map(a => (a as HTMLAnchorElement).getAttribute("href")));
+  expect(hrefs.filter(h => h !== "#upcoming")).toEqual(["#artists", "#concerts", "#gallery", "#contacts"]);
+  expect(hrefs.length).toBeLessThanOrEqual(5);
+  if (info.project.name === "desktop") {
+    const tops = await links.evaluateAll(as => new Set(as.map(a => Math.round(a.getBoundingClientRect().top))).size);
+    expect(tops).toBe(1);
+  }
+});
