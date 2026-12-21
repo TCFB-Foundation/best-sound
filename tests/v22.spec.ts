@@ -316,30 +316,53 @@ test("TC-BS-47 card window keeps page width and position", async ({ page }) => {
   expect(after).toEqual(before);
 });
 
-/** TC-BS-48 · BS-R34: biographies with a source link for Safina and Turner. */
-test("TC-BS-48 artists with a Wikipedia article have a biography and source", async ({ page }) => {
-  await page.goto("./");
-  for (const id of ["safina", "turner"]) {
-    await page.evaluate(i => (document.querySelector(`.artist-card[data-artist="${i}"]`) as HTMLElement).click(), id);
-    await expect(page.locator("#modalBio")).toBeVisible();
-    expect((await page.locator("#modalBio p").count())).toBeGreaterThanOrEqual(2);
-    const link = page.locator("#modalBio a.modal-source");
-    await expect(link).toHaveAttribute("href", /wikipedia\.org\/wiki\//);
-    await expect(link).toHaveAttribute("rel", /noopener/);
-    await expect(link).toHaveAttribute("target", "_blank");
-    await page.keyboard.press("Escape");
-    await expect(page.locator("#detailsDialog")).not.toHaveAttribute("open", "");
+/** TC-BS-48 · BS-R34: every artist has a biography, recordings and sources in three languages. */
+test("TC-BS-48 biography, recordings and sources", async ({ page }) => {
+  for (const id of ["safina", "turner", "paciotti"]) {
+    const seen = new Set<string>();
+    for (const path of ["./", "lang-en.html", "lang-it.html"]) {
+      await page.goto(path);
+      await page.evaluate(i => (document.querySelector(`.artist-card[data-artist="${i}"]`) as HTMLElement).click(), id);
+      await expect(page.locator("#modalBio")).toBeVisible();
+      expect(await page.locator("#modalBio p:not(.modal-sources)").count()).toBeGreaterThanOrEqual(3);
+      expect(await page.locator("#modalBio .modal-listen li").count()).toBeGreaterThanOrEqual(3);
+      const link = page.locator("#modalBio a.modal-source").first();
+      await expect(link).toHaveAttribute("href", /^https:/);
+      await expect(link).toHaveAttribute("rel", /noopener/);
+      await expect(link).toHaveAttribute("target", "_blank");
+      seen.add(await page.locator("#modalBio p").first().innerText());
+    }
+    expect(seen.size).toBe(3);
   }
 });
 
-/** TC-BS-49 · BS-R34: nothing is invented for an artist without an article. */
-test("TC-BS-49 Paciotti has no biography block", async ({ page }) => {
+/** TC-BS-49 · BS-R34: a tour window has no biography. */
+test("TC-BS-49 biography only in the artist window", async ({ page }) => {
   await page.goto("./");
   await page.evaluate(() => (document.querySelector('.artist-card[data-artist="paciotti"]') as HTMLElement).click());
+  await expect(page.locator("#modalBio")).toContainText("Gazosa");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#detailsDialog")).not.toHaveAttribute("open", "");
+  await page.evaluate(() => (document.querySelector(".tour-card") as HTMLElement).click());
   await expect(page.locator("#detailsDialog")).toHaveAttribute("open", "");
   await expect(page.locator("#modalBio")).toBeHidden();
-  await expect(page.locator("#modalDesc")).not.toBeEmpty();
 });
+
+/** TC-BS-70 · BS-R47: nothing is said twice. */
+for (const path of ["./", "lang-en.html", "lang-it.html"]) {
+  test(`TC-BS-70 texts do not repeat on ${path}`, async ({ page }) => {
+    await page.goto(path);
+    const { texts, artists } = await page.evaluate(() => ({
+      texts: [...document.querySelectorAll(".section-intro, .hero-description, .editorial-copy p, .card-desc, .timeline-note, .request-copy p:not(.eyebrow), #contacts p")].map(e => e.textContent!.trim()),
+      artists: (JSON.parse(document.getElementById("siteData")!.textContent!) as { artists: { bio: string; listen: { title: string }[] }[] }).artists
+    }));
+    const sentences = [...texts, ...artists.map(a => a.bio)].flatMap(t => t.split(/(?<=[.!?])\s+/)).map(t => t.toLowerCase());
+    expect(sentences.length).toBeGreaterThan(30);
+    expect(sentences.filter((t, i) => sentences.indexOf(t) !== i)).toEqual([]);
+    for (const a of artists) for (const l of a.listen) expect(a.bio).not.toContain(l.title);
+    expect(await page.locator(".timeline-year").count()).toBe(await page.locator(".timeline-note").count());
+  });
+}
 
 /** TC-BS-50 · BS-R35: the switch is a slider with a name and no on/off words. */
 test("TC-BS-50 animation switch has no on/off text", async ({ page }) => {

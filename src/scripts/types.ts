@@ -1,11 +1,11 @@
 export interface SiteData {
   lang: "ru" | "en" | "it";
-  artists: { id: string; name: string; genre: string; description: string; bio: string; wiki: string }[];
+  artists: { id: string; name: string; genre: string; description: string; bio: string; listen: { title: string; note: string }[]; sources: { name: string; url: string }[] }[];
   tours: { id: string; artist: string; year: number; title: string; count: string; dates: { date: string; label: string; city: string; cityAll: string }[] }[];
   focus: { artists: Record<string, string>; tours: Record<string, string> };
   images: Record<string, string>;
   tourImages: Record<string, string>;
-  ui: { modalArchive: string; modalDates: string; searchEmpty: string; modalRequest: string; modalBio: string; modalSource: string };
+  ui: { modalArchive: string; modalDates: string; searchEmpty: string; modalRequest: string; modalBio: string; modalSource: string; modalListen: string };
 }
 
 export function $(id: string): HTMLElement {

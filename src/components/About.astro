@@ -2,7 +2,7 @@
 import { Picture } from "astro:assets";
 import { CONTACT, plural, ui, type Lang } from "../i18n/ui";
 import { focusOf, photos } from "../lib/site";
-interface Props { lang: Lang; stats: { tours: number; concerts: number; cities: number } }
+interface Props { lang: Lang; stats: { tours: number; concerts: number; countries: number } }
 const { lang, stats } = Astro.props;
 const t = ui[lang];
 const metrics = [
@@ -11,7 +11,7 @@ const metrics = [
   { value: 50000, suffix: "+", label: t.statAudience }
 ];
 const facts = [
-  { value: stats.cities, label: plural(lang, stats.cities, t.factCities) },
+  { value: stats.countries, label: plural(lang, stats.countries, t.factCountries) },
   { value: stats.tours, label: plural(lang, stats.tours, t.factTours) },
   { value: stats.concerts, label: plural(lang, stats.concerts, t.factConcerts) }
 ];

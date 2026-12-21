@@ -64,5 +64,6 @@
 | BS-R44 | SC-BS-20, SC-BS-21 | — | TC-BS-61 | этап 5: GitHub Actions по расписанию (код ещё не написан) |
 | BS-R45 | SC-BS-24 | UC-BS-22 | TC-BS-64, TC-BS-67, TC-BS-68 | `src/scripts/admin.ts`, `src/pages/admin.astro`, `supabase/migrations/20261221_003_admin_delete.sql` |
 | BS-R46 | SC-BS-25 | UC-BS-23 | TC-BS-69 | `src/pages/privacy.astro` |
+| BS-R47 | SC-BS-26 | UC-BS-15 | TC-BS-70 | `src/i18n/ui.ts`, `src/i18n/chronicle.ts`, `src/content/artists.json`, `src/components/Timeline.astro` |
 | BS-NF10 | SC-BS-20, SC-BS-21 | — | TC-BS-55, TC-BS-62 | все этапы |
 | BS-NF11 | SC-BS-20 | UC-BS-17 | TC-BS-63 | `src/scripts/request.ts` (сообщение и почта агентства), данные сайта из JSON при сборке |

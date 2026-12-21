@@ -1,6 +1,6 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 import type { ImageMetadata } from "astro";
-import { cityNames } from "../i18n/cities";
+import { cityNames, countryOf } from "../i18n/cities";
 import { cityCount, formatDate, langIndex, type Lang } from "../i18n/ui";
 
 import { assertUniquePhotos, photoOf } from "./photos";
@@ -101,7 +101,8 @@ export async function loadSite(lang: Lang) {
   const stats = {
     tours: tours.length,
     concerts: tours.reduce((n, t) => n + t.dates.length, 0),
-    cities: new Set(tours.flatMap(t => t.dates.map(d => d.city))).size
+    cities: new Set(tours.flatMap(t => t.dates.map(d => d.city))).size,
+    countries: new Set(tours.flatMap(t => t.dates.map(d => countryOf(d.city)))).size
   };
   const cities = [...new Set(tours.flatMap(t => t.dates.map(d => d.city)))].sort((a, b) => a.localeCompare(b));
 
@@ -111,7 +112,7 @@ export async function loadSite(lang: Lang) {
       artists: Object.fromEntries(artists.map(a => [a.id, artistFocus[a.id]])),
       tours: Object.fromEntries(tours.filter(t => t.photo).map(t => [t.id, focusOf(t.photo)]))
     },
-    artists: artists.map(a => ({ id: a.id, name: a.name, genre: a.genre[lang], description: a.description[lang], bio: a.bio?.[lang] ?? "", wiki: a.wiki?.[lang] ?? "" })),
+    artists: artists.map(a => ({ id: a.id, name: a.name, genre: a.genre[lang], description: a.description[lang], bio: a.bio[lang], listen: a.listen.map(l => ({ title: l.title, note: l.note[lang] })), sources: a.sources })),
     tours: [...upcoming, ...archive].map(t => ({
       id: t.id,
       artist: t.artist,
