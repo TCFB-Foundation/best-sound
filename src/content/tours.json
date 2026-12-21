@@ -3,6 +3,7 @@
     "id": "safina27",
     "artist": "safina",
     "year": 2027,
+    "photo": "tour-safina27.jpg",
     "title": {
       "ru": "Тур с большим оркестром",
       "en": "Tour with grand orchestra",
@@ -51,6 +52,7 @@
     "id": "safina26autumn",
     "artist": "safina",
     "year": 2026,
+    "photo": "tour-safina26autumn.jpg",
     "title": {
       "ru": "Осенний тур",
       "en": "Autumn tour",
@@ -91,6 +93,7 @@
     "id": "safina26",
     "artist": "safina",
     "year": 2026,
+    "photo": "tour-safina26.jpg",
     "title": {
       "ru": "Европа и Азия",
       "en": "Europe & Asia",
@@ -151,6 +154,7 @@
     "id": "safina25",
     "artist": "safina",
     "year": 2025,
+    "photo": "tour-safina25.jpg",
     "title": {
       "ru": "Осенний тур",
       "en": "Autumn tour",
@@ -203,6 +207,7 @@
     "id": "safina25spring",
     "artist": "safina",
     "year": 2025,
+    "photo": "tour-safina25spring.jpg",
     "title": {
       "ru": "Весенний тур",
       "en": "Spring tour",
@@ -263,6 +268,7 @@
     "id": "turner24",
     "artist": "turner",
     "year": 2024,
+    "photo": "tour-turner24.jpg",
     "title": {
       "ru": "Рок-тур",
       "en": "Rock tour",
@@ -299,6 +305,7 @@
     "id": "safina24",
     "artist": "safina",
     "year": 2024,
+    "photo": "tour-safina24.jpg",
     "title": {
       "ru": "Тур",
       "en": "Tour",
@@ -363,6 +370,7 @@
     "id": "turner23",
     "artist": "turner",
     "year": 2023,
+    "photo": "tour-turner23.jpg",
     "title": {
       "ru": "Рок-тур",
       "en": "Rock tour",
@@ -399,6 +407,7 @@
     "id": "safina23",
     "artist": "safina",
     "year": 2023,
+    "photo": "tour-safina23.jpg",
     "title": {
       "ru": "Международный тур",
       "en": "International tour",

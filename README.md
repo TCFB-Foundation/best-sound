@@ -60,13 +60,23 @@ GitHub Actions (`.github/workflows/deploy.yml`): `npm ci` → `npm run build` �
 | Файл в `src/assets/photos/` | Где используется | Исходник на sound-agency.ru |
 | --- | --- | --- |
 | `hero-safina-piano.jpg`, `hero-safina-piano-mobile.jpg` | Первый экран (десктоп / телефон) | `/img/39771648.jpg` |
-| `safina-card.jpg` | Карточка Safina, блок ближайших концертов | `/img/55157365.jpg` |
+| `safina-card.jpg` | Карточка Safina | `/img/55157365.jpg` |
 | `turner-card.jpg` | Карточка Joe Lynn Turner | `/img/37115371.jpg` |
-| `paciotti-card.jpg` | Карточка и галерея Federico Paciotti | `/img/42207158.jpg` |
+| `paciotti-card.jpg` | Карточка Federico Paciotti | `/img/42207158.jpg` |
 | `turner-stage.jpg` | Галерея | `/img/37115471.jpg` |
 | `safina-orchestra.jpg` | Галерея | `/img/37115308.jpg` |
 | `safina-flowers.jpg` | Галерея | `/img/37115350.jpg` |
 | `safina-bow.jpg` | Блок «Об агентстве» | `/img/37115315.jpg` |
+| `tour-safina27.jpg` | Ближайший тур 2027 (и окно тура) | `/img/55157403.jpg` |
+| `tour-safina26autumn.jpg` | Тур Safina, осень 2026 | `/img/48522005.jpg` |
+| `tour-safina26.jpg` | Тур Safina 2026 | `/img/49468101.jpg` |
+| `tour-safina25.jpg` | Тур Safina 2025 | `/img/48521999.jpg` |
+| `tour-safina25spring.jpg` | Тур Safina, весна 2025 | `/img/48522015.jpg` |
+| `tour-safina24.jpg` | Тур Safina 2024 | `/img/47520163.jpg` |
+| `tour-safina23.jpg` | Тур Safina 2023 | `/img/48522009.jpg` |
+| `tour-turner24.jpg` | Тур Joe Lynn Turner 2024 | `/img/39771829.jpg` |
+| `tour-turner23.jpg` | Тур Joe Lynn Turner 2023 | `/img/37115476.jpg` |
+| `gallery-safina-open-air.jpg`, `-portrait`, `-band`, `-star`, `-microphone` | Галерея | `/img/55157407`, `43156727`, `49468107`, `37115300`, `55157405` |
 
 ## Структура
 
@@ -89,3 +99,5 @@ tests/                smoke.spec.ts (TC-BS-01…14), serve.mjs
 ## Права и безопасность
 
 `LICENSE`: **All rights reserved**. Уязвимости — по `SECURITY.md`. Сторонние материалы (фото, шрифт Inter по OFL) принадлежат их авторам.
+
+У тура Federico Paciotti 2024 своего фото нет (на официальном сайте других снимков артиста нет): карточка рисует генеративную обложку.

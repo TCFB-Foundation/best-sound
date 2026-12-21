@@ -107,8 +107,8 @@ html[data-motion=off] .scroll-progress{display:none}
 
 /* --- Gallery: bento with shapes -------------------------------------- */
 .gallery-grid{grid-template-columns:repeat(12,1fr);grid-template-rows:none;grid-auto-rows:clamp(80px,8vw,112px);gap:14px;grid-auto-flow:dense}
-.gallery-item{grid-column:span 5;grid-row:span 2;border-radius:8px;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .2s ease-out}
-.gallery-item:first-child,.gallery-item:last-child{grid-row:span 2;grid-column:span 5}
+.gallery-item{grid-column:span 4;grid-row:span 2;border-radius:8px;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .2s ease-out}
+.gallery-item:first-child,.gallery-item:last-child{grid-row:span 2;grid-column:span 4}
 .gallery-item.is-big{grid-column:span 7;grid-row:span 4;clip-path:polygon(0 0,100% 0,100% 100%,60px 100%,0 calc(100% - 60px))}
 .gallery-item.is-wide{grid-column:span 5;grid-row:span 2;border-radius:8px 8px 8px 60px}
 .gallery-item.is-tall{grid-column:span 4;grid-row:span 4;border-radius:70px 8px 8px 8px}
@@ -212,6 +212,8 @@ html[data-motion=off] .geo-row{animation:none!important}
   .tour-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
   .gallery-grid{grid-template-columns:1fr 1fr;grid-auto-rows:150px;gap:10px}
   .gallery-item,.gallery-item.is-wide,.gallery-item.is-tall,.gallery-item:first-child,.gallery-item:last-child{grid-column:span 1;grid-row:span 1}
+  .gallery-item:last-child:nth-child(even){grid-column:span 2}
+  .gallery-caption{border-radius:12px;font-size:.78rem;left:10px;bottom:10px;max-width:calc(100% - 20px);width:auto}
   .gallery-item.is-big{grid-column:span 2;grid-row:span 2;clip-path:none;border-radius:8px 8px 8px 40px}
   .bento-facts{grid-template-columns:1fr 1fr;gap:10px}
   .bento-facts .metric,.bento-facts .metric.fact,.bento-facts .metric.fact:nth-child(4){grid-column:span 1}

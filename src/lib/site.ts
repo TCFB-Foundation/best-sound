@@ -21,7 +21,12 @@ export type GalleryItem = { artist: ArtistId; file: string; focus: string; span:
 export const gallery: GalleryItem[] = [
   { artist: "turner", file: "turner-stage.jpg", focus: "center 40%", span: "big" },
   { artist: "safina", file: "safina-orchestra.jpg", focus: "center 20%", span: "wide" },
-  { artist: "safina", file: "safina-flowers.jpg", focus: "center 35%", span: "" }
+  { artist: "safina", file: "safina-flowers.jpg", focus: "center 35%", span: "wide" },
+  { artist: "safina", file: "gallery-safina-open-air.jpg", focus: "center 60%", span: "" },
+  { artist: "safina", file: "gallery-safina-portrait.jpg", focus: "center 25%", span: "tall" },
+  { artist: "safina", file: "gallery-safina-band.jpg", focus: "center 35%", span: "" },
+  { artist: "safina", file: "gallery-safina-star.jpg", focus: "center 30%", span: "" },
+  { artist: "safina", file: "gallery-safina-microphone.jpg", focus: "center 25%", span: "" }
 ];
 
 export function city(lang: Lang, name: string): string {
