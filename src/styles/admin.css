@@ -1,4 +1,4 @@
-/* BS-R40: request admin. */
+/* BS-R40, BS-R45: request admin. */
 .admin { padding: 120px 0 72px; min-height: 100vh; }
 .admin [hidden] { display: none; }
 .admin-top { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; justify-content: space-between; margin-bottom: 24px; }
@@ -21,6 +21,11 @@
 .admin-filters button[aria-pressed="true"] { background: #f8f8fa; border-color: #f8f8fa; color: #101010; }
 .admin-filters b { margin-left: 4px; font-variant-numeric: tabular-nums; }
 
+.admin-tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 240px) auto; gap: 12px; align-items: end; margin-bottom: 18px; }
+.admin-tools label { display: grid; gap: 6px; }
+.admin-tools :is(input, select, .btn) { height: 46px; }
+.admin .btn:disabled { opacity: .45; cursor: default; transform: none; }
+
 .admin-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); align-items: start; }
 .admin-card { --tone: #ff6b72; display: grid; gap: 12px; min-width: 0; padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: #101114; }
 .admin-card[data-status="in_progress"] { --tone: #f0b64a; }
@@ -35,4 +40,15 @@
 .admin-card label { display: grid; gap: 6px; }
 .admin-date, .admin-result { margin: 0; font-size: 13px; color: #a7a8b1; }
 .admin-result:empty { display: none; }
-@media (max-width: 720px) { .admin { padding-top: 96px; } }
+.admin-reply { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-reply a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; }
+.admin-reply a:hover { background: rgba(255, 255, 255, .06); }
+.admin-actions { display: flex; gap: 12px; }
+.admin-actions .btn { flex: 1; }
+.admin-remove { min-height: 44px; padding: 8px 12px; border: 0; background: none; color: #a7a8b1; font: inherit; font-size: 14px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.admin-remove:hover { color: #ff6b72; }
+.admin-confirm { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.admin-confirm p { grid-column: 1 / -1; margin: 0; font-size: 14px; }
+@media (max-width: 720px) {
+  .admin-tools { grid-template-columns: 1fr; }   .admin { padding-top: 96px; }
+}

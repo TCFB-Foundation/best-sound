@@ -31,7 +31,18 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
       <button class="btn btn-red" type="submit">Прислать ссылку</button>
     </form>
     <div id="adFilters" class="admin-filters" role="group" aria-label="Статус заявок" hidden></div>
-    <p id="adStatus" class="admin-status" role="status" aria-live="polite"></p>
+    <div id="adTools" class="admin-tools" hidden>
+      <label>Поиск<input id="adSearch" type="search" placeholder="Имя, телефон, город…" autocomplete="off" /></label>
+      <label>Порядок
+        <select id="adSort">
+          <option value="new">Сначала новые</option>
+          <option value="old">Сначала старые</option>
+          <option value="event">По дате мероприятия</option>
+        </select>
+      </label>
+      <button class="btn btn-dark" type="button" id="adCsv">Скачать CSV</button>
+    </div>
+    <p id="adStatus" tabindex="-1" class="admin-status" role="status" aria-live="polite"></p>
     <ul id="adList" class="admin-list"></ul>
   </main>
   <script>

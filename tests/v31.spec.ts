@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { stubTurnstile } from "./turnstile";
 
@@ -40,7 +41,7 @@ test("TC-BS-57 sign in by link, change status and note, sign out", async ({ page
 
   await page.selectOption('.admin-card [name="status"]', "in_progress");
   await page.fill('.admin-card [name="admin_note"]', "перезвонить");
-  await page.click(".admin-card button");
+  await page.click(".admin-actions .btn");
   await expect(page.locator(".admin-result")).toHaveText("Сохранено");
   const patch = calls.find(c => c.method === "PATCH")!;
   expect(JSON.parse(patch.body!)).toEqual({ status: "in_progress", admin_note: "перезвонить" });
@@ -97,8 +98,69 @@ test("TC-BS-66 filter by status, counters, contact links", async ({ page }) => {
   await button("new").click();
   await expect(page.locator(".admin-card")).toHaveCount(1);
   await page.selectOption('.admin-card [name="status"]', "in_progress");
-  await page.click(".admin-card button");
+  await page.click(".admin-actions .btn");
   await expect(page.locator(".admin-badge")).toHaveText("В работе");
   await expect(button("new").locator("b")).toHaveText("0");
   await expect(button("in_progress").locator("b")).toHaveText("1");
+});
+
+const three = [
+  { ...row, id: "1", name: "Анна", city: "Казань", phone: "8 (900) 000-00-00", event_date: "2027-05-01", created_at: "2026-12-21T10:00:00Z" },
+  { ...row, id: "2", name: "=1+1", city: "Сочи", event_date: null, created_at: "2026-12-20T10:00:00Z" },
+  { ...row, id: "3", name: "Marco", city: "Roma", event_date: "2027-01-01", created_at: "2026-12-19T10:00:00Z", lang: "it" }
+];
+
+test("TC-BS-67 search, order, draft, reply links and CSV", async ({ page }) => {
+  await mock(page, true, three);
+  await page.goto(LINK);
+  const names = page.locator(".admin-card h2");
+  await expect(names).toHaveText(["Анна", "=1+1", "Marco"]);
+  await expect(page).toHaveTitle(/^\(3\)/);
+  await page.selectOption("#adSort", "event");
+  await expect(names).toHaveText(["Marco", "Анна", "=1+1"]);
+  await page.fill("#adSearch", "900000");
+  await expect(names).toHaveText(["Анна"]);
+  await expect(page.locator(".admin-reply a").first()).toHaveAttribute("href", "https://wa.me/79000000000");
+  await expect(page.locator(".admin-reply a").last()).toHaveAttribute("href", /^mailto:.*subject=/);
+
+  await page.fill('.admin-card [name="admin_note"]', "черновик");
+  await page.fill("#adSearch", "сочи");
+  await expect(names).toHaveText(["=1+1"]);
+  const [file] = await Promise.all([page.waitForEvent("download"), page.click("#adCsv")]);
+  const csv = readFileSync(await file.path(), "utf8");
+  expect(csv).toContain(`"'=1+1"`);
+  expect(csv).not.toContain("Marco");
+  await page.fill("#adSearch", "казань");
+  await expect(page.locator('.admin-card [name="admin_note"]')).toHaveValue("черновик");
+  await page.fill("#adSearch", "нет такого");
+  await expect(page.locator("#adStatus")).toContainText("Ничего не найдено");
+});
+
+test("TC-BS-68 delete asks first and keeps the card on failure", async ({ page }) => {
+  const calls = await mock(page, true, three.slice(0, 1));
+  await page.goto(LINK);
+  const deletes = () => calls.filter(c => c.method === "DELETE").length;
+  await page.click(".admin-remove");
+  await page.click(".admin-confirm .btn-dark");
+  expect(deletes()).toBe(0);
+  await expect(page.locator(".admin-card")).toHaveCount(1);
+
+  await page.route(/rest\/v1\/requests\?id=/, route => route.fulfill({ status: 500, body: "" }));
+  await page.click(".admin-remove");
+  await page.click(".admin-confirm .btn-red");
+  await expect(page.locator(".admin-result")).toContainText("Не удалено");
+  await page.unroute(/rest\/v1\/requests\?id=/);
+
+  await page.click(".admin-remove");
+  await page.click(".admin-confirm .btn-red");
+  await expect(page.locator(".admin-card")).toHaveCount(0);
+  expect(deletes()).toBe(1);
+  expect(calls.find(c => c.method === "DELETE")!.url).toContain("id=eq.1");
+});
+
+test("TC-BS-69 the policy describes what the site really does", async ({ page }) => {
+  await page.goto("privacy.html");
+  const text = page.locator("main");
+  for (const part of ["форме заявки", "Supabase", "Cloudflare Turnstile", "GitHub Pages", "удалить"]) await expect(text).toContainText(part);
+  await expect(text).not.toContainText(/нет встроенной формы|не ведётся собственная база/);
 });
