@@ -2,8 +2,8 @@
 
 | Поле | Значение |
 |---|---|
-| Ссылка | BS-MT-ver1.6.0 |
-| Версия | 1.6.0 |
+| Ссылка | BS-MT-ver1.7.0 |
+| Версия | 1.7.0 |
 | Дата | 21/12/2026 |
 | Подготовил | Denis7Kom (DK) |
 
@@ -50,3 +50,7 @@
 | BS-R31 | SC-BS-14 | UC-BS-13 | TC-BS-41, TC-BS-42 | `src/scripts/videos.ts`, `src/components/Videos.astro`, `src/styles/v22.css` |
 | BS-R32 | — | — | TC-BS-43 | `src/layouts/Layout.astro`, `public/assets/og-preview.jpg` |
 | BS-NF09 | SC-BS-16 | UC-BS-14 | TC-BS-44, TC-BS-45, TC-BS-46 | `src/styles/mobile.css`, `src/layouts/Layout.astro` |
+| BS-R33 | SC-BS-17 | UC-BS-03 | TC-BS-47 | `src/styles/v23.css`, `src/scripts/main.ts` |
+| BS-R34 | SC-BS-18 | UC-BS-15 | TC-BS-48, TC-BS-49 | `src/content/artists.json`, `src/scripts/main.ts`, `src/components/DetailsDialog.astro` |
+| BS-R35 | SC-BS-19 | — | TC-BS-50 | `src/components/Footer.astro`, `src/scripts/motion.ts`, `src/styles/v23.css` |
+| BS-R36 | SC-BS-19 | UC-BS-16 | TC-BS-51 | `src/components/Header.astro`, `src/i18n/ui.ts`, `src/styles/v23.css` |

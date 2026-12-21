@@ -12,7 +12,17 @@
       "en": "Italian tenor with symphony orchestra",
       "it": "Tenore italiano con orchestra sinfonica"
     },
-    "order": 1
+    "order": 1,
+    "bio": {
+      "ru": "Родился в Сиене. Начал заниматься музыкой в 9 лет, а в 17 поступил во Флорентийскую консерваторию имени Луиджи Керубини. В 1989 году победил на международном оперном конкурсе в Мантуе, а в 1990-м дебютировал на сцене в партии Родольфо в «Богеме» Пуччини.\n\nМеждународную известность принёс альбом «Insieme a Te» (1999) и песня «Luna», которая вошла в двойку голландского хит-парада. В 2001 году Алессандро участвовал в саундтреке фильма «Мулен Руж!», где спел «Your Song» вместе с Юэном Макгрегором, а затем выступил перед королевой Елизаветой II на Royal Variety Show.\n\nПел дуэтом с Сарой Брайтман, участвовал в её мировом турне Symphony, в 2017 году исполнил «’O sole mio» вместе с Андреа Бочелли в Ташкенте.",
+      "en": "Born in Siena. He began studying music at nine and at seventeen entered the Luigi Cherubini Conservatory in Florence. In 1989 he won the international opera competition in Mantua, and in 1990 made his stage debut as Rodolfo in Puccini's La bohème.\n\nHis breakthrough was the album Insieme a Te (1999) and the song “Luna”, which reached No. 2 in the Dutch chart. In 2001 he contributed to the Moulin Rouge! soundtrack, singing “Your Song” with Ewan McGregor, and then performed for Queen Elizabeth II at the Royal Variety Show.\n\nHe has sung duets with Sarah Brightman, joined her Symphony world tour, and in 2017 performed “’O sole mio” with Andrea Bocelli in Tashkent.",
+      "it": "Nato a Siena. Inizia a studiare musica a nove anni e a diciassette entra al Conservatorio «Luigi Cherubini» di Firenze. Nel 1989 vince il Concorso Lirico Internazionale di Mantova e nel 1990 debutta come Rodolfo ne «La bohème» di Puccini.\n\nLa notorietà arriva con l'album «Insieme a Te» (1999) e il brano «Luna», secondo nella classifica olandese. Nel 2001 partecipa alla colonna sonora di «Moulin Rouge!», cantando «Your Song» con Ewan McGregor, e poi si esibisce davanti alla regina Elisabetta II al Royal Variety Show.\n\nHa cantato in duetto con Sarah Brightman, ha preso parte al suo tour mondiale Symphony e nel 2017 ha eseguito «’O sole mio» con Andrea Bocelli a Tashkent."
+    },
+    "wiki": {
+      "ru": "https://en.wikipedia.org/wiki/Alessandro_Safina",
+      "en": "https://en.wikipedia.org/wiki/Alessandro_Safina",
+      "it": "https://it.wikipedia.org/wiki/Alessandro_Safina"
+    }
   },
   {
     "id": "turner",
@@ -27,7 +37,17 @@
       "en": "Rock vocalist known for Rainbow and Deep Purple",
       "it": "Cantante rock noto per Rainbow e Deep Purple"
     },
-    "order": 2
+    "order": 2,
+    "bio": {
+      "ru": "Настоящее имя Джозеф Артур Марк Линкито, родился 2 августа 1951 года в Хакенсаке, штат Нью-Джерси. В 1977–1980 годах пел и играл на гитаре в группе Fandango, а в начале 1980-х Ричи Блэкмор пригласил его вокалистом в Rainbow.\n\nС Rainbow он записал альбомы «Difficult to Cure» (1981), «Straight Between the Eyes» (1982) и «Bent Out of Shape» (1983). Песня «I Surrender» поднялась до 3-го места в Великобритании. В 1988 году Тёрнер спел на альбоме Ингви Мальмстина «Odyssey», а в 1989–1992 годах был вокалистом Deep Purple («Slaves and Masters», 1990).\n\nПозже он создал Hughes Turner Project вместе с Гленном Хьюзом (2002–2003) и выпустил девять сольных альбомов, последний из которых — «Belly of the Beast» (2022).",
+      "en": "Born Joseph Arthur Mark Linquito on 2 August 1951 in Hackensack, New Jersey. In 1977–1980 he sang and played guitar in Fandango, and in the early 1980s Ritchie Blackmore invited him to become the lead vocalist of Rainbow.\n\nWith Rainbow he recorded Difficult to Cure (1981), Straight Between the Eyes (1982) and Bent Out of Shape (1983); “I Surrender” reached No. 3 in the UK. In 1988 he sang on Yngwie Malmsteen's Odyssey, and in 1989–1992 he fronted Deep Purple (Slaves and Masters, 1990).\n\nLater he formed the Hughes Turner Project with Glenn Hughes (2002–2003) and released nine solo albums, the latest being Belly of the Beast (2022).",
+      "it": "Il suo vero nome è Joseph Arthur Mark Linquito; è nato il 2 agosto 1951 a Hackensack, nel New Jersey. Nel 1977–1980 canta e suona la chitarra nei Fandango, e all'inizio degli anni Ottanta Ritchie Blackmore lo chiama come cantante dei Rainbow.\n\nCon i Rainbow incide «Difficult to Cure» (1981), «Straight Between the Eyes» (1982) e «Bent Out of Shape» (1983); «I Surrender» arriva al terzo posto nel Regno Unito. Nel 1988 canta in «Odyssey» di Yngwie Malmsteen e nel 1989–1992 è la voce dei Deep Purple («Slaves and Masters», 1990).\n\nIn seguito fonda gli Hughes Turner Project con Glenn Hughes (2002–2003) e pubblica nove album solisti, l'ultimo dei quali è «Belly of the Beast» (2022)."
+    },
+    "wiki": {
+      "ru": "https://en.wikipedia.org/wiki/Joe_Lynn_Turner",
+      "en": "https://en.wikipedia.org/wiki/Joe_Lynn_Turner",
+      "it": "https://it.wikipedia.org/wiki/Joe_Lynn_Turner"
+    }
   },
   {
     "id": "paciotti",

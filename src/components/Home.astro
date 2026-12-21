@@ -32,7 +32,7 @@ const dialogImages = Object.fromEntries(
 const tourImages = Object.fromEntries(
   await Promise.all(tours.filter(x => x.photo).map(async x => [x.id, (await getImage({ src: photoOf(x.photo!), format: "webp", width: 900, quality: 70 })).src] as const))
 );
-const data = JSON.stringify({ ...clientData, images: dialogImages, tourImages, ui: { modalArchive: t.modalArchive, modalDates: t.modalDates, searchEmpty: t.searchEmpty, modalRequest: t.modalRequest } });
+const data = JSON.stringify({ ...clientData, images: dialogImages, tourImages, ui: { modalArchive: t.modalArchive, modalDates: t.modalDates, searchEmpty: t.searchEmpty, modalRequest: t.modalRequest, modalBio: t.modalBio, modalSource: t.modalSource } });
 ---
 <Layout lang={lang} path={pathOf[lang]} preloadHero>
   <Header lang={lang} hasUpcoming={upcoming.length > 0} />

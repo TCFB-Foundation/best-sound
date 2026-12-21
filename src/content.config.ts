@@ -11,7 +11,9 @@ const artists = defineCollection({
     order: z.number().int(),
     name: z.string().min(1),
     genre: localized,
-    description: localized
+    description: localized,
+    bio: localized.optional(),
+    wiki: z.object({ ru: z.url(), en: z.url(), it: z.url() }).optional()
   })
 });
 

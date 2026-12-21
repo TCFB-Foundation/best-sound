@@ -1,0 +1,17 @@
+/* BS-R33: the page keeps its width when the card window opens (no scrollbar jump). */
+html { scrollbar-gutter: stable; }
+/* Only the card photo animates; the whole page does not cross-fade behind it. */
+html.bs-morph::view-transition-old(root),
+html.bs-morph::view-transition-new(root) { animation: none; }
+
+/* BS-R34: biography in the card window. */
+.modal-bio { margin: 16px 0 4px; }
+.modal-bio p { margin: 0 0 10px; color: #c3c5cc; font-size: 14px; line-height: 1.55; text-wrap: pretty; }
+.modal-source { display: inline-flex; align-items: center; min-height: 32px; color: #9b9ca4; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+.modal-source:hover, .modal-source:focus-visible { color: #fff; }
+
+/* BS-R35: switch without on/off words. */
+.switch { padding-right: 10px; }
+
+/* BS-R36: five menu items fit in one row. */
+.nav-links { gap: 26px; }
