@@ -1,0 +1,62 @@
+/**
+ * BS-R37 / BS-R38 / BS-R39 / BS-NF11 · UC-BS-17: the request form.
+ * The browser posts one row to Supabase with the public key. RLS lets an anonymous visitor only insert.
+ * A filled hidden field (bot) gets a fake success and nothing is sent.
+ */
+import { SUPABASE_KEY, SUPABASE_URL } from "../lib/supabase";
+
+type Config = { lang: string; ok: string; errName: string; errContact: string; errEmail: string; errConsent: string; errLimit: string; errDown: string; sending: string; send: string; email: string };
+
+export function initRequestForm(): void {
+  const form = document.getElementById("requestForm") as HTMLFormElement | null;
+  if (!form) return;
+  const cfg = JSON.parse(form.dataset.config ?? "{}") as Config;
+  const status = document.getElementById("rfStatus")!;
+  const button = document.getElementById("rfSend") as HTMLButtonElement;
+  const val = (n: string): string => (form.elements.namedItem(n) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement).value.trim();
+  const orNull = (n: string): string | null => val(n) || null;
+  const setErr = (key: string, msg: string) => { const el = form.querySelector<HTMLElement>(`[data-err="${key}"]`); if (el) el.textContent = msg; };
+
+  form.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    status.textContent = "";
+    status.className = "rf-status";
+    ["name", "contact", "consent"].forEach(k => setErr(k, ""));
+    const phone = val("phone"), email = val("email");
+    let bad = false;
+    if (!val("name")) { setErr("name", cfg.errName); bad = true; }
+    if (!phone && !email) { setErr("contact", cfg.errContact); bad = true; }
+    else if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { setErr("contact", cfg.errEmail); bad = true; }
+    if (!(form.elements.namedItem("consent") as HTMLInputElement).checked) { setErr("consent", cfg.errConsent); bad = true; }
+    if (bad) { form.querySelector<HTMLElement>("[data-err]:not(:empty)")?.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
+
+    if (val("website")) { form.reset(); status.textContent = cfg.ok; status.classList.add("is-ok"); return; } // trap: fake success
+
+    button.disabled = true;
+    button.textContent = cfg.sending;
+    const row = {
+      name: val("name"), phone: orNull("phone"), email: orNull("email"), artist: orNull("artist"), city: orNull("city"),
+      event_date: orNull("event_date"), event_type: orNull("event_type"), budget: orNull("budget"), comment: orNull("comment"),
+      lang: cfg.lang, consent: true
+    };
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/requests`, {
+        method: "POST",
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify(row)
+      });
+      if (res.ok) { form.reset(); status.textContent = cfg.ok; status.classList.add("is-ok"); }
+      else {
+        const body = await res.text();
+        status.textContent = body.includes("rate_limit") ? cfg.errLimit : `${cfg.errDown} ${cfg.email}`;
+        status.classList.add("is-err");
+      }
+    } catch {
+      status.textContent = `${cfg.errDown} ${cfg.email}`;
+      status.classList.add("is-err");
+    } finally {
+      button.disabled = false;
+      button.textContent = cfg.send;
+    }
+  });
+}

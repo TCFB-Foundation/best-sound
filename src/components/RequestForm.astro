@@ -1,0 +1,43 @@
+---
+import { CONTACT, type Lang } from "../i18n/ui";
+import { requestText } from "../i18n/request";
+interface Props { lang: Lang; artists: { id: string; name: string }[] }
+const { lang, artists } = Astro.props;
+const r = requestText[lang];
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const payload = JSON.stringify({ lang, ok: r.ok, errName: r.errName, errContact: r.errContact, errEmail: r.errEmail, errConsent: r.errConsent, errLimit: r.errLimit, errDown: r.errDown, sending: r.sending, send: r.send, email: CONTACT.email });
+---
+<section class="request" id="request" aria-labelledby="requestTitle">
+  <div class="container request-inner" data-reveal>
+    <div class="request-copy">
+      <div class="eyebrow">{r.eyebrow}</div>
+      <h2 id="requestTitle">{r.title}</h2>
+      <p>{r.text}</p>
+    </div>
+    <form class="request-form" id="requestForm" novalidate data-config={payload}>
+      <div class="field"><label for="rfName">{r.name} *</label><input id="rfName" name="name" autocomplete="name" maxlength="120" required /><small class="err" data-err="name" role="alert"></small></div>
+      <div class="field-row">
+        <div class="field"><label for="rfPhone">{r.phone}</label><input id="rfPhone" name="phone" type="tel" autocomplete="tel" maxlength="40" /></div>
+        <div class="field"><label for="rfEmail">{r.email}</label><input id="rfEmail" name="email" type="email" autocomplete="email" maxlength="120" /></div>
+      </div>
+      <small class="hint">{r.contactHint}</small><small class="err" data-err="contact" role="alert"></small>
+      <div class="field-row">
+        <div class="field"><label for="rfArtist">{r.artist}</label>
+          <select id="rfArtist" name="artist"><option value="">{r.anyArtist}</option>{artists.map(a => <option value={a.id}>{a.name}</option>)}</select></div>
+        <div class="field"><label for="rfType">{r.type}</label>
+          <select id="rfType" name="event_type"><option value=""></option>{r.types.map(x => <option value={x}>{x}</option>)}</select></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="rfCity">{r.city}</label><input id="rfCity" name="city" maxlength="80" /></div>
+        <div class="field"><label for="rfDate">{r.date}</label><input id="rfDate" name="event_date" type="date" /></div>
+        <div class="field"><label for="rfBudget">{r.budget}</label><input id="rfBudget" name="budget" maxlength="60" /></div>
+      </div>
+      <div class="field"><label for="rfComment">{r.comment}</label><textarea id="rfComment" name="comment" rows="3" maxlength="1000"></textarea></div>
+      <div class="rf-trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off" /></label></div>
+      <label class="consent"><input type="checkbox" name="consent" /><span>{r.consent}. <a href={`${base}privacy.html`} target="_blank" rel="noopener">{r.policy}</a></span></label>
+      <small class="err" data-err="consent" role="alert"></small>
+      <button class="btn btn-red" type="submit" id="rfSend">{r.send}</button>
+      <p class="rf-status" id="rfStatus" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>

@@ -6,6 +6,7 @@ import { initGenerative } from "./generative";
 import { initTilt } from "./tilt";
 import { initSlideshows } from "./slideshow";
 import { initVideos } from "./videos";
+import { initRequestForm } from "./request";
 
 const data = JSON.parse($("siteData").textContent ?? "{}") as SiteData;
 const nav = $("siteNav");
@@ -160,6 +161,7 @@ document.querySelectorAll<HTMLImageElement>("img").forEach(img => { if (img.comp
 
 initUpcoming();
 initMotionToggle();
+initRequestForm();
 initSettings();
 initGenerative();
 initTilt();
