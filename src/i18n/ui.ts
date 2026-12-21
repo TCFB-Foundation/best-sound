@@ -30,7 +30,7 @@ const ru = {
   factCities: "город в хронике|города в хронике|городов в хронике", factTours: "тур|тура|туров", factConcerts: "концерт в архиве|концерта в архиве|концертов в архиве",
   geoTitle: "География", geoInfo: "Города, где прошли и пройдут концерты", geoCities: "город|города|городов",
   videoTitle: "Видео", videoInfo: "Концерты BEST SOUND в записи", videoIstanbul: "Стамбул", videoAstana: "Астана", videoBaku: "Баку", videoYerevan: "Ереван", videoPlay: "Смотреть видео",
-  slidesLabel: "Смена фото", photoN: "Фото", slidePause: "Пауза", slidePlay: "Воспроизвести",
+  slidesLabel: "Смена фото", photoN: "Фото",
   timelineTitle: "Хроника", timelineInfo: "Туры по годам",
   view: "Вид", viewTitle: "Оформление", accent: "Акцентный цвет", accentRed: "Красный", accentGold: "Золото", accentTeal: "Бирюза",
   motion: "Анимации", motionOn: "вкл", motionOff: "выкл", language: "Язык"
@@ -62,7 +62,7 @@ const en: Dict = {
   factCities: "city in the chronicle|cities in the chronicle", factTours: "tour|tours", factConcerts: "concert in the archive|concerts in the archive",
   geoTitle: "Geography", geoInfo: "Cities where concerts took place or are planned", geoCities: "city|cities",
   videoTitle: "Video", videoInfo: "BEST SOUND concerts on film", videoIstanbul: "Istanbul", videoAstana: "Astana", videoBaku: "Baku", videoYerevan: "Yerevan", videoPlay: "Play video",
-  slidesLabel: "Photo slideshow", photoN: "Photo", slidePause: "Pause", slidePlay: "Play",
+  slidesLabel: "Photo slideshow", photoN: "Photo",
   timelineTitle: "Chronicle", timelineInfo: "Tours by year",
   view: "View", viewTitle: "Appearance", accent: "Accent colour", accentRed: "Red", accentGold: "Gold", accentTeal: "Teal",
   motion: "Animations", motionOn: "on", motionOff: "off", language: "Language"
@@ -93,7 +93,7 @@ const it: Dict = {
   factCities: "città nella cronologia|città nella cronologia", factTours: "tournée|tournée", factConcerts: "concerto in archivio|concerti in archivio",
   geoTitle: "Geografia", geoInfo: "Città dei concerti passati e futuri", geoCities: "città|città",
   videoTitle: "Video", videoInfo: "I concerti BEST SOUND in video", videoIstanbul: "Istanbul", videoAstana: "Astana", videoBaku: "Baku", videoYerevan: "Erevan", videoPlay: "Guarda il video",
-  slidesLabel: "Presentazione di foto", photoN: "Foto", slidePause: "Pausa", slidePlay: "Riproduci",
+  slidesLabel: "Presentazione di foto", photoN: "Foto",
   timelineTitle: "Cronologia", timelineInfo: "Tournée per anno",
   view: "Aspetto", viewTitle: "Aspetto", accent: "Colore d'accento", accentRed: "Rosso", accentGold: "Oro", accentTeal: "Turchese",
   motion: "Animazioni", motionOn: "on", motionOff: "off", language: "Lingua"

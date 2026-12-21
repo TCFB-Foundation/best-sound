@@ -1,7 +1,7 @@
 ---
 import { Picture } from "astro:assets";
 import { CONTACT, plural, ui, type Lang } from "../i18n/ui";
-import { photos } from "../lib/site";
+import { focusOf, photos } from "../lib/site";
 interface Props { lang: Lang; stats: { tours: number; concerts: number; cities: number } }
 const { lang, stats } = Astro.props;
 const t = ui[lang];
@@ -20,7 +20,7 @@ const fmt = new Intl.NumberFormat(lang === "ru" ? "ru-RU" : lang === "it" ? "it-
 <section class="section" id="about">
   <div class="editorial" data-reveal>
     <div class="editorial-image">
-      <Picture src={photos.about} formats={["avif", "webp"]} widths={[600, 900, 1200]} sizes="(max-width: 720px) 100vw, 55vw" quality={62} alt="Alessandro Safina" loading="lazy" />
+      <Picture src={photos.about} formats={["avif", "webp"]} widths={[600, 900, 1200]} sizes="(max-width: 720px) 100vw, 55vw" quality={62} alt="Alessandro Safina" loading="lazy" style={`object-position:${focusOf("safina-bow.jpg")}`} />
     </div>
     <div class="editorial-copy">
       <div class="eyebrow">{t.feature}</div>
@@ -31,6 +31,6 @@ const fmt = new Intl.NumberFormat(lang === "ru" ? "ru-RU" : lang === "it" ? "it-
   </div>
   <div class="bento-facts" data-reveal>
     {metrics.map(m => <div class="metric"><strong data-count={m.value} data-suffix={m.suffix}>{fmt.format(m.value)}{m.suffix}</strong><span>{m.label}</span></div>)}
-    {facts.map(f => <div class="metric fact"><strong data-fact={f.value}>{fmt.format(f.value)}</strong><span>{f.label}</span></div>)}
+    {facts.map(f => <div class="metric"><strong data-count={f.value} data-suffix="">{fmt.format(f.value)}</strong><span>{f.label}</span></div>)}
   </div>
 </section>

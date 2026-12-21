@@ -10,12 +10,12 @@ const label = { istanbul: t.videoIstanbul, astana: t.videoAstana, baku: t.videoB
 ---
 <section class="section" id="video" data-reveal>
   <SectionHead lang={lang} title={t.videoTitle} intro={t.videoInfo} />
-  <div class="video-grid">
+  <div class="video-grid" id="videoGrid">
     {videos.map(id => (
-      <figure class="video-card">
-        <video controls preload="none" playsinline poster={`${base}assets/video/${id}.jpg`} src={`${base}assets/video/${id}.mp4`} aria-label={`${t.videoPlay}: ${label[id]}`}></video>
-        <figcaption>{label[id]}</figcaption>
-      </figure>
+      <div class="video-cell"><figure class="video-card">
+        <video controls muted loop preload="none" playsinline poster={`${base}assets/video/${id}.jpg`} src={`${base}assets/video/${id}.mp4`} aria-label={`${t.videoPlay}: ${label[id]}`}></video>
+        <figcaption><span>{label[id]}</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></figcaption>
+      </figure></div>
     ))}
   </div>
 </section>

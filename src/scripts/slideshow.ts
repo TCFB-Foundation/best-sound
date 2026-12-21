@@ -3,7 +3,7 @@
  * A container with [data-slideshow] holds children `.slide`; the one with `.is-current` is visible.
  * Extra frames stay `display:none` (no download) until the page is idle, so the first paint is unaffected.
  * Everything stops with the «Анимации» switch, `prefers-reduced-motion`, Save-Data, a hidden tab,
- * the shared pause button, and (for cards) pointer hover or keyboard focus.
+ * and (for cards) pointer hover or keyboard focus.
  */
 const root = document.documentElement;
 
@@ -20,7 +20,6 @@ type Show = {
 };
 
 const shows: Show[] = [];
-let paused = false;
 let ready = false;
 
 const saveData = (): boolean => {
@@ -28,7 +27,7 @@ const saveData = (): boolean => {
   return Boolean(c?.saveData);
 };
 const motionOn = (): boolean => root.dataset.motion !== "off" && !saveData();
-const running = (s: Show): boolean => ready && motionOn() && !paused && !document.hidden && !s.hold && s.visible;
+const running = (s: Show): boolean => ready && motionOn() && !document.hidden && !s.hold && s.visible;
 
 function show(s: Show, to: number): void {
   const next = (to + s.slides.length) % s.slides.length;
@@ -64,13 +63,6 @@ function syncControls(): void {
   document.querySelectorAll<HTMLElement>("[data-slide-controls]").forEach(box => {
     box.hidden = !(ready && motionOn());
   });
-  document.querySelectorAll<HTMLButtonElement>("[data-slide-toggle]").forEach(btn => {
-    btn.setAttribute("aria-pressed", String(paused));
-    const text = btn.querySelector("[data-slide-text]");
-    const icon = btn.querySelector("[data-slide-icon]");
-    if (text) text.textContent = paused ? btn.dataset.play ?? "" : btn.dataset.pause ?? "";
-    if (icon) icon.textContent = paused ? "▶" : "❚❚";
-  });
 }
 
 function setup(el: HTMLElement): void {
@@ -100,10 +92,6 @@ function setup(el: HTMLElement): void {
 
 export function initSlideshows(): void {
   document.querySelectorAll<HTMLElement>("[data-slideshow]").forEach(setup);
-  document.querySelector<HTMLButtonElement>("[data-slide-toggle]")?.addEventListener("click", () => {
-    paused = !paused;
-    refresh();
-  });
   document.addEventListener("visibilitychange", refresh);
   new MutationObserver(refresh).observe(root, { attributes: true, attributeFilter: ["data-motion"] });
   const start = () => {

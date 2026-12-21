@@ -28,21 +28,15 @@ test("TC-BS-27 hero slides change", async ({ page }) => {
   await expect(page.locator("#heroSlides .slide.is-current")).toHaveCount(1);
 });
 
-test("TC-BS-28 pause and play", async ({ page }) => {
-  test.setTimeout(90_000);
+test("TC-BS-28 switching animations off returns to the first frame and stops", async ({ page }) => {
   await fastClock(page);
   await page.goto("./");
-  await page.clock.runFor(3000);
-  const toggle = page.locator("[data-slide-toggle]");
-  await toggle.click();
-  await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  const at = await current(page, "#heroSlides");
-  await page.clock.runFor(14000);
-  expect(await current(page, "#heroSlides")).toBe(at);
-  await toggle.click();
-  await expect(toggle).toHaveAttribute("aria-pressed", "false");
-  await page.clock.runFor(7000);
-  expect(await current(page, "#heroSlides")).not.toBe(at);
+  await page.clock.runFor(10000);
+  await page.evaluate(() => { document.documentElement.dataset.motion = "off"; });
+  await page.clock.runFor(100);
+  expect(await current(page, "#heroSlides")).toBe(0);
+  await page.clock.runFor(15000);
+  expect(await current(page, "#heroSlides")).toBe(0);
 });
 
 test("TC-BS-29 reduced motion keeps one frame", async ({ page }) => {
@@ -71,21 +65,43 @@ test("TC-BS-30 artist card slides", async ({ page }) => {
   expect(await current(page, '.artist-card[data-artist="safina"]')).toBe(held);
 });
 
-test("TC-BS-31 videos are lazy", async ({ page }) => {
+test("TC-BS-31 videos start in view and wait otherwise", async ({ page }) => {
+  // Playwright's Chromium has no H.264, so play() is stubbed to record what the page asks for.
+  await page.addInitScript(() => {
+    const flag = (el: HTMLMediaElement, paused: boolean) => Object.defineProperty(el, "paused", { value: paused, configurable: true });
+    HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) { flag(this, false); this.dispatchEvent(new Event("play")); return Promise.resolve(); };
+    HTMLMediaElement.prototype.pause = function (this: HTMLMediaElement) { flag(this, true); this.dispatchEvent(new Event("pause")); };
+  });
   const requests: string[] = [];
   page.on("request", r => { if (r.url().endsWith(".mp4")) requests.push(r.url()); });
   await page.goto("./");
-  await page.locator("#video").scrollIntoViewIfNeeded();
   await page.waitForTimeout(800);
+  expect(requests).toEqual([]);
   const vids = page.locator("#video video");
   await expect(vids).toHaveCount(4);
   for (const v of await vids.all()) {
     await expect(v).toHaveAttribute("poster", /\.jpg$/);
-    await expect(v).toHaveAttribute("preload", "none");
     await expect(v).toHaveAttribute("controls", "");
+    await expect(v).toHaveJSProperty("muted", true);
+    await expect(v).toHaveJSProperty("loop", true);
     expect(await v.getAttribute("autoplay")).toBeNull();
   }
-  expect(requests).toEqual([]);
+  await page.locator("#videoGrid").scrollIntoViewIfNeeded();
+  await page.locator("#video .video-cell").first().scrollIntoViewIfNeeded();
+  await expect.poll(() => page.locator("#video video").evaluateAll(vs => vs.some(v => !(v as HTMLVideoElement).paused)), { timeout: 8000 }).toBe(true);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect.poll(() => page.locator("#video video").evaluateAll(vs => vs.every(v => (v as HTMLVideoElement).paused)), { timeout: 5000 }).toBe(true);
+});
+
+test("TC-BS-31 no autoplay with motion off", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("bs-motion", "off");
+    HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) { Object.defineProperty(this, "paused", { value: false, configurable: true }); return Promise.resolve(); };
+  });
+  await page.goto("./");
+  await page.locator("#video .video-cell").first().scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1500);
+  expect(await page.locator("#video video").evaluateAll(vs => vs.every(v => (v as HTMLVideoElement).paused))).toBe(true);
 });
 
 for (const path of ["", "lang-en.html", "lang-it.html", "privacy.html"]) {
@@ -145,4 +161,56 @@ test("TC-BS-34 accessible names, targets, overflow, alt", async ({ page }) => {
     return problems;
   });
   expect(bad).toEqual([]);
+});
+
+test("TC-BS-35 plus is centred", async ({ page }) => {
+  await page.goto("./");
+  const off = await page.locator(".artist-card .round-plus").first().evaluate(el => {
+    const r = el.getBoundingClientRect();
+    const b = getComputedStyle(el, "::before"), a = getComputedStyle(el, "::after");
+    return { lineLeft: parseFloat(b.left) - r.width / 2, lineTop: parseFloat(b.top) - r.height / 2, tx: b.translate, ax: a.translate, bw: b.width, ah: a.height };
+  });
+  expect(off.lineLeft).toBeCloseTo(0, 0);
+  expect(off.lineTop).toBeCloseTo(0, 0);
+  expect(off.tx).toBe(off.ax);
+});
+
+test("TC-BS-36 every tour has a photo", async ({ page }) => {
+  await page.goto("./");
+  expect(await page.locator("canvas.art").count()).toBe(0);
+  expect(await page.locator(".tour-card .tour-cover img").count()).toBe(await page.locator(".tour-card").count());
+});
+
+test("TC-BS-37 facts are counters", async ({ page }) => {
+  await page.goto("./");
+  const facts = page.locator(".bento-facts .metric");
+  await expect(facts).toHaveCount(6);
+  expect(await page.locator(".bento-facts [data-count]").count()).toBe(6);
+  expect(await page.locator(".bento-facts .metric.fact").count()).toBe(0);
+});
+
+test("TC-BS-38 details window has no nested scrollbars", async ({ page }) => {
+  await page.goto("./");
+  await page.locator('.tour-card[data-tour="safina23"]').click();
+  const dialog = page.locator("#detailsDialog");
+  await expect(dialog).toBeVisible();
+  const r = await page.evaluate(() => {
+    const d = document.getElementById("detailsDialog")!;
+    const nested = [...d.querySelectorAll("*")].filter(el => { const o = getComputedStyle(el).overflowY; return (o === "auto" || o === "scroll") && el.scrollHeight > el.clientHeight + 1; });
+    return { nested: nested.length, fits: d.getBoundingClientRect().height <= window.innerHeight };
+  });
+  expect(r.nested).toBe(0);
+  expect(r.fits).toBe(true);
+});
+
+test("TC-BS-39 every photo has an explicit focus point", async ({ page }) => {
+  await page.goto("./");
+  const pos = await page.locator(".artist-card img, .tour-cover img, .gallery-item img").evaluateAll(els => els.map(e => (e as HTMLElement).style.objectPosition));
+  expect(pos.length).toBeGreaterThan(15);
+  expect(pos.filter(p => !p).length).toBe(0);
+});
+
+test("TC-BS-40 no pause button", async ({ page }) => {
+  await page.goto("./");
+  expect(await page.locator("[data-slide-toggle]").count()).toBe(0);
 });

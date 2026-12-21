@@ -5,6 +5,7 @@ import { initSettings } from "./settings";
 import { initGenerative } from "./generative";
 import { initTilt } from "./tilt";
 import { initSlideshows } from "./slideshow";
+import { initVideos } from "./videos";
 
 const data = JSON.parse($("siteData").textContent ?? "{}") as SiteData;
 const nav = $("siteNav");
@@ -77,6 +78,7 @@ function openDetail(kind: "tour" | "artist", id: string, trigger: HTMLElement) {
   }
   const name = artistName(artistId);
   image.src = (kind === "tour" ? data.tourImages[id] : undefined) ?? data.images[artistId] ?? "";
+  image.style.objectPosition = (kind === "tour" ? data.focus.tours[id] : undefined) ?? data.focus.artists[artistId] ?? "50% 30%";
   image.alt = name;
   mailLink.href = mail(`BEST SOUND — ${name}`);
   lastTrigger = trigger;
@@ -151,3 +153,4 @@ initSettings();
 initGenerative();
 initTilt();
 initSlideshows();
+initVideos();
