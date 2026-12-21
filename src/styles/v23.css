@@ -44,3 +44,7 @@ html.bs-morph::view-transition-new(root) { animation: none; }
 .request-form .btn { justify-self: start; }
 .request-form .btn:disabled { opacity: .6; cursor: progress; }
 @media (max-width: 760px) { .request-inner { grid-template-columns: 1fr; } }
+
+/* BS-R40: quiet entrance to the admin. */
+.footer-meta .footer-admin { opacity: .85; }
+.footer-meta .footer-admin:is(:hover, :focus-visible) { opacity: 1; }
