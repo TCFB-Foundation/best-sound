@@ -257,3 +257,17 @@ test("TC-BS-42 first gesture unlocks sound after a refusal", async ({ page }) =>
   await fab.click();
   await expect(fab).toHaveAttribute("aria-pressed", "false");
 });
+
+/** TC-BS-43 · BS-R32: a link preview needs a raster image of 1200×630 and absolute tags. */
+test("TC-BS-43 link preview image is a 1200x630 JPEG with absolute URLs", async ({ page, baseURL, request }) => {
+  await page.goto("./");
+  const img = await page.locator('meta[property="og:image"]').getAttribute("content");
+  expect(img).toMatch(/\/assets\/og-preview\.jpg$/);
+  expect(img!.startsWith("http")).toBe(true);
+  expect(await page.locator('meta[property="og:image:width"]').getAttribute("content")).toBe("1200");
+  expect(await page.locator('meta[property="og:image:height"]').getAttribute("content")).toBe("630");
+  expect(await page.locator('meta[name="twitter:card"]').getAttribute("content")).toBe("summary_large_image");
+  const res = await request.get(new URL(new URL(baseURL!).pathname.replace(/\/$/, "") + "/assets/og-preview.jpg", new URL(baseURL!).origin).href);
+  expect(res.status()).toBe(200);
+  expect(res.headers()["content-type"]).toContain("image/jpeg");
+});
