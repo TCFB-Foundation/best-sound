@@ -1,0 +1,33 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Brand from "../components/Brand.astro";
+import "../styles/admin.css";
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+<!-- BS-R40, UC-BS-18: служебная страница. Всё, что здесь видно, разрешает база (RLS), а не этот код. -->
+<Layout lang="ru" path="admin.html" title="Заявки — BEST SOUND" description="Служебная страница агентства." noindex>
+  <header class="nav scrolled nav-static">
+    <div class="container nav-inner">
+      <Brand href={base} label="BEST SOUND — главная" />
+      <a class="nav-back" href={base}>← На сайт</a>
+    </div>
+  </header>
+  <main class="admin container" id="main" data-base={base}>
+    <h1>Заявки</h1>
+    <p id="adStatus" class="admin-status" role="status" aria-live="polite"></p>
+    <form id="adLogin" class="admin-login" hidden>
+      <label for="adEmail">Почта администратора</label>
+      <input id="adEmail" type="email" name="email" autocomplete="email" required />
+      <button class="btn btn-red" type="submit">Прислать ссылку для входа</button>
+    </form>
+    <div id="adBar" class="admin-bar" hidden>
+      <button class="btn btn-dark" type="button" id="adReload">Обновить</button>
+      <button class="btn btn-dark" type="button" id="adLogout">Выйти</button>
+    </div>
+    <ul id="adList" class="admin-list"></ul>
+  </main>
+  <script>
+    import { initAdmin } from "../scripts/admin";
+    initAdmin();
+  </script>
+</Layout>
