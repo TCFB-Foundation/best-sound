@@ -107,11 +107,12 @@ test.describe("request form", () => {
   });
 
   test("TC-BS-37b form fits the screen with usable targets", async ({ page }) => {
+    await stubTurnstile(page);
     await page.goto("./");
     await page.locator("#request").scrollIntoViewIfNeeded();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
     expect(overflow).toBe(false);
-    const small = await page.locator("#requestForm :is(input:not([type=checkbox]):not([name=website]), select, textarea, button)").evaluateAll(els => els.filter(e => e.getBoundingClientRect().height < 40).length);
+    const small = await page.locator("#requestForm :is(input:not([type=checkbox]):not([type=hidden]):not([name=website]), select, textarea, button)").evaluateAll(els => els.filter(e => e.getBoundingClientRect().height < 40).length);
     expect(small).toBe(0);
   });
 });
