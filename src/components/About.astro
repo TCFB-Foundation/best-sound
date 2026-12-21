@@ -1,6 +1,6 @@
 ---
 import { Picture } from "astro:assets";
-import { plural, ui, type Lang } from "../i18n/ui";
+import { CONTACT, plural, ui, type Lang } from "../i18n/ui";
 import { photos } from "../lib/site";
 interface Props { lang: Lang; stats: { tours: number; concerts: number; cities: number } }
 const { lang, stats } = Astro.props;
@@ -26,6 +26,7 @@ const fmt = new Intl.NumberFormat(lang === "ru" ? "ru-RU" : lang === "it" ? "it-
       <div class="eyebrow">{t.feature}</div>
       <h2>{t.featureTitle}</h2>
       <p>{t.featureDesc}</p>
+      <a class="text-link" href={CONTACT.official} target="_blank" rel="noopener noreferrer">{t.source} ↗</a>
     </div>
   </div>
   <div class="bento-facts" data-reveal>

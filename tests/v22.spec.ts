@@ -93,7 +93,7 @@ for (const path of ["", "lang-en.html", "lang-it.html", "privacy.html"]) {
     await page.goto(path || "./");
     const text = (await page.locator("body").innerText()).toLowerCase();
     for (const bad of ["тестов", "не настоящ", "должна быть дополнена", "placeholder", "lorem", "sample"]) expect(text).not.toContain(bad);
-    expect(await page.locator('a[href*="sound-agency.ru"]').count()).toBe(0);
+    if (path !== "privacy.html") expect(await page.locator('a[href*="sound-agency.ru"]').count()).toBeGreaterThan(0);
   });
 }
 
