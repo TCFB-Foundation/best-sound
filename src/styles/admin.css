@@ -1,18 +1,38 @@
 /* BS-R40: request admin. */
-.admin { padding: 110px 0 64px; min-height: 100vh; }
-.admin h1 { margin: 0 0 8px; letter-spacing: -.03em; }
+.admin { padding: 120px 0 72px; min-height: 100vh; }
 .admin [hidden] { display: none; }
-.admin-status { min-height: 1.5em; color: #c3c5cc; }
-.admin-login { display: grid; gap: 10px; max-width: 360px; }
-.admin-bar { display: flex; gap: 10px; margin-bottom: 16px; }
-.admin :is(input, select, textarea) { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 10px; border: 1px solid #2b2c33; background: #17181d; color: inherit; font: inherit; }
-.admin textarea { min-height: 80px; resize: vertical; }
-.admin .btn { min-height: 44px; justify-self: start; }
-.admin-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); align-items: start; }
-.admin-card { display: grid; gap: 10px; min-width: 0; padding: 18px; border: 1px solid #2b2c33; border-radius: 16px; background: #101114; }
-.admin-card h2 { margin: 0; font-size: 18px; overflow-wrap: anywhere; }
-.admin-card dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: 0; }
+.admin-top { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; justify-content: space-between; margin-bottom: 24px; }
+.admin h1 { margin: 4px 0 0; font-size: clamp(32px, 5vw, 48px); line-height: 1.05; letter-spacing: -.03em; }
+.admin-bar { display: flex; gap: 10px; }
+.admin .btn { min-height: 44px; }
+.admin-status { margin: 0 0 14px; color: #c3c5cc; }
+.admin-status:empty { display: none; }
+
+.admin-login { display: grid; gap: 12px; max-width: 440px; margin: 0 0 18px; padding: clamp(20px, 4vw, 32px); border: 1px solid var(--line); border-radius: 18px; background: #101114; }
+.admin-login h2 { margin: 0; font-size: 22px; letter-spacing: -.02em; }
+.admin-login p { margin: 0 0 6px; color: #a7a8b1; line-height: 1.5; }
+.admin label { font-size: 13px; font-weight: 700; color: #c3c5cc; }
+.admin :is(input, select, textarea) { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 10px; border: 1px solid #34353d; background: #17181d; color: #f8f8fa; font: inherit; font-size: 16px; font-weight: 400; }
+.admin textarea { min-height: 72px; resize: vertical; }
+.admin :is(input, select, textarea, button, a):focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+
+.admin-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.admin-filters button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: #c3c5cc; font: inherit; font-size: 14px; cursor: pointer; }
+.admin-filters button[aria-pressed="true"] { background: #f8f8fa; border-color: #f8f8fa; color: #101010; }
+.admin-filters b { margin-left: 4px; font-variant-numeric: tabular-nums; }
+
+.admin-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); align-items: start; }
+.admin-card { --tone: #ff6b72; display: grid; gap: 12px; min-width: 0; padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: #101114; }
+.admin-card[data-status="in_progress"] { --tone: #f0b64a; }
+.admin-card[data-status="closed"] { --tone: #6fcf97; }
+.admin-head { display: flex; gap: 12px; align-items: start; justify-content: space-between; }
+.admin-card h2 { margin: 0; min-width: 0; font-size: 20px; line-height: 1.25; overflow-wrap: anywhere; }
+.admin-badge { flex: none; padding: 4px 10px; border: 1px solid var(--tone); border-radius: 999px; color: var(--tone); font-size: 12px; font-weight: 700; }
+.admin-card dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; margin: 0; padding: 14px 0; border-block: 1px solid var(--line); font-size: 15px; }
 .admin-card dt { color: #a7a8b1; }
 .admin-card dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
-.admin-card label { display: grid; gap: 6px; font-size: 13px; color: #c3c5cc; }
+.admin-card dd a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.admin-card label { display: grid; gap: 6px; }
 .admin-date, .admin-result { margin: 0; font-size: 13px; color: #a7a8b1; }
+.admin-result:empty { display: none; }
+@media (max-width: 720px) { .admin { padding-top: 96px; } }

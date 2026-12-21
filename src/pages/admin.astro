@@ -13,17 +13,25 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     </div>
   </header>
   <main class="admin container" id="main" data-base={base}>
-    <h1>Заявки</h1>
-    <p id="adStatus" class="admin-status" role="status" aria-live="polite"></p>
-    <form id="adLogin" class="admin-login" hidden>
-      <label for="adEmail">Почта администратора</label>
-      <input id="adEmail" type="email" name="email" autocomplete="email" required />
-      <button class="btn btn-red" type="submit">Прислать ссылку для входа</button>
-    </form>
-    <div id="adBar" class="admin-bar" hidden>
-      <button class="btn btn-dark" type="button" id="adReload">Обновить</button>
-      <button class="btn btn-dark" type="button" id="adLogout">Выйти</button>
+    <div class="admin-top">
+      <div>
+        <p class="eyebrow">BEST SOUND / ADMIN</p>
+        <h1>Заявки</h1>
+      </div>
+      <div id="adBar" class="admin-bar" hidden>
+        <button class="btn btn-dark" type="button" id="adReload">Обновить</button>
+        <button class="btn btn-dark" type="button" id="adLogout">Выйти</button>
+      </div>
     </div>
+    <form id="adLogin" class="admin-login" hidden>
+      <h2>Вход для администратора</h2>
+      <p>Пароль и регистрация не нужны. Введите почту администратора, мы пришлём ссылку для входа.</p>
+      <label for="adEmail">Почта</label>
+      <input id="adEmail" type="email" name="email" autocomplete="email" required />
+      <button class="btn btn-red" type="submit">Прислать ссылку</button>
+    </form>
+    <div id="adFilters" class="admin-filters" role="group" aria-label="Статус заявок" hidden></div>
+    <p id="adStatus" class="admin-status" role="status" aria-live="polite"></p>
     <ul id="adList" class="admin-list"></ul>
   </main>
   <script>
