@@ -1,14 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { stubTurnstile } from "./turnstile";
 
 /** TC-BS-52…54, 56, 62, 63 · BS-R37…R39, BS-NF10, BS-NF11 · UC-BS-17. The database is mocked: tests never create real requests. */
 const DB = "**/functions/v1/verify-request";
-/** Turnstile is stubbed offline: the widget adds a hidden token field, as the real one does. */
-const TURNSTILE_STUB = `document.querySelectorAll(".cf-turnstile").forEach(el => { const i = document.createElement("input"); i.type = "hidden"; i.name = "cf-turnstile-response"; i.value = "test-token"; el.appendChild(i); });`;
-async function stubTurnstile(page: Page) {
-  await page.route("**/challenges.cloudflare.com/**", route => route.fulfill({ status: 200, contentType: "application/javascript", body: TURNSTILE_STUB }));
-}
 const pages = ["./", "lang-en.html", "lang-it.html"] as const;
 
 async function fill(page: Page, over: Record<string, string> = {}) {

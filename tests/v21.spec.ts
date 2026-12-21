@@ -2,6 +2,7 @@
  * Test cases TC-BS-15…26 from docs/test/TCS.md (version 2.1: photos, bento, switch, new web APIs).
  */
 import { expect, test, type Page } from "@playwright/test";
+import { stubTurnstile } from "./turnstile";
 
 async function open(page: Page, path = "") {
   const errors: string[] = [];
@@ -10,6 +11,8 @@ async function open(page: Page, path = "") {
   return errors;
 }
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1440) < 700;
+
+test.beforeEach(async ({ page }) => stubTurnstile(page));
 
 test("TC-BS-15 no photo is used by two cards", async ({ page }) => {
   await open(page);
