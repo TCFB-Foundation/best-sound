@@ -4,6 +4,7 @@ import { initMotionToggle } from "./motion";
 import { initSettings } from "./settings";
 import { initGenerative } from "./generative";
 import { initTilt } from "./tilt";
+import { initSlideshows } from "./slideshow";
 
 const data = JSON.parse($("siteData").textContent ?? "{}") as SiteData;
 const nav = $("siteNav");
@@ -149,3 +150,4 @@ initMotionToggle();
 initSettings();
 initGenerative();
 initTilt();
+initSlideshows();

@@ -1,0 +1,21 @@
+---
+import { ui, type Lang } from "../i18n/ui";
+import { videos } from "../lib/site";
+import SectionHead from "./SectionHead.astro";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const label = { istanbul: t.videoIstanbul, astana: t.videoAstana, baku: t.videoBaku, yerevan: t.videoYerevan };
+---
+<section class="section" id="video" data-reveal>
+  <SectionHead lang={lang} title={t.videoTitle} intro={t.videoInfo} />
+  <div class="video-grid">
+    {videos.map(id => (
+      <figure class="video-card">
+        <video controls preload="none" playsinline poster={`${base}assets/video/${id}.jpg`} src={`${base}assets/video/${id}.mp4`} aria-label={`${t.videoPlay}: ${label[id]}`}></video>
+        <figcaption>{label[id]}</figcaption>
+      </figure>
+    ))}
+  </div>
+</section>

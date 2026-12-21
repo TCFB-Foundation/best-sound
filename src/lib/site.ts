@@ -17,6 +17,32 @@ export const artistPhoto: Record<ArtistId, ImageMetadata> = {
 };
 /** Focus point of each card photo (CSS object-position). */
 export const artistFocus: Record<ArtistId, string> = { safina: "center 30%", turner: "center 22%", paciotti: "center 24%" };
+export type Slide = { file: string; focus: string };
+/** BS-R21: extra hero frames (the first frame is the preloaded piano photo). */
+export const heroSlides: Slide[] = [
+  { file: "hero-slide-band.jpg", focus: "62% 45%" },
+  { file: "hero-slide-handshake.jpg", focus: "68% 35%" },
+  { file: "hero-slide-hall.jpg", focus: "55% 55%" },
+  { file: "hero-slide-arena.jpg", focus: "60% 60%" }
+];
+/** BS-R22: extra card frames per artist; the card photo itself is the first frame. */
+export const artistSlides: Record<ArtistId, Slide[]> = {
+  safina: [
+    { file: "safina-slide-signing.jpg", focus: "center 30%" },
+    { file: "safina-slide-blue.jpg", focus: "center 20%" },
+    { file: "safina-slide-orchestra.jpg", focus: "center 55%" }
+  ],
+  turner: [
+    { file: "turner-slide-mic.jpg", focus: "center 30%" },
+    { file: "turner-slide-purple.jpg", focus: "center 25%" },
+    { file: "turner-slide-stage.jpg", focus: "center 55%" }
+  ],
+  paciotti: []
+};
+/** BS-R23: compressed clips with posters in public/assets/video. */
+export const videos = ["istanbul", "astana", "baku", "yerevan"] as const;
+export type VideoId = (typeof videos)[number];
+
 export type GalleryItem = { artist: ArtistId; file: string; focus: string; span: "wide" | "tall" | "big" | "" };
 export const gallery: GalleryItem[] = [
   { artist: "turner", file: "turner-stage.jpg", focus: "center 40%", span: "big" },
@@ -26,7 +52,10 @@ export const gallery: GalleryItem[] = [
   { artist: "safina", file: "gallery-safina-portrait.jpg", focus: "center 25%", span: "tall" },
   { artist: "safina", file: "gallery-safina-band.jpg", focus: "center 35%", span: "" },
   { artist: "safina", file: "gallery-safina-star.jpg", focus: "center 30%", span: "" },
-  { artist: "safina", file: "gallery-safina-microphone.jpg", focus: "center 25%", span: "" }
+  { artist: "safina", file: "gallery-safina-microphone.jpg", focus: "center 25%", span: "" },
+  { artist: "safina", file: "gallery-strings.jpg", focus: "center 70%", span: "" },
+  { artist: "safina", file: "gallery-orchestra-group.jpg", focus: "center 35%", span: "" },
+  { artist: "turner", file: "gallery-crowd.jpg", focus: "center 60%", span: "" }
 ];
 
 export function city(lang: Lang, name: string): string {
@@ -55,6 +84,8 @@ export async function loadSite(lang: Lang) {
   assertUniquePhotos([
     ...artists.map(a => ({ where: `artist ${a.id}`, file: artistFile[a.id] })),
     ...tours.filter(t => t.photo).map(t => ({ where: `tour ${t.id}`, file: t.photo! })),
+    ...heroSlides.map(h => ({ where: `hero slide ${h.file}`, file: h.file })),
+    ...(Object.entries(artistSlides) as [ArtistId, Slide[]][]).flatMap(([id, list]) => list.map(x => ({ where: `${id} slide ${x.file}`, file: x.file }))),
     ...gallery.map(g => ({ where: `gallery ${g.file}`, file: g.file })),
     { where: "about", file: "safina-bow.jpg" }
   ]);

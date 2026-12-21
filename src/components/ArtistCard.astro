@@ -1,14 +1,19 @@
 ---
 import { Picture } from "astro:assets";
 import { ui, type Lang } from "../i18n/ui";
-import { artistFocus, artistPhoto, type ArtistId } from "../lib/site";
+import { artistFocus, artistPhoto, artistSlides, type ArtistId } from "../lib/site";
+import { photoOf } from "../lib/photos";
 interface Props { lang: Lang; id: ArtistId; name: string; genre: string; description: string; index: number }
 const { lang, id, name, genre, description, index } = Astro.props;
 const initials = name.split(" ").map(w => w[0]).join("");
 const big = index === 0;
+const extra = artistSlides[id];
+const widths = big ? [640, 900, 1300] : [420, 640, 900];
+const sizes = big ? "(max-width: 720px) 100vw, 56vw" : "(max-width: 720px) 100vw, 28vw";
 ---
-<button class:list={["artist-card", { "is-big": big }]} type="button" data-artist={id} data-initials={initials} aria-label={`${ui[lang].seeDetails}: ${name}`}>
-  <Picture src={artistPhoto[id]} formats={["avif", "webp"]} widths={big ? [640, 900, 1300] : [420, 640, 900]} sizes={big ? "(max-width: 720px) 100vw, 56vw" : "(max-width: 720px) 100vw, 28vw"} quality={62} alt="" loading="lazy" style={`object-position:${artistFocus[id]}`} />
+<button class:list={["artist-card", { "is-big": big }]} type="button" data-slideshow={extra.length ? "" : undefined} data-interval="5200" data-offset={index * 1700} data-artist={id} data-initials={initials} aria-label={`${ui[lang].seeDetails}: ${name}`}>
+  <Picture class:list={[{ "slide is-current": extra.length > 0 }]} src={artistPhoto[id]} formats={["avif", "webp"]} widths={widths} sizes={sizes} quality={62} alt="" loading="lazy" style={`object-position:${artistFocus[id]}`} />
+  {extra.map(sl => <Picture class="slide" src={photoOf(sl.file)} formats={["avif", "webp"]} widths={widths} sizes={sizes} quality={62} alt="" loading="lazy" style={`object-position:${sl.focus}`} />)}
   <span class="round-plus" aria-hidden="true">+</span>
   <span class="card-content"><span class="card-overline">{genre}</span><span class="card-title">{name}</span><span class="card-desc">{description}</span></span>
 </button>
