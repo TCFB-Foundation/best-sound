@@ -9,7 +9,7 @@ const saveData = (): boolean => Boolean((navigator as Navigator & { connection?:
 let introActive = false;
 
 /** BS-R31: the Istanbul clip plays with sound as the page opens; if the browser refuses, the first gesture unlocks it. */
-function startIntro(cards: HTMLElement[]): void {
+function startIntro(): void {
   const video = document.querySelector<HTMLVideoElement>("video[data-intro]");
   const fab = document.getElementById("soundFab");
   if (!video || !fab || !motionOn() || saveData()) return;
@@ -27,6 +27,10 @@ function startIntro(cards: HTMLElement[]): void {
   const off = () => events.forEach(ev => window.removeEventListener(ev, unlock));
   introActive = true;
   fab.hidden = false;
+  video.preload = "auto";
+  // The button must never cover the footer controls (BS-NF08): hide it while the footer is on screen.
+  const footer = document.querySelector(".footer");
+  if (footer) new IntersectionObserver(es => fab.classList.toggle("is-away", es.some(e => e.isIntersecting))).observe(footer);
   video.muted = false;
   video.volume = 0.8;
   video.play().then(() => { off(); sync(); }).catch(() => {
@@ -45,7 +49,6 @@ function startIntro(cards: HTMLElement[]): void {
   video.addEventListener("volumechange", sync);
   video.addEventListener("play", sync);
   video.addEventListener("pause", sync);
-  void cards;
 }
 
 export function initVideos(): void {
@@ -62,7 +65,9 @@ export function initVideos(): void {
     void video.play().catch(() => { /* the browser refused autoplay: the poster and controls remain */ });
   };
 
-  startIntro(cards);
+  const begin = () => startIntro();
+  if (document.readyState === "complete") begin();
+  else window.addEventListener("load", begin, { once: true });
 
   const reveal = new IntersectionObserver(entries => {
     for (const e of entries) if (e.isIntersecting) { e.target.querySelector(".video-card")?.classList.add("is-in"); reveal.unobserve(e.target); }

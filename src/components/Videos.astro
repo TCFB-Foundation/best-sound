@@ -13,7 +13,7 @@ const label = { istanbul: t.videoIstanbul, astana: t.videoAstana, baku: t.videoB
   <div class="video-grid" id="videoGrid">
     {videos.map(id => (
       <div class="video-cell"><figure class="video-card">
-        <video controls muted loop preload={id === "istanbul" ? "auto" : "none"} playsinline data-intro={id === "istanbul" ? "" : undefined} poster={`${base}assets/video/${id}.jpg`} src={`${base}assets/video/${id}.mp4`} aria-label={`${t.videoPlay}: ${label[id]}`}></video>
+        <video controls muted loop preload="none" playsinline data-intro={id === "istanbul" ? "" : undefined} poster={`${base}assets/video/${id}.jpg`} src={`${base}assets/video/${id}.mp4`} aria-label={`${t.videoPlay}: ${label[id]}`}></video>
         <figcaption><span>{label[id]}</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></figcaption>
       </figure></div>
     ))}
