@@ -1,11 +1,22 @@
 import { expect, test } from "@playwright/test";
 
 /** TC-BS-27…34 · BS-R21…R25, BS-NF08 · UC-BS-12, UC-BS-13 */
+/** The GLSL light is not under test here; without WebGL it never starts, so the fake clock stays cheap. */
+async function fastClock(page: import("@playwright/test").Page) {
+  await page.addInitScript(() => {
+    const orig = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+      if (type === "webgl" || type === "webgl2") return null;
+      return (orig as (...a: unknown[]) => unknown).call(this, type, ...rest) as never;
+    } as typeof orig;
+  });
+  await page.clock.install();
+}
 const current = (page: import("@playwright/test").Page, sel: string) =>
   page.locator(`${sel} .slide`).evaluateAll(els => els.findIndex(e => e.classList.contains("is-current")));
 
 test("TC-BS-27 hero slides change", async ({ page }) => {
-  await page.clock.install();
+  await fastClock(page);
   await page.goto("./");
   await page.clock.runFor(3000);
   await expect(page.locator("#heroSlides .slide.is-current")).toHaveCount(1);
@@ -19,7 +30,7 @@ test("TC-BS-27 hero slides change", async ({ page }) => {
 
 test("TC-BS-28 pause and play", async ({ page }) => {
   test.setTimeout(90_000);
-  await page.clock.install();
+  await fastClock(page);
   await page.goto("./");
   await page.clock.runFor(3000);
   const toggle = page.locator("[data-slide-toggle]");
@@ -36,7 +47,7 @@ test("TC-BS-28 pause and play", async ({ page }) => {
 
 test("TC-BS-29 reduced motion keeps one frame", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.clock.install();
+  await fastClock(page);
   await page.goto("./");
   await page.clock.runFor(30000);
   expect(await current(page, "#heroSlides")).toBe(0);
@@ -45,7 +56,7 @@ test("TC-BS-29 reduced motion keeps one frame", async ({ page }) => {
 });
 
 test("TC-BS-30 artist card slides", async ({ page }) => {
-  await page.clock.install();
+  await fastClock(page);
   await page.goto("./");
   await page.locator("#artists").scrollIntoViewIfNeeded();
   await page.clock.runFor(3000);
