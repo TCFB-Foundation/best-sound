@@ -76,13 +76,13 @@ test("TC-BS-31 videos start in view and wait otherwise", async ({ page }) => {
   page.on("request", r => { if (r.url().endsWith(".mp4")) requests.push(r.url()); });
   await page.goto("./");
   await page.waitForTimeout(800);
-  expect(requests).toEqual([]);
+  expect(requests.filter(u => !u.includes("istanbul"))).toEqual([]);
   const vids = page.locator("#video video");
   await expect(vids).toHaveCount(4);
   for (const v of await vids.all()) {
     await expect(v).toHaveAttribute("poster", /\.jpg$/);
     await expect(v).toHaveAttribute("controls", "");
-    await expect(v).toHaveJSProperty("muted", true);
+    if (await v.getAttribute("data-intro") === null) await expect(v).toHaveJSProperty("muted", true);
     await expect(v).toHaveJSProperty("loop", true);
     expect(await v.getAttribute("autoplay")).toBeNull();
   }
@@ -90,7 +90,8 @@ test("TC-BS-31 videos start in view and wait otherwise", async ({ page }) => {
   await page.locator("#video .video-cell").first().scrollIntoViewIfNeeded();
   await expect.poll(() => page.locator("#video video").evaluateAll(vs => vs.some(v => !(v as HTMLVideoElement).paused)), { timeout: 8000 }).toBe(true);
   await page.evaluate(() => window.scrollTo(0, 0));
-  await expect.poll(() => page.locator("#video video").evaluateAll(vs => vs.every(v => (v as HTMLVideoElement).paused)), { timeout: 5000 }).toBe(true);
+  // the intro clip keeps playing; the others stop when they leave the screen
+  await expect.poll(() => page.locator("#video video:not([data-intro])").evaluateAll(vs => vs.every(v => (v as HTMLVideoElement).paused)), { timeout: 5000 }).toBe(true);
 });
 
 test("TC-BS-31 no autoplay with motion off", async ({ page }) => {
@@ -163,16 +164,21 @@ test("TC-BS-34 accessible names, targets, overflow, alt", async ({ page }) => {
   expect(bad).toEqual([]);
 });
 
-test("TC-BS-35 plus is centred", async ({ page }) => {
+test("TC-BS-35 plus is centred and top-left", async ({ page }) => {
   await page.goto("./");
-  const off = await page.locator(".artist-card .round-plus").first().evaluate(el => {
-    const r = el.getBoundingClientRect();
-    const b = getComputedStyle(el, "::before"), a = getComputedStyle(el, "::after");
-    return { lineLeft: parseFloat(b.left) - r.width / 2, lineTop: parseFloat(b.top) - r.height / 2, tx: b.translate, ax: a.translate, bw: b.width, ah: a.height };
-  });
-  expect(off.lineLeft).toBeCloseTo(0, 0);
-  expect(off.lineTop).toBeCloseTo(0, 0);
-  expect(off.tx).toBe(off.ax);
+  for (const el of await page.locator(".artist-card").all()) {
+    const r = await el.evaluate(card => {
+      const plus = card.querySelector(".round-plus")!;
+      const c = card.getBoundingClientRect(), p = plus.getBoundingClientRect();
+      const b = getComputedStyle(plus, "::before"), a = getComputedStyle(plus, "::after");
+      return { left: p.left - c.left, top: p.top - c.top, lx: parseFloat(b.left) - p.width / 2, ly: parseFloat(b.top) - p.height / 2, same: b.translate === a.translate };
+    });
+    expect(r.left).toBeGreaterThan(8);
+    expect(r.left).toBeLessThan(30);
+    expect(Math.abs(r.lx)).toBeLessThan(1);
+    expect(Math.abs(r.ly)).toBeLessThan(1);
+    expect(r.same).toBe(true);
+  }
 });
 
 test("TC-BS-36 every tour has a photo", async ({ page }) => {
@@ -213,4 +219,41 @@ test("TC-BS-39 every photo has an explicit focus point", async ({ page }) => {
 test("TC-BS-40 no pause button", async ({ page }) => {
   await page.goto("./");
   expect(await page.locator("[data-slide-toggle]").count()).toBe(0);
+});
+
+test("TC-BS-41 intro clip asks to play with sound", async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { __play: boolean[] }).__play = [];
+    HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) { (window as unknown as { __play: boolean[] }).__play.push(this.muted); Object.defineProperty(this, "paused", { value: false, configurable: true }); return Promise.resolve(); };
+  });
+  await page.goto("./");
+  await page.waitForTimeout(800);
+  const first = await page.evaluate(() => (window as unknown as { __play: boolean[] }).__play[0]);
+  expect(first).toBe(false); // muted=false on the first attempt
+  await expect(page.locator("#soundFab")).toBeVisible();
+});
+
+test("TC-BS-42 first gesture unlocks sound after a refusal", async ({ page }) => {
+  await page.addInitScript(() => {
+    let allowed = false;
+    addEventListener("pointerdown", () => { allowed = true; }, true);
+    HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
+      if (!this.muted && !allowed) return Promise.reject(new DOMException("blocked", "NotAllowedError"));
+      Object.defineProperty(this, "paused", { value: false, configurable: true });
+      return Promise.resolve();
+    };
+  });
+  await page.goto("./");
+  await page.waitForTimeout(600);
+  const intro = page.locator("video[data-intro]");
+  await expect(intro).toHaveJSProperty("muted", true);
+  await page.mouse.click(20, 300);
+  await expect(intro).toHaveJSProperty("muted", false);
+  const fab = page.locator("#soundFab");
+  await expect(fab).toHaveAttribute("aria-pressed", "true");
+  await page.mouse.wheel(0, 3000);
+  await page.waitForTimeout(500);
+  await expect(intro).toHaveJSProperty("paused", false);
+  await fab.click();
+  await expect(fab).toHaveAttribute("aria-pressed", "false");
 });

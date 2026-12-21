@@ -2,8 +2,8 @@
 
 | Поле | Значение |
 |---|---|
-| Ссылка | BS-MT-ver1.3.0 |
-| Версия | 1.3.0 |
+| Ссылка | BS-MT-ver1.4.0 |
+| Версия | 1.4.0 |
 | Дата | 21/12/2026 |
 | Подготовил | Denis7Kom (DK) |
 
@@ -47,3 +47,4 @@
 | BS-R28 | SC-BS-09 | UC-BS-10 | TC-BS-37 | `src/components/About.astro`, `src/styles/v22.css` |
 | BS-R29 | SC-BS-15 | UC-BS-03 | TC-BS-38 | `src/styles/v22.css` |
 | BS-R30 | SC-BS-15 | — | TC-BS-35 | `src/styles/v22.css` |
+| BS-R31 | SC-BS-14 | UC-BS-13 | TC-BS-41, TC-BS-42 | `src/scripts/videos.ts`, `src/components/Videos.astro`, `src/styles/v22.css` |
