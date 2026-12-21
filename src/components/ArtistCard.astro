@@ -2,12 +2,13 @@
 import { Picture } from "astro:assets";
 import { ui, type Lang } from "../i18n/ui";
 import { artistFocus, artistPhoto, type ArtistId } from "../lib/site";
-interface Props { lang: Lang; id: ArtistId; name: string; genre: string; description: string }
-const { lang, id, name, genre, description } = Astro.props;
+interface Props { lang: Lang; id: ArtistId; name: string; genre: string; description: string; index: number }
+const { lang, id, name, genre, description, index } = Astro.props;
 const initials = name.split(" ").map(w => w[0]).join("");
+const big = index === 0;
 ---
-<button class="artist-card" type="button" data-artist={id} data-initials={initials} aria-label={`${ui[lang].seeDetails}: ${name}`}>
-  <Picture src={artistPhoto[id]} formats={["avif", "webp"]} widths={[420, 640, 900]} sizes="(max-width: 720px) 270px, 402px" quality={62} alt="" loading="lazy" style={`object-position:${artistFocus[id]}`} />
+<button class:list={["artist-card", { "is-big": big }]} type="button" data-artist={id} data-initials={initials} aria-label={`${ui[lang].seeDetails}: ${name}`}>
+  <Picture src={artistPhoto[id]} formats={["avif", "webp"]} widths={big ? [640, 900, 1300] : [420, 640, 900]} sizes={big ? "(max-width: 720px) 100vw, 56vw" : "(max-width: 720px) 100vw, 28vw"} quality={62} alt="" loading="lazy" style={`object-position:${artistFocus[id]}`} />
   <span class="round-plus" aria-hidden="true">+</span>
   <span class="card-content"><span class="card-overline">{genre}</span><span class="card-title">{name}</span><span class="card-desc">{description}</span></span>
 </button>

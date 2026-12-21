@@ -2,6 +2,7 @@
 import { Picture } from "astro:assets";
 import { ui, type Lang } from "../i18n/ui";
 import { gallery } from "../lib/site";
+import { photoOf } from "../lib/photos";
 import SectionHead from "./SectionHead.astro";
 interface Props { lang: Lang; names: Record<string, string> }
 const { lang, names } = Astro.props;
@@ -10,11 +11,12 @@ const t = ui[lang];
 <section class="section" id="gallery" data-reveal>
   <SectionHead lang={lang} title={t.galleryTitle} intro={t.galleryInfo} />
   <div class="gallery-grid">
-    {gallery.map((g, i) => {
+    {gallery.map(g => {
       const name = names[g.artist] ?? g.artist;
+      const big = g.span === "big";
       return (
-        <button class="gallery-item" type="button" data-artist={g.artist} data-initials={name.split(" ").map(w => w[0]).join("")} aria-label={`${t.seeDetails}: ${name}`}>
-          <Picture src={g.image} formats={["avif", "webp"]} widths={i === 0 ? [600, 900, 1300] : [400, 700, 1000]} sizes={i === 0 ? "(max-width: 720px) 100vw, 50vw" : "(max-width: 720px) 50vw, 30vw"} quality={62} alt="" loading="lazy" style={`object-position:${g.focus}`} />
+        <button class:list={["gallery-item", g.span && `is-${g.span}`]} type="button" data-artist={g.artist} data-initials={name.split(" ").map(w => w[0]).join("")} aria-label={`${t.seeDetails}: ${name}`}>
+          <Picture src={photoOf(g.file)} formats={["avif", "webp"]} widths={big ? [600, 900, 1300] : [400, 700, 1000]} sizes={big ? "(max-width: 720px) 100vw, 50vw" : "(max-width: 720px) 100vw, 30vw"} quality={62} alt="" loading="lazy" style={`object-position:${g.focus}`} />
           <span class="gallery-caption">{name}</span>
         </button>
       );

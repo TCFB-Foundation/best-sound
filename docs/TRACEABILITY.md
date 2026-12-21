@@ -2,9 +2,9 @@
 
 | Поле | Значение |
 |---|---|
-| Ссылка | BS-MT-ver1.0.0 |
-| Версия | 1.0.0 |
-| Дата | 17/12/2026 |
+| Ссылка | BS-MT-ver1.1.0 |
+| Версия | 1.1.0 |
+| Дата | 18/12/2026 |
 | Подготовил | Denis7Kom (DK) |
 
 | Требование | Сценарий | Use case | Тест-кейс | Код |
@@ -24,3 +24,15 @@
 | BS-NF03 | SC-BS-06 | UC-BS-07 | TC-BS-11, TC-BS-12 | `src/scripts/motion.ts`, `src/scripts/stage-light.ts` |
 | BS-NF04 | SC-BS-05 | UC-BS-05 | CI | `.github/workflows/deploy.yml` |
 | BS-NF05 | — | — | TC-BS-13 | статическая сборка Astro |
+| BS-R11 | SC-BS-08 | UC-BS-08 | TC-BS-15, TC-BS-16 | `src/lib/site.ts`, `src/content.config.ts`, `src/components/TourCard.astro` |
+| BS-R12 | SC-BS-09 | UC-BS-10 | TC-BS-20, TC-BS-25 | `src/components/Geography.astro`, `Timeline.astro`, `Home.astro` |
+| BS-R13 | SC-BS-10 | UC-BS-09 | TC-BS-17, TC-BS-18 | `src/components/Footer.astro`, `src/scripts/settings.ts` |
+| BS-R14 | SC-BS-10 | UC-BS-09 | TC-BS-18 | `src/scripts/settings.ts` |
+| BS-R15 | SC-BS-11 | UC-BS-11 | TC-BS-21, TC-BS-22 | `src/scripts/main.ts`, `src/styles/global.css` |
+| BS-R16 | SC-BS-08 | UC-BS-08 | TC-BS-24, TC-BS-26 | `src/styles/global.css` |
+| BS-R17 | SC-BS-08 | UC-BS-08 | TC-BS-23, TC-BS-26 | `src/scripts/generative.ts` |
+| BS-R18 | SC-BS-08 | UC-BS-08 | TC-BS-13 | `src/styles/global.css`, `src/layouts/Layout.astro` |
+| BS-R19 | SC-BS-08, SC-BS-09 | UC-BS-08 | TC-BS-19, TC-BS-20 | `src/styles/global.css` |
+| BS-R20 | SC-BS-08 | UC-BS-08 | TC-BS-19, TC-BS-26 | `src/scripts/main.ts`, `src/styles/global.css` |
+| BS-NF06 | SC-BS-12 | UC-BS-11 | TC-BS-22, TC-BS-26 | `@supports`-блоки в `src/styles/global.css` |
+| BS-NF07 | — | — | TC-BS-23, TC-BS-26 | `src/scripts/generative.ts`, `src/scripts/stage-light.ts` |

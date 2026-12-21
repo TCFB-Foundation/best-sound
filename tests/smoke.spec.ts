@@ -115,7 +115,7 @@ for (const p of pages) {
       await page.reload();
       await expect(page.locator("html")).toHaveAttribute("data-motion", "off");
       await expect(page.locator(".stage-light-canvas")).toHaveCount(0);
-      await expect(toggle).toHaveAttribute("aria-pressed", "false");
+      await expect(toggle).toHaveAttribute("aria-checked", "false");
     });
 
     test("TC-BS-12 reduced motion shows everything at once", async ({ page }) => {
@@ -137,6 +137,8 @@ for (const p of pages) {
       await page.evaluate(async () => {
         for (let y = 0; y < document.body.scrollHeight; y += 400) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); }
       });
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      await page.waitForFunction(() => [...document.images].filter(i => i.id !== "modalImage").every(i => i.complete), undefined, { timeout: 15_000 });
       await page.waitForLoadState("networkidle");
       const broken = await page.$$eval("img", imgs => imgs.filter(i => i.id !== "modalImage" && (!i.complete || i.naturalWidth === 0)).map(i => i.currentSrc || i.src));
       expect(broken).toEqual([]);

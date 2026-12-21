@@ -20,6 +20,8 @@ const tours = defineCollection({
   schema: z.object({
     artist: z.enum(["safina", "turner", "paciotti"]),
     year: z.number().int().min(2000).max(2100),
+    /** File name in src/assets/photos/. Optional: without it the card draws a generative cover (BS-R11, BS-R17). */
+    photo: z.string().regex(/\.(jpe?g|png)$/i).optional(),
     title: localized,
     dates: z
       .array(
