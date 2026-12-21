@@ -2,9 +2,9 @@
 
 | Поле | Значение |
 |---|---|
-| Ссылка | BS-MT-ver1.1.0 |
-| Версия | 1.1.0 |
-| Дата | 18/12/2026 |
+| Ссылка | BS-MT-ver1.2.0 |
+| Версия | 1.2.0 |
+| Дата | 21/12/2026 |
 | Подготовил | Denis7Kom (DK) |
 
 | Требование | Сценарий | Use case | Тест-кейс | Код |
@@ -36,3 +36,9 @@
 | BS-R20 | SC-BS-08 | UC-BS-08 | TC-BS-19, TC-BS-26 | `src/scripts/main.ts`, `src/styles/global.css` |
 | BS-NF06 | SC-BS-12 | UC-BS-11 | TC-BS-22, TC-BS-26 | `@supports`-блоки в `src/styles/global.css` |
 | BS-NF07 | — | — | TC-BS-23, TC-BS-26 | `src/scripts/generative.ts`, `src/scripts/stage-light.ts` |
+| BS-R21 | SC-BS-13 | UC-BS-12 | TC-BS-27, TC-BS-28, TC-BS-29 | `src/components/Hero.astro`, `src/scripts/slideshow.ts`, `src/styles/v22.css` |
+| BS-R22 | SC-BS-13 | UC-BS-12 | TC-BS-28, TC-BS-29, TC-BS-30 | `src/components/ArtistCard.astro`, `src/scripts/slideshow.ts` |
+| BS-R23 | SC-BS-14 | UC-BS-13 | TC-BS-31 | `src/components/Videos.astro`, `public/assets/video/` |
+| BS-R24 | SC-BS-15 | — | TC-BS-32 | `src/i18n/ui.ts`, `src/pages/privacy.astro`, `src/components/About.astro`, `Footer.astro`, `Geography.astro` |
+| BS-R25 | SC-BS-13 | UC-BS-12 | TC-BS-33 | `src/lib/photos.ts`, `src/lib/site.ts` |
+| BS-NF08 | SC-BS-15 | — | TC-BS-34 | `src/styles/v22.css`, все компоненты |

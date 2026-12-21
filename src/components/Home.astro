@@ -8,6 +8,7 @@ import SectionHead from "./SectionHead.astro";
 import ArtistCard from "./ArtistCard.astro";
 import TourCard from "./TourCard.astro";
 import Gallery from "./Gallery.astro";
+import Videos from "./Videos.astro";
 import About from "./About.astro";
 import Geography from "./Geography.astro";
 import Timeline from "./Timeline.astro";
@@ -54,6 +55,7 @@ const data = JSON.stringify({ ...clientData, images: dialogImages, tourImages, u
     <Geography lang={lang} cities={cities} count={stats.cities} />
     <Timeline lang={lang} tours={tours} names={names} />
     <Gallery lang={lang} names={names} />
+    <Videos lang={lang} />
     <About lang={lang} stats={stats} />
   </main>
   <Contacts lang={lang} />

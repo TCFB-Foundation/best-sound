@@ -1,5 +1,5 @@
 ---
-import { CONTACT, pathOf, ui, type Lang } from "../i18n/ui";
+import { pathOf, ui, type Lang } from "../i18n/ui";
 import Brand from "./Brand.astro";
 interface Props { lang: Lang; showMotion?: boolean }
 const { lang, showMotion = true } = Astro.props;
@@ -13,7 +13,6 @@ const year = new Date().getFullYear();
     <div class="footer-meta">
       <span>© {year} BEST SOUND · {t.rights}</span>
       <a href={`${base}privacy.html`}>{t.privacy}</a>
-      <a href={CONTACT.official} target="_blank" rel="noopener noreferrer">{t.source} ↗</a>
       {showMotion && (
         <div class="footer-controls">
           <button type="button" class="switch" id="motionToggle" role="switch" aria-checked="true" data-on={t.motionOn} data-off={t.motionOff}>

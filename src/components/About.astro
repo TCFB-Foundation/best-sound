@@ -1,6 +1,6 @@
 ---
 import { Picture } from "astro:assets";
-import { CONTACT, ui, type Lang } from "../i18n/ui";
+import { plural, ui, type Lang } from "../i18n/ui";
 import { photos } from "../lib/site";
 interface Props { lang: Lang; stats: { tours: number; concerts: number; cities: number } }
 const { lang, stats } = Astro.props;
@@ -11,9 +11,9 @@ const metrics = [
   { value: 50000, suffix: "+", label: t.statAudience }
 ];
 const facts = [
-  { value: stats.cities, label: t.factCities },
-  { value: stats.tours, label: t.factTours },
-  { value: stats.concerts, label: t.factConcerts }
+  { value: stats.cities, label: plural(lang, stats.cities, t.factCities) },
+  { value: stats.tours, label: plural(lang, stats.tours, t.factTours) },
+  { value: stats.concerts, label: plural(lang, stats.concerts, t.factConcerts) }
 ];
 const fmt = new Intl.NumberFormat(lang === "ru" ? "ru-RU" : lang === "it" ? "it-IT" : "en-GB");
 ---
@@ -26,7 +26,6 @@ const fmt = new Intl.NumberFormat(lang === "ru" ? "ru-RU" : lang === "it" ? "it-
       <div class="eyebrow">{t.feature}</div>
       <h2>{t.featureTitle}</h2>
       <p>{t.featureDesc}</p>
-      <a class="text-link" href={CONTACT.official} target="_blank" rel="noopener noreferrer">{t.source} ↗</a>
     </div>
   </div>
   <div class="bento-facts" data-reveal>
