@@ -2,8 +2,8 @@
 
 | Поле | Значение |
 |---|---|
-| Ссылка | BS-MT-ver1.9.0 |
-| Версия | 1.9.0 |
+| Ссылка | BS-MT-ver1.10.0 |
+| Версия | 1.10.0 |
 | Дата | 21/12/2026 |
 | Подготовил | Denis7Kom (DK) |
 
@@ -56,7 +56,7 @@
 | BS-R36 | SC-BS-19 | UC-BS-16 | TC-BS-51 | `src/components/Header.astro`, `src/i18n/ui.ts`, `src/styles/v23.css` |
 | BS-R37 | SC-BS-20 | UC-BS-17 | TC-BS-52, TC-BS-53 | `src/components/RequestForm.astro`, `src/scripts/request.ts`, `src/i18n/request.ts`, `supabase/migrations/` |
 | BS-R38 | SC-BS-20 | UC-BS-17 | TC-BS-54, TC-BS-55 | `supabase/migrations/20261221_001_requests.sql`, `supabase/tests/requests_rls.sql` |
-| BS-R39 | SC-BS-20 | UC-BS-17 | TC-BS-56 | ловушка и лимит 5/час: `request.ts`, триггер `requests_guard`; Turnstile отложен (BS-D27) |
+| BS-R39 | SC-BS-20 | UC-BS-17 | TC-BS-56 | ловушка и лимит 5/час: `request.ts`, триггер `requests_guard`; Turnstile: `supabase/functions/verify-request/`, `RequestForm.astro` (BS-D27) |
 | BS-R40 | SC-BS-21 | UC-BS-18 | TC-BS-57 | этап 2: `/admin`, таблица `admins` (код ещё не написан) |
 | BS-R41 | SC-BS-22 | UC-BS-19 | TC-BS-58 | этап 3: афиша в базе, вебхук сборки (код ещё не написан) |
 | BS-R42 | SC-BS-23 | UC-BS-20 | TC-BS-59 | этап 4: артисты, Storage (код ещё не написан) |

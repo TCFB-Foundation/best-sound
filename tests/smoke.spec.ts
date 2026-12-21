@@ -3,6 +3,7 @@
  * Each test runs for RU, EN, IT on desktop (1440×900) and phone (390×844).
  */
 import { expect, test, type Page } from "@playwright/test";
+import { stubTurnstile, TURNSTILE_HOST } from "./turnstile";
 
 const pages = [
   { lang: "ru", path: "", archive: "Архив концертов", city: "Калининград", next: "Санкт-Петербург", search: "Казань", empty: "Совпадений не найдено", motion: "Анимации" },
@@ -132,7 +133,7 @@ for (const p of pages) {
     test("TC-BS-13 images load, use AVIF/WebP, no third-party requests", async ({ page, baseURL }) => {
       const origin = new URL(baseURL!).origin;
       const foreign: string[] = [];
-      page.on("request", r => { const u = r.url(); if (!u.startsWith(origin) && !u.startsWith("data:")) foreign.push(u); });
+      page.on("request", r => { const u = r.url(); if (!u.startsWith(origin) && !u.startsWith("data:") && !u.includes(TURNSTILE_HOST)) foreign.push(u); });
       await open(page, p.path);
       await page.evaluate(async () => {
         for (let y = 0; y < document.body.scrollHeight; y += 400) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); }
@@ -163,6 +164,8 @@ for (const p of pages) {
     });
   });
 }
+
+test.beforeEach(async ({ page }) => stubTurnstile(page));
 
 test("privacy page", async ({ page }) => {
   await page.goto("privacy.html");

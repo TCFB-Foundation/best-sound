@@ -13,7 +13,8 @@ export const requestText = {
     ok: "Спасибо! Заявка отправлена, агентство свяжется с вами.",
     errName: "Укажите имя", errContact: "Укажите телефон или почту", errEmail: "Проверьте адрес почты", errConsent: "Нужно согласие на обработку данных",
     errLimit: "Слишком много заявок с вашего адреса. Попробуйте позже или напишите на почту.",
-    errDown: "Сейчас заявку отправить не удалось. Напишите нам на почту:"
+    errDown: "Сейчас заявку отправить не удалось. Напишите нам на почту:",
+    errCheck: "Не удалось проверить, что вы человек. Попробуйте ещё раз."
   },
   en: {
     eyebrow: "Request", title: "Send a request", text: "Tell us about your event and the agency will get in touch. Email still works too.",
@@ -26,7 +27,8 @@ export const requestText = {
     ok: "Thank you! Your request has been sent and the agency will contact you.",
     errName: "Please enter your name", errContact: "Please enter a phone or email", errEmail: "Please check the email address", errConsent: "Consent to data processing is required",
     errLimit: "Too many requests from your address. Try again later or send an email.",
-    errDown: "We could not send the request right now. Please write to us:"
+    errDown: "We could not send the request right now. Please write to us:",
+    errCheck: "We could not confirm you are a human. Please try again."
   },
   it: {
     eyebrow: "Richiesta", title: "Invia una richiesta", text: "Raccontateci l'evento e l'agenzia vi contatterà. Resta valida anche la email.",
@@ -39,6 +41,7 @@ export const requestText = {
     ok: "Grazie! La richiesta è stata inviata e l'agenzia vi contatterà.",
     errName: "Inserite il nome", errContact: "Inserite telefono o email", errEmail: "Controllate l'indirizzo email", errConsent: "Serve il consenso al trattamento dei dati",
     errLimit: "Troppe richieste dal vostro indirizzo. Riprovate più tardi o scrivete via email.",
-    errDown: "Non è stato possibile inviare la richiesta. Scriveteci all'indirizzo:"
+    errDown: "Non è stato possibile inviare la richiesta. Scriveteci all'indirizzo:",
+    errCheck: "Non è stato possibile verificare che siete una persona. Riprovate."
   }
 } satisfies Record<Lang, Record<string, string | string[]>>;

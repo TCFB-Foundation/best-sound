@@ -1,11 +1,12 @@
 ---
 import { CONTACT, type Lang } from "../i18n/ui";
 import { requestText } from "../i18n/request";
+import { TURNSTILE_SITE_KEY } from "../lib/supabase";
 interface Props { lang: Lang; artists: { id: string; name: string }[] }
 const { lang, artists } = Astro.props;
 const r = requestText[lang];
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
-const payload = JSON.stringify({ lang, ok: r.ok, errName: r.errName, errContact: r.errContact, errEmail: r.errEmail, errConsent: r.errConsent, errLimit: r.errLimit, errDown: r.errDown, sending: r.sending, send: r.send, email: CONTACT.email });
+const payload = JSON.stringify({ lang, ok: r.ok, errName: r.errName, errContact: r.errContact, errEmail: r.errEmail, errConsent: r.errConsent, errLimit: r.errLimit, errDown: r.errDown, errCheck: r.errCheck, sending: r.sending, send: r.send, email: CONTACT.email });
 ---
 <section class="request" id="request" aria-labelledby="requestTitle">
   <div class="container request-inner" data-reveal>
@@ -36,8 +37,11 @@ const payload = JSON.stringify({ lang, ok: r.ok, errName: r.errName, errContact:
       <div class="rf-trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off" /></label></div>
       <label class="consent"><input type="checkbox" name="consent" /><span>{r.consent}. <a href={`${base}privacy.html`} target="_blank" rel="noopener">{r.policy}</a></span></label>
       <small class="err" data-err="consent" role="alert"></small>
+      <div class="cf-turnstile" data-sitekey={TURNSTILE_SITE_KEY} data-theme="dark"></div>
+      <small class="err" data-err="check" role="alert"></small>
       <button class="btn btn-red" type="submit" id="rfSend">{r.send}</button>
       <p class="rf-status" id="rfStatus" role="status" aria-live="polite"></p>
     </form>
   </div>
+  <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </section>
