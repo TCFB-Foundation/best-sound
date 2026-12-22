@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import tours from "../src/content/tours.json" with { type: "json" };
+import { stubTurnstile } from "./turnstile";
 
 /** TC-BS-58 (cabinet) and TC-BS-93 (site) · BS-R41 · SC-BS-22 · UC-BS-19. The database is mocked; its rules are TC-BS-94. */
 const next = new Date().getFullYear() + 2;
@@ -82,6 +83,7 @@ test("TC-BS-93 the site shows the tours from the database", async ({ page }) => 
   await page.route(/supabase\.co\/rest\/v1\/tours/, route => route.fulfill({ json: live, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" } }));
   const errors: string[] = [];
   page.on("pageerror", e => errors.push(e.message));
+  await stubTurnstile(page);
   await page.goto("./");
   await expect(page.locator('[data-upcoming-tour="t-new"] .upcoming-next-city')).toHaveText("Тула");
   await expect(page.locator('.timeline [data-tour="t-new"]')).toContainText("Тур из базы");
@@ -99,6 +101,7 @@ test("TC-BS-93 the site shows the tours from the database", async ({ page }) => 
 
 test("TC-BS-93 without an answer the built tours stay", async ({ page }) => {
   await page.route(/supabase\.co\/rest\/v1\/tours/, route => route.fulfill({ status: 500, body: "" }));
+  await stubTurnstile(page);
   await page.goto("./");
   await expect(page.locator("#tourScroller .tour-card").first()).toBeVisible();
   await expect(page.locator('[data-tour="t-new"]')).toHaveCount(0);
