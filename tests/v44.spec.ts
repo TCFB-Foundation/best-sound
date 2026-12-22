@@ -65,8 +65,8 @@ test("TC-BS-110 upload a photo of a new tour, take a ready one, take it away", a
   await row.getByRole("button", { name: "Изменить" }).click();
   await page.click('#cabTourSteps [data-to="3"]');
   await expect(page.locator("#cabTourPhotos li")).toHaveCount(1);
-  await page.locator("#cabTourPhotos").getByRole("button", { name: "Убрать" }).click();
-  await expect(page.locator("#cabTourPhotoHint")).toContainText("рисует обложку");
+  await page.locator("#cabTourPhotos").getByRole("button", { name: "Вернуть рисунок сайта" }).click();
+  await expect(page.locator("#cabTourPhotoHint")).toContainText("рисунок сайта");
   await expect(site.locator('[data-upcoming-tour="t-new"] canvas')).toBeAttached();
   await page.click('#cabTour button[type="submit"]');
   await expect.poll(() => writes.length).toBe(2);

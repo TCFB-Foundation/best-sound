@@ -75,6 +75,9 @@ function setup(canvas: HTMLCanvasElement) {
   };
   return draw;
 }
+/** One still picture, for a list of covers. */
+export const drawStill = (canvas: HTMLCanvasElement): void => setup(canvas)?.(0);
+
 export function initGenerative(scope: ParentNode = document): void {
   const canvases = [...scope.querySelectorAll<HTMLCanvasElement>("canvas[data-art]")];
   if (!canvases.length) return;

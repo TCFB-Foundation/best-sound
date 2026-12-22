@@ -20,6 +20,7 @@ async function cabinet(page: Page) {
     if (call.method() === "PATCH" || (call.method() === "POST" && name === "tours")) {
       const body = call.postDataJSON();
       writes.push({ method: call.method(), body });
+      if (name === "requests") Object.assign(requests.find(r => call.url().includes(`id=eq.${r.id}`))!, body);
       if (name === "tours" && call.method() === "POST") rows.push({ id: "t-new", hidden: false, deleted_at: null, ...body });
       return route.fulfill({ json: [body], headers: CORS });
     }
@@ -66,7 +67,7 @@ test("TC-BS-112 the menu is always in sight, large and with words", async ({ pag
     expect(await fits(page)).toBe(true);
   }
   await page.click("#cabSetOpen");
-  await expect(head(page)).toHaveText("Организаторы и пароль");
+  await expect(head(page)).toHaveText("Настройки");
   await tab(page, "artists").click();
   await page.reload();
   await expect(page.locator("#cabArtistList li")).toHaveCount(3);
@@ -76,8 +77,7 @@ test("TC-BS-112 the menu is always in sight, large and with words", async ({ pag
   await page.reload();
   await expect(page.locator("#cabStatus")).toContainText("не отвечает");
   state.down = false;
-  await page.click("#cabReload");
-  await expect(tab(page, "home")).toBeVisible();
+  await expect(tab(page, "home")).toBeVisible({ timeout: 15_000 }); // by itself, there is no button
 });
 
 test("TC-BS-113 «Back» of the browser walks through the cabinet and asks about an edit", async ({ page }) => {
@@ -109,15 +109,14 @@ test("TC-BS-113 «Back» of the browser walks through the cabinet and asks about
   await expect(page.locator("#cabTour")).toBeHidden();
 });
 
-test("TC-BS-114 those who wait stand first; one tap marks a request as answered", async ({ page }) => {
+test("TC-BS-114 those who wait stand first; one tap changes the status", async ({ page }) => {
   const { writes } = await cabinet(page);
   await tab(page, "requests").click();
   await expect(page.locator(".cab-row h2")).toHaveText(["Ирина", "Анна", "Павел"]);
   await page.getByRole("button", { name: "Открыть заявку: Ирина" }).click();
-  await page.getByRole("button", { name: "Отметить: я ответил(а)" }).click();
-  await expect(page.locator(".admin-result")).toHaveText("Сохранено");
-  await expect(page.getByRole("button", { name: "Отметить: я ответил(а)" })).toBeHidden();
-  expect(writes).toEqual([{ method: "PATCH", body: { status: "in_progress", admin_note: null } }]);
+  await page.getByRole("button", { name: /^В работе/ }).click();
+  await expect(page.locator(".admin-result").first()).toHaveText("✓ Сохранено");
+  expect(writes).toEqual([{ method: "PATCH", body: { status: "in_progress" } }]);
   await expect(page.locator("#cabBadge")).toHaveText("1");
   await page.click("#cabUp");
   await expect(page.locator(".cab-row h2")).toHaveText(["Анна", "Павел", "Ирина"]);
@@ -135,7 +134,7 @@ test("TC-BS-115 a concert step by step, with a way back", async ({ page }) => {
   await page.fill('[data-part="date"]', `${next}-04-10`);
   await page.fill('[data-part="city"]', "Казань");
   await go();
-  await expect(question).toHaveText("Какое фото поставить?");
+  await expect(question).toHaveText("Какую обложку поставить?");
   await go();
   await expect(question).toHaveText("Проверьте");
   await expect(page.locator("#cabPreview")).toBeVisible();

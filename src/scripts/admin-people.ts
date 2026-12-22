@@ -43,7 +43,7 @@ export function initPeople(rest: Rest) {
     const yes = make("button", "Да, удалить", "btn btn-red"), no = make("button", "Отмена", "btn btn-dark");
     yes.type = no.type = "button";
     confirm.hidden = true;
-    confirm.append(make("p", "Убрать из администраторов? Доступ к заявкам пропадёт сразу."), yes, no);
+    confirm.append(make("p", "Закрыть доступ этому человеку? Он сразу перестанет видеть заявки и кабинет."), yes, no);
     const ask = (open: boolean) => { confirm.hidden = !open; remove.hidden = open; (open ? no : remove).focus(); };
     remove.addEventListener("click", () => ask(true));
     no.addEventListener("click", () => ask(false));

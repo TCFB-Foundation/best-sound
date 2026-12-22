@@ -42,7 +42,7 @@ const languages = [["ru", "По-русски"], ["en", "По-английски"
     </nav>
     <div class="cab-foot">
       <a href={base} target="_blank" rel="noopener"><CabIcon name="eye" />Открыть сайт</a>
-      <button type="button" id="cabSetOpen"><CabIcon name="people" />Организаторы и пароль</button>
+      <button type="button" id="cabSetOpen"><CabIcon name="settings" />Настройки</button>
       <button type="button" id="cabLogout"><CabIcon name="exit" />Выйти</button>
     </div>
   </aside>
@@ -53,7 +53,18 @@ const languages = [["ru", "По-русски"], ["en", "По-английски"
         <h1 id="cabHead" tabindex="-1">Кабинет организатора</h1>
         <p id="cabSub"></p>
       </div>
-      <button class="btn btn-dark" type="button" id="cabReload" hidden>Обновить</button>
+      <!-- BS-R45: rare things of the list behind one button on the right. -->
+      <details id="cabMore" class="cab-more" hidden>
+        <summary class="btn btn-dark"><CabIcon name="table" />Порядок и таблица для Excel</summary>
+        <div>
+          <fieldset id="cabSort">
+            <legend>Порядок заявок</legend>
+            {[["new", "Сначала новые"], ["old", "Сначала старые"], ["event", "По дате мероприятия"]].map(([value, label], i) => <label><input type="radio" name="sort" value={value} checked={!i} />{label}</label>)}
+          </fieldset>
+          <button class="btn btn-red" type="button" id="cabCsv"><CabIcon name="save" />Скачать таблицу для Excel</button>
+          <small>В таблице будут те заявки, которые сейчас в списке.</small>
+        </div>
+      </details>
     </div>
     <p id="cabStatus" tabindex="-1" class="admin-status" role="status" aria-live="polite"></p>
     <section id="cabHome" aria-label="Главная" hidden>
@@ -83,20 +94,29 @@ const languages = [["ru", "По-русски"], ["en", "По-английски"
       <button class="btn btn-red" type="submit">Прислать письмо</button>
       <button class="btn btn-dark" type="button" id="cabMailBack">Назад</button>
     </form>
-    <section id="cabSettings" class="admin-login admin-settings" aria-labelledby="cabPeopleTitle" hidden>
-      <h2 id="cabPeopleTitle">Организаторы</h2>
-      <p>Видят все заявки, могут менять и удалять их.</p>
-      <ul id="cabPeople" class="admin-people"></ul>
-      <form id="cabInvite">
-        <label for="cabInviteEmail">Почта нового организатора</label>
-        <div class="admin-invite">
-          <input id="cabInviteEmail" type="email" autocomplete="off" required />
-          <button class="btn btn-red" type="submit">Добавить</button>
-        </div>
-      </form>
-      <p id="cabPeopleResult" class="admin-pass-result" role="status" aria-live="polite" tabindex="-1"></p>
-      <button class="btn btn-dark" type="button" id="cabPassOpen">Сменить мой пароль</button>
-    </section>
+    <!-- BS-R75: one's own password is one thing, other people's access is another. -->
+    <div id="cabSettings" class="cab-settings" hidden>
+      <section class="cab-part" aria-labelledby="cabMeTitle">
+        <h2 id="cabMeTitle">Мой пароль</h2>
+        <p>Касается только вас. Вы входите с почтой <strong id="cabMe"></strong></p>
+        <button class="btn btn-dark" type="button" id="cabPassOpen"><CabIcon name="key" />Сменить мой пароль</button>
+      </section>
+      <section class="cab-part cab-danger" aria-labelledby="cabPeopleTitle">
+        <h2 id="cabPeopleTitle"><CabIcon name="danger" />Опасная зона: доступ других людей</h2>
+        <p>Каждый организатор из списка видит все заявки, меняет сайт, может добавить и удалить других.</p>
+        <h3>Кто сейчас входит в кабинет</h3>
+        <ul id="cabPeople" class="admin-people"></ul>
+        <form id="cabInvite">
+          <h3>Добавить организатора</h3>
+          <label for="cabInviteEmail">Его почта. Проверьте каждую букву</label>
+          <div class="admin-invite">
+            <input id="cabInviteEmail" type="email" autocomplete="off" required />
+            <button class="btn btn-dark" type="submit">Открыть доступ</button>
+          </div>
+        </form>
+        <p id="cabPeopleResult" class="admin-pass-result" role="status" aria-live="polite" tabindex="-1"></p>
+      </section>
+    </div>
     <form id="cabPassword" class="admin-login" hidden>
       <h2 id="cabPassTitle"></h2>
       <p id="cabPassHint">Не короче 6 символов. С ним вы войдёте с любого устройства без письма.</p>
@@ -116,16 +136,6 @@ const languages = [["ru", "По-русски"], ["en", "По-английски"
     <div id="cabFilters" class="admin-filters" role="group" aria-label="Статус заявок" hidden></div>
     <div id="cabTools" class="admin-tools" hidden>
       <label>Поиск<input id="cabSearch" type="search" placeholder="Имя, телефон, город…" autocomplete="off" /></label>
-      <details id="cabMore"><summary>Порядок и таблица для Excel</summary>
-        <label>Порядок
-          <select id="cabSort">
-            <option value="new">Сначала новые</option>
-            <option value="old">Сначала старые</option>
-            <option value="event">По дате мероприятия</option>
-          </select>
-        </label>
-        <button class="btn btn-dark" type="button" id="cabCsv">Скачать таблицу для Excel</button>
-      </details>
     </div>
     <ul id="cabList" class="cab-list"></ul>
     <div id="cabOne" hidden></div>
@@ -168,7 +178,7 @@ const languages = [["ru", "По-русски"], ["en", "По-английски"
           <h2 id="cabTourHead" tabindex="-1"></h2>
         </div>
         <ol id="cabTourSteps" class="cab-steps">
-          {["Артист", "Когда и где", "Фото", "Проверка"].map((name, i) => <li><button type="button" data-to={i + 1}>{name}</button></li>)}
+          {["Артист", "Когда и где", "Обложка", "Проверка"].map((name, i) => <li><button type="button" data-to={i + 1}>{name}</button></li>)}
         </ol>
         <div class="admin-field" data-step="1">
           <div id="cabTourWho" class="cab-who" role="group" aria-label="Артист"></div>
@@ -187,8 +197,13 @@ const languages = [["ru", "По-русски"], ["en", "По-английски"
         </div>
         <div class="admin-field" data-step="3" hidden>
           <p id="cabTourPhotoHint"></p>
-          <ul id="cabTourPhotos" class="admin-photos"></ul>
-          <label class="btn btn-dark admin-file">Загрузить своё фото<input id="cabTourFile" type="file" accept="image/jpeg,image/png,image/webp" /></label>
+          <div class="cab-cover">
+            <div>
+              <canvas id="cabTourDrawn" width="480" height="300" role="img" aria-label="Рисунок сайта"></canvas>
+              <ul id="cabTourPhotos" class="admin-photos"></ul>
+            </div>
+            <label class="admin-file cab-drop">Загрузить свою обложку<small>Фото или афиша с вашего устройства</small><CabIcon name="photo" /><input id="cabTourFile" type="file" accept="image/jpeg,image/png,image/webp" /></label>
+          </div>
           <details id="cabTourReady"><summary>Выбрать из готовых фото</summary><div id="cabTourShots" class="admin-ready"></div></details>
         </div>
         <div class="admin-field" data-step="4" hidden>

@@ -1,3 +1,4 @@
+import { autosave } from "./admin-autosave";
 import { initTours } from "./admin-tours";
 import { initArtists } from "./admin-artists";
 import { leave, unsaved } from "./admin-guard";
@@ -17,7 +18,7 @@ interface Row {
 }
 
 const STORE = "bs-admin";
-const STATUSES: [string, string][] = [["new", "Новая"], ["in_progress", "В работе"], ["closed", "Закрыта"]];
+const STATUSES: [string, string, string][] = [["new", "Новая", "ещё не ответили"], ["in_progress", "В работе", "ответили, договариваемся"], ["closed", "Закрыта", "вопрос решён"]];
 const FILTERS: [string, string][] = [["all", "Все"], ["new", "Новые"], ["in_progress", "В работе"], ["closed", "Закрытые"]];
 let rows: Row[] = [];
 let filter = "all";
@@ -27,14 +28,20 @@ let tours: ReturnType<typeof initTours>;
 let cards: ReturnType<typeof initArtists>;
 let site: ReturnType<typeof initSite>;
 let preview: ReturnType<typeof initPreview>;
-/** Unsaved edits by request id: they survive filtering, search and automatic refresh. */
-const drafts = new Map<string, { status: string; note: string }>();
+/** Where the open request says «Сохранено»: next to what was changed last. */
+let heard: HTMLElement | null = null;
+/** Grows with every saved edit: a list asked for before it is already old. */
+let edits = 0;
+let fetched = 0;
+let retry = 0;
+let warned = false;
 /** The request on the screen (BS-R71). */
 let openId = "";
 const COLUMNS = "id,created_at,name,phone,email,artist,city,event_date,event_type,budget,comment,lang,status,admin_note";
 const SUBJECT: Record<string, string> = { ru: "Ваша заявка в BEST SOUND", en: "Your request to BEST SOUND", it: "La vostra richiesta a BEST SOUND" };
 const CLOSED = "Доступ к кабинету закрыт. Попросите другого организатора вернуть вашу почту в список.";
 const DOWN = "База сейчас не отвечает. Попробуйте ещё раз.";
+const DOWN_WAIT = "База сейчас не отвечает. Кабинет сам попробует ещё раз через несколько секунд.";
 
 const TITLE = document.title;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -114,8 +121,8 @@ const TABS = {
   tours: { title: "Концерты", sub: "Прошедшие сами переходят в архив." },
   artists: { title: "Артисты", sub: "В таком порядке они стоят на сайте." },
   site: { title: "Сайт", sub: "Нажмите на ту часть страницы, которую хотите изменить." },
-  settings: { title: "Организаторы и пароль", sub: "" },
-  password: { title: "Мой пароль", sub: "", menu: "settings" }
+  settings: { title: "Настройки", sub: "" },
+  password: { title: "Мой пароль", sub: "", menu: "settings", up: "Настройки" }
 } satisfies Record<string, { title: string; sub: string; menu?: string; up?: string }>;
 type Tab = keyof typeof TABS;
 interface Place { tab: Tab; id?: string; form?: boolean }
@@ -135,8 +142,8 @@ function openTab(tab: Tab) {
   $("cabArtists").hidden = tab !== "artists";
   $("cabSettings").hidden = tab !== "settings";
   $("cabPassword").hidden = tab !== "password";
-  $("cabReload").hidden = tab !== "requests";
-  for (const id of ["cabFilters", "cabTools", "cabList"]) $(id).hidden = tab !== "requests";
+  $<HTMLDetailsElement>("cabMore").open = false;
+  for (const id of ["cabMore", "cabFilters", "cabTools", "cabList"]) $(id).hidden = tab !== "requests";
   $("cabUp").hidden = !info.up;
   $("cabUp").textContent = `← ${info.up ?? ""}`;
   heading(info.title, info.sub);
@@ -152,13 +159,14 @@ async function goTab(tab: Tab, { step = true, id = "" } = {}) {
   if (step && was?.tab && JSON.stringify(was) !== JSON.stringify(next)) history.pushState(next, "");
   else history.replaceState(next, "");
   if (tab !== "password") closePassword();
+  void auto.flush();
   openId = id;
   say("");
   openTab(tab);
   scrollTo(0, 0);
-  if (tab === "requests" || tab === "home") renderList();
+  if (tab === "requests" || tab === "home") { renderList(); if (Date.now() - fetched > 5000) void refresh(); }
   if (tab === "request") showOne();
-  if (tab === "settings") await people.show();
+  if (tab === "settings") { $("cabMe").textContent = claims().email; await people.show(); }
   if (tab === "site") await site.show();
   if (tab === "tours") await tours.show();
   if (tab === "artists") await cards.show();
@@ -184,7 +192,8 @@ const DEEDS: Record<string, () => void> = {
 function showLogin(message: string) {
   rows = [];
   isAdmin = false;
-  drafts.clear();
+  auto.clear();
+  clearTimeout(retry);
   document.title = TITLE;
   $("cabList").replaceChildren();
   $("cabOne").replaceChildren();
@@ -236,6 +245,22 @@ function button(text: string, cls: string): HTMLButtonElement {
 }
 
 const facts = (row: Row) => [row.city, row.event_date && day(row.event_date), row.artist && nameOf(row.artist)].filter(Boolean).join(" · ");
+/** The row as the database has it: a refresh may have replaced the one the card was drawn from. */
+const stored = (row: Row) => rows.find(r => r.id === row.id) ?? row;
+const auto = autosave(async (id, body) => {
+  const res = await rest(`requests?id=eq.${encodeURIComponent(id)}`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify(body) });
+  if (!(await res.json() as unknown[]).length) return false;
+  edits++;
+  const row = rows.find(r => r.id === id);
+  if (row) Object.assign(row, body);
+  renderFilters();
+  return true;
+}, (id, state) => {
+  if (current === "request" && openId === id && heard) heard.textContent = {
+    saving: "Сохраняю…", saved: "✓ Сохранено", gone: "Не сохранено: нет доступа или заявка удалена.", down: `Пока не сохранено. ${DOWN_WAIT}`
+  }[state];
+  if (current === "requests" && state !== "saving" && !$("cabList").contains(document.activeElement)) renderList();
+});
 const statusOf = (row: Row) => STATUSES.find(([v]) => v === row.status)?.[1] ?? "";
 
 /** BS-R71: a line of the list: who, where, when, and one button. */
@@ -245,7 +270,7 @@ function line(row: Row): HTMLLIElement {
   about.append(el("h2", row.name), el("p", facts(row)));
   if (row.comment) about.append(el("p", row.comment, "admin-quote"));
   about.append(el("span", statusOf(row), "admin-badge"));
-  if (drafts.has(row.id)) about.append(el("span", "Не сохранено", "admin-badge"));
+  if (auto.failed(row.id)) about.append(el("span", "Не сохранено", "admin-badge"));
   open.setAttribute("aria-label", `Открыть заявку: ${row.name}`);
   open.addEventListener("click", () => void goTab("request", { id: row.id }));
   item.append(about, open);
@@ -256,8 +281,7 @@ function card(row: Row): HTMLElement {
   const item = el("article", "", "admin-card");
   item.dataset.status = row.status;
   const head = el("div", "", "admin-head");
-  const badge = el("span", statusOf(row), "admin-badge");
-  head.append(el("h2", row.name), badge);
+  head.append(el("h2", row.name));
   const created = new Date(row.created_at).toLocaleString("ru-RU", { dateStyle: "medium", timeStyle: "short" });
   item.append(head, el("p", `Получена ${created}`, "admin-date"));
   const list = el("dl");
@@ -287,64 +311,53 @@ function card(row: Row): HTMLElement {
   if (row.email) reply.append(link(`mailto:${encodeURIComponent(row.email)}?subject=${encodeURIComponent(SUBJECT[row.lang] ?? SUBJECT.ru!)}`, "Письмо"));
   reply.hidden = !reply.childElementCount;
 
-  const draft = drafts.get(row.id);
-  const status = el("select");
-  status.name = "status";
-  for (const [value, label] of STATUSES) status.append(new Option(label, value));
-  status.value = draft?.status ?? row.status;
+  // BS-R74: a press on a status and a typed note are saved by themselves
+  const draft = auto.get(row.id);
+  const status = el("div", "", "cab-status"), statusResult = el("p", "", "admin-result"), noteResult = el("p", "", "admin-result");
+  status.setAttribute("role", "group");
+  status.setAttribute("aria-label", "Статус");
+  statusResult.setAttribute("role", "status");
+  noteResult.setAttribute("role", "status");
+  heard = null;
+  const paint = (now: string) => {
+    item.dataset.status = now;
+    status.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.set === now)));
+  };
+  status.append(...STATUSES.map(([value, label, hint]) => {
+    const b = button(label, "");
+    b.dataset.set = value;
+    b.append(el("small", hint));
+    b.addEventListener("click", () => {
+      paint(value);
+      noteResult.textContent = "";
+      heard = statusResult;
+      auto.set(row.id, "status", value, stored(row).status);
+    });
+    return b;
+  }));
+  paint(draft.status ?? row.status);
   const note = el("textarea");
   note.name = "admin_note";
   note.maxLength = 2000;
-  note.value = draft?.note ?? row.admin_note ?? "";
-  const statusLabel = el("label", "Статус"), noteLabel = el("label", "Заметка");
-  statusLabel.append(status);
+  note.placeholder = "О чём договорились, когда перезвонить…";
+  note.value = (draft.admin_note === undefined ? row.admin_note : draft.admin_note) ?? "";
+  const noteLabel = el("label", "Заметка для организаторов");
   noteLabel.append(note);
-  const saveButton = button("Сохранить", "btn btn-red"), answered = button("Отметить: я ответил(а)", "btn btn-dark");
-  const removeButton = button("Удалить", "admin-remove");
-  const result = el("p", "", "admin-result");
-  result.setAttribute("role", "status");
-
-  const track = () => {
-    const dirty = status.value !== row.status || note.value !== (row.admin_note ?? "");
-    if (dirty) drafts.set(row.id, { status: status.value, note: note.value });
-    else drafts.delete(row.id);
-    saveButton.disabled = !dirty;
-    answered.hidden = row.status !== "new";
-    if (dirty) result.textContent = "Есть несохранённые изменения";
+  const typed = (wait: number) => {
+    heard = noteResult;
+    auto.set(row.id, "admin_note", note.value || null, stored(row).admin_note, wait);
   };
-  track();
-  answered.addEventListener("click", () => { status.value = "in_progress"; track(); saveButton.click(); });
-  status.addEventListener("change", track);
-  note.addEventListener("input", track);
+  note.addEventListener("input", () => { statusResult.textContent = noteResult.textContent = ""; typed(800); });
+  note.addEventListener("blur", () => { if (auto.get(row.id).admin_note !== undefined) typed(0); });
+  const removeButton = button("Удалить заявку", "admin-remove");
 
-  saveButton.addEventListener("click", async () => {
-    const sent = { status: status.value, admin_note: note.value || null };
-    saveButton.disabled = true;
-    try {
-      const res = await rest(`requests?id=eq.${encodeURIComponent(row.id)}`, {
-        method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify(sent)
-      });
-      if (!(await res.json() as unknown[]).length) { result.textContent = "Не сохранено: нет доступа или заявка удалена."; saveButton.disabled = false; return; }
-      Object.assign(row, sent);
-      item.dataset.status = row.status;
-      badge.textContent = statusOf(row);
-      result.textContent = "Сохранено";
-      track(); // text typed while saving stays a draft
-      renderFilters();
-    } catch {
-      result.textContent = "Не сохранено. " + DOWN;
-      saveButton.disabled = false;
-    }
-  });
-
-  const actions = el("div", "", "admin-actions");
   const confirm = el("div", "", "admin-confirm");
   const yes = button("Да, удалить", "btn btn-red"), no = button("Отмена", "btn btn-dark");
   confirm.hidden = true;
   confirm.setAttribute("role", "group");
   confirm.setAttribute("aria-label", "Подтверждение удаления");
   confirm.append(el("p", "Удалить заявку навсегда? Вернуть её будет нельзя."), yes, no);
-  const ask = (open: boolean) => { confirm.hidden = !open; actions.hidden = open; removeButton.hidden = open; (open ? no : removeButton).focus(); };
+  const ask = (open: boolean) => { confirm.hidden = !open; removeButton.hidden = open; (open ? no : removeButton).focus(); };
   removeButton.addEventListener("click", () => ask(true));
   no.addEventListener("click", () => ask(false));
   yes.addEventListener("click", async () => {
@@ -353,19 +366,18 @@ function card(row: Row): HTMLElement {
       const res = await rest(`requests?id=eq.${encodeURIComponent(row.id)}`, { method: "DELETE", headers: { Prefer: "return=representation" } });
       if (!(await res.json() as unknown[]).length) throw new Error("not-deleted");
       rows = rows.filter(r => r.id !== row.id);
-      drafts.delete(row.id);
+      auto.drop(row.id);
       await goTab("requests", { step: false });
       say("Заявка удалена.");
       $("cabStatus").focus();
     } catch {
       ask(false);
-      result.textContent = "Не удалено. " + DOWN;
+      noteResult.textContent = "Не удалено. " + DOWN;
     } finally {
       yes.disabled = false;
     }
   });
-  actions.append(saveButton);
-  item.append(reply, answered, list, statusLabel, noteLabel, actions, result, removeButton, confirm);
+  item.append(reply, el("h3", "Как продвигается"), status, statusResult, list, noteLabel, noteResult, removeButton, confirm);
   return item;
 }
 
@@ -394,7 +406,7 @@ function found(row: Row, query: string): boolean {
 /** What is on the screen now: status, search and order together. The CSV uses the same list. */
 function shownRows(): Row[] {
   const query = $<HTMLInputElement>("cabSearch").value.trim().toLowerCase();
-  const sort = $<HTMLSelectElement>("cabSort").value;
+  const sort = document.querySelector<HTMLInputElement>("#cabSort input:checked")?.value;
   const list = rows.filter(r => matches(r, filter) && found(r, query));
   const newest = (a: Row, b: Row) => b.created_at.localeCompare(a.created_at);
   if (sort === "old") return list.sort((a, b) => -newest(a, b));
@@ -431,27 +443,33 @@ function renderList() {
     : rows.length === 200 ? "Показаны последние 200 заявок." : "");
 }
 
-const fetchRows = async () => await (await rest(`requests?select=${COLUMNS}&order=created_at.desc&limit=200`)).json() as Row[];
+const fetchRows = async () => {
+  const list = await (await rest(`requests?select=${COLUMNS}&order=created_at.desc&limit=200`)).json() as Row[];
+  fetched = Date.now();
+  return list;
+};
 
-/** Quiet refresh once a minute. It never redraws the list or the request under the hand. */
+/** Quiet refresh once a minute and whenever the person comes back to the list: there is no button for it (BS-R45). It never redraws the list or the request under the hand. */
 async function refresh() {
   if (!isAdmin || document.hidden || current === "request" || $("cabList").contains(document.activeElement)) return;
+  const before = edits;
   try {
     const next = await fetchRows();
-    if (!isAdmin || (current as Tab) === "request" || $("cabList").contains(document.activeElement) || JSON.stringify(next) === JSON.stringify(rows)) return;
+    if (!isAdmin || edits !== before || (current as Tab) === "request" || $("cabList").contains(document.activeElement) || JSON.stringify(next) === JSON.stringify(rows)) return;
     rows = next;
     renderList();
   } catch { /* the next minute tries again; the list on the screen stays */ }
 }
 
 /** After the sign-in: the screen that was open before a reload, otherwise the first one. */
-async function showList() {
+async function showList(again = false) {
+  clearTimeout(retry);
   const last = place();
   document.body.classList.add("cab-in");
   $("cabLogin").hidden = true;
   $("cabBar").hidden = false;
   if (!isAdmin) { openTab("home"); $("cabHome").hidden = true; heading("Кабинет организатора", ""); }
-  say("Загрузка…");
+  if (!again) say("Загрузка…");
   try {
     isAdmin = await (await rest("rpc/is_admin", { method: "POST", body: "{}" })).json() as boolean;
     if (!isAdmin) {
@@ -465,7 +483,7 @@ async function showList() {
     const tab = last?.tab && last.tab !== "password" && last.tab in TABS ? last.tab : "home";
     await goTab(tab, { step: false, ...(tab === "request" && last?.id ? { id: last.id } : {}) });
   } catch (error) {
-    if (!(error instanceof Error && error.message === "signed-out")) { say(DOWN); $("cabReload").hidden = false; }
+    if (!(error instanceof Error && error.message === "signed-out")) { say(DOWN_WAIT); retry = window.setTimeout(() => void showList(true), 10_000); }
   }
 }
 
@@ -598,11 +616,17 @@ export function initAdmin() {
   }));
   $("cabSearch").addEventListener("input", renderList);
   $("cabSort").addEventListener("change", renderList);
-  $("cabCsv").addEventListener("click", downloadCsv);
+  const more = $<HTMLDetailsElement>("cabMore");
+  $("cabCsv").addEventListener("click", () => { downloadCsv(); more.open = false; });
+  // a tapped order closes the panel, the list is under it; the arrows of a keyboard leave it open
+  $("cabSort").querySelectorAll("label").forEach(l => l.addEventListener("click", event => { if (event.detail) setTimeout(() => { more.open = false; }); }));
+  document.addEventListener("click", event => { if (!more.contains(event.target as Node)) more.open = false; });
+  more.addEventListener("keydown", event => { if (event.key === "Escape") { more.open = false; more.querySelector("summary")!.focus(); } });
   setInterval(() => void refresh(), 60_000);
-  window.addEventListener("beforeunload", event => { if (drafts.size || unsaved()) event.preventDefault(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) void auto.flush(); else void refresh(); });
+  window.addEventListener("beforeunload", event => { if (auto.pending() || unsaved()) event.preventDefault(); void auto.flush(); });
   $("cabSetOpen").addEventListener("click", () => leave(() => void goTab("settings")));
-  $("cabUp").addEventListener("click", () => void goTab("requests"));
+  $("cabUp").addEventListener("click", () => void goTab(current === "password" ? "settings" : "requests"));
   $("cabPassOpen").addEventListener("click", openPassword);
   $("cabPassClose").addEventListener("click", () => void goTab("home"));
   // «Back» of the browser or the phone leads to the screen before, never out of the cabinet by surprise
@@ -625,8 +649,14 @@ export function initAdmin() {
     try { result.textContent = await savePassword($<HTMLInputElement>("cabNewPass").value); }
     catch { result.textContent = `Пароль не сохранён. ${DOWN}`; }
   });
-  $("cabReload").addEventListener("click", () => void showList());
   $("cabLogout").addEventListener("click", () => leave(async () => {
+    await auto.flush();
+    if (auto.pending() && !warned) {
+      warned = true;
+      say("Последняя правка заявки ещё не записана: база не отвечает. Подождите немного. Если нажмёте «Выйти» ещё раз, она пропадёт.");
+      return;
+    }
+    warned = false;
     const s = load();
     save(null);
     showLogin("Вы вышли.");
