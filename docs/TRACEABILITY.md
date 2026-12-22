@@ -76,5 +76,6 @@
 | BS-R56 | SC-BS-20 | UC-BS-17 | TC-BS-82, TC-BS-83 | `supabase/functions/verify-request/`, `src/scripts/request.ts` |
 | BS-R57 | SC-BS-30 | UC-BS-26 | TC-BS-84 | `src/components/ConcertDialog.astro`, `src/scripts/concert.ts` |
 | BS-R58 | SC-BS-20 | UC-BS-17 | TC-BS-85 | `src/styles/v23.css`, `src/components/RequestForm.astro` |
+| BS-R59 | SC-BS-31 | UC-BS-27 | TC-BS-86, TC-BS-87 | `src/pages/admin.astro`, `src/scripts/admin.ts`, `supabase/migrations/20261222_004_admin_password.sql` |
 | BS-NF10 | SC-BS-20, SC-BS-21 | — | TC-BS-55, TC-BS-62 | все этапы |
 | BS-NF11 | SC-BS-20 | UC-BS-17 | TC-BS-63 | `src/scripts/request.ts` (сообщение и почта агентства), данные сайта из JSON при сборке |

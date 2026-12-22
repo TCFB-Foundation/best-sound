@@ -33,7 +33,7 @@ test("TC-BS-57 sign in by link, change status and note, sign out", async ({ page
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 
   await page.fill("#adEmail", "admin@example.com");
-  await page.click('#adLogin button[type="submit"]');
+  await page.click("#adLink");
   await expect(page.locator("#adStatus")).toContainText("письмо");
   expect(calls[0]!.url).toContain("redirect_to=");
 
@@ -176,6 +176,7 @@ test("TC-BS-79 the admin is handy on a phone", async ({ page }, info) => {
   test.skip(info.project.name !== "phone", "phone layout");
   await mock(page, true, three);
   await page.goto(LINK);
+  await page.click("#adPassClose"); // the password form opens after the e-mail link (BS-R59)
   const first = page.locator(".admin-card").first();
   await expect(first.locator(".admin-brief")).toContainText("Казань · 01.05.2027 · Alessandro Safina");
   for (const name of ["WhatsApp", "Позвонить", "Письмо"]) await expect(first.getByRole("link", { name, exact: true })).toBeInViewport({ ratio: 1 });
