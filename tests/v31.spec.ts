@@ -10,8 +10,9 @@ const row = {
 };
 const LINK = "admin.html#access_token=a&refresh_token=r&expires_in=3600&token_type=bearer";
 
-/** On a phone the note and "Удалить" are inside the closed part of the card (BS-R54). */
-const unfold = (page: Page) => page.locator(".admin-more").first().evaluate(d => { (d as HTMLDetailsElement).open = true; });
+const requests = (page: Page) => page.click('#cabTabs [data-tab="requests"]');
+/** BS-R71: a request opens on its own screen. */
+const openFirst = (page: Page) => page.locator(".cab-row .btn").first().click();
 
 async function mock(page: Page, isAdmin: boolean, rows: object[] = [row]) {
   const calls: { method: string; url: string; body: string | null }[] = [];
@@ -40,19 +41,21 @@ test("TC-BS-57 sign in by link, change status and note, sign out", async ({ page
 
   await page.goto("about:blank");
   await page.goto(LINK);
-  await expect(page.locator(".admin-card")).toHaveCount(1);
+  await requests(page);
+  await expect(page.locator(".cab-row")).toHaveCount(1);
   expect(page.url()).not.toContain("access_token");
+  await openFirst(page);
 
   await page.selectOption('.admin-card [name="status"]', "in_progress");
-  await unfold(page);
   await page.fill('.admin-card [name="admin_note"]', "перезвонить");
   await page.click(".admin-actions .btn");
   await expect(page.locator(".admin-result")).toHaveText("Сохранено");
   const patch = calls.find(c => c.method === "PATCH")!;
   expect(JSON.parse(patch.body!)).toEqual({ status: "in_progress", admin_note: "перезвонить" });
 
+  await page.click('#cabTabs [data-tab="home"]');
   await page.click("#cabLogout");
-  await expect(page.locator(".admin-card")).toHaveCount(0);
+  await expect(page.locator(".admin-card, .cab-row")).toHaveCount(0);
   await expect(page.locator("#cabLogin")).toBeVisible();
 });
 
@@ -60,7 +63,9 @@ test("TC-BS-65 stranger sees nothing", async ({ page }) => {
   const calls = await mock(page, false);
   await page.goto(LINK);
   await expect(page.locator("#cabStatus")).toContainText("Нет доступа");
-  await expect(page.locator(".admin-card")).toHaveCount(0);
+  await expect(page.locator(".cab-row")).toHaveCount(0);
+  await expect(page.locator("#cabTabs")).toBeHidden();
+  await expect(page.locator("#cabLogout")).toBeVisible();
   expect(calls.some(c => c.url.includes("/rest/v1/requests"))).toBe(false);
 });
 
@@ -74,6 +79,10 @@ test("TC-BS-65 expired link asks for a new one", async ({ page }) => {
 test("TC-BS-65 visitor text is shown as text, page fits the screen", async ({ page }) => {
   await mock(page, true);
   await page.goto(LINK);
+  await requests(page);
+  await expect(page.locator(".cab-row h2")).toHaveText(row.name);
+  await expect(page.locator(".cab-row img, .cab-row b")).toHaveCount(0);
+  await openFirst(page);
   await expect(page.locator(".admin-card h2")).toHaveText(row.name);
   await expect(page.locator(".admin-card img, .admin-card b")).toHaveCount(0);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
@@ -95,16 +104,21 @@ test("TC-BS-66 filter by status, counters, contact links", async ({ page }) => {
   const second = { ...row, id: "00000000-0000-0000-0000-000000000002", name: "Анна", phone: "+7 900 000-00-00", status: "closed" };
   await mock(page, true, [row, second]);
   await page.goto(LINK);
+  await requests(page);
   const button = (value: string) => page.locator(`#cabFilters [data-filter="${value}"]`);
   await expect(button("all").locator("b")).toHaveText("2");
   await button("closed").click();
-  await expect(page.locator(".admin-card h2")).toHaveText(["Анна"]);
+  await expect(page.locator(".cab-row h2")).toHaveText(["Анна"]);
+  await openFirst(page);
   await expect(page.locator('.admin-card a[href="tel:+79000000000"]').first()).toBeVisible();
+  await page.click("#cabUp");
   await button("new").click();
-  await expect(page.locator(".admin-card")).toHaveCount(1);
+  await expect(page.locator(".cab-row")).toHaveCount(1);
+  await openFirst(page);
   await page.selectOption('.admin-card [name="status"]', "in_progress");
   await page.click(".admin-actions .btn");
-  await expect(page.locator(".admin-badge")).toHaveText("В работе");
+  await expect(page.locator(".admin-card .admin-badge")).toHaveText("В работе");
+  await page.click("#cabUp");
   await expect(button("new").locator("b")).toHaveText("0");
   await expect(button("in_progress").locator("b")).toHaveText("1");
 });
@@ -118,18 +132,22 @@ const three = [
 test("TC-BS-67 search, order, draft, reply links and CSV", async ({ page }) => {
   await mock(page, true, three);
   await page.goto(LINK);
-  const names = page.locator(".admin-card h2");
+  await requests(page);
+  const names = page.locator(".cab-row h2");
   await expect(names).toHaveText(["Анна", "=1+1", "Marco"]);
   await expect(page).toHaveTitle(/^\(3\)/);
+  await page.click("#cabMore summary");
   await page.selectOption("#cabSort", "event");
   await expect(names).toHaveText(["Marco", "Анна", "=1+1"]);
   await page.fill("#cabSearch", "900000");
   await expect(names).toHaveText(["Анна"]);
-  await expect(page.locator(".admin-reply a").first()).toHaveAttribute("href", "https://wa.me/79000000000");
+  await openFirst(page);
+  await expect(page.locator(".admin-reply a").nth(1)).toHaveAttribute("href", "https://wa.me/79000000000");
   await expect(page.locator(".admin-reply a").last()).toHaveAttribute("href", /^mailto:.*subject=/);
 
-  await unfold(page);
   await page.fill('.admin-card [name="admin_note"]', "черновик");
+  await page.click("#cabUp");
+  await expect(page.locator(".cab-row")).toContainText("Не сохранено");
   await page.fill("#cabSearch", "сочи");
   await expect(names).toHaveText(["=1+1"]);
   const [file] = await Promise.all([page.waitForEvent("download"), page.click("#cabCsv")]);
@@ -137,7 +155,9 @@ test("TC-BS-67 search, order, draft, reply links and CSV", async ({ page }) => {
   expect(csv).toContain(`"'=1+1"`);
   expect(csv).not.toContain("Marco");
   await page.fill("#cabSearch", "казань");
+  await openFirst(page);
   await expect(page.locator('.admin-card [name="admin_note"]')).toHaveValue("черновик");
+  await page.click("#cabUp");
   await page.fill("#cabSearch", "нет такого");
   await expect(page.locator("#cabStatus")).toContainText("Ничего не найдено");
 });
@@ -146,7 +166,8 @@ test("TC-BS-68 delete asks first and keeps the card on failure", async ({ page }
   const calls = await mock(page, true, three.slice(0, 1));
   await page.goto(LINK);
   const deletes = () => calls.filter(c => c.method === "DELETE").length;
-  await unfold(page);
+  await requests(page);
+  await openFirst(page);
   await page.click(".admin-remove");
   await page.click(".admin-confirm .btn-dark");
   expect(deletes()).toBe(0);
@@ -160,7 +181,8 @@ test("TC-BS-68 delete asks first and keeps the card on failure", async ({ page }
 
   await page.click(".admin-remove");
   await page.click(".admin-confirm .btn-red");
-  await expect(page.locator(".admin-card")).toHaveCount(0);
+  await expect(page.locator("#cabStatus")).toHaveText("Заявка удалена.");
+  await expect(page.locator(".cab-row")).toHaveCount(0);
   expect(deletes()).toBe(1);
   expect(calls.find(c => c.method === "DELETE")!.url).toContain("id=eq.1");
 });
@@ -178,16 +200,16 @@ test("TC-BS-79 the admin is handy on a phone", async ({ page }, info) => {
   await mock(page, true, three);
   await page.goto(LINK);
   await page.click("#cabPassClose"); // the password form opens after the e-mail link (BS-R59)
-  const first = page.locator(".admin-card").first();
-  await expect(first.locator(".admin-brief")).toContainText("Казань · 01.05.2027 · Alessandro Safina");
-  for (const name of ["WhatsApp", "Позвонить", "Письмо"]) await expect(first.getByRole("link", { name, exact: true })).toBeInViewport({ ratio: 1 });
-  await expect(first.locator('[name="admin_note"]')).toBeHidden();
-  await expect(first.locator(".admin-actions .btn")).toBeHidden();
-  await first.locator("summary").click();
-  await expect(first.locator('[name="admin_note"]')).toBeVisible();
-  await first.locator('[name="status"]').selectOption("in_progress");
-  await expect(first.locator(".admin-actions .btn")).toBeVisible();
-  const low = await page.locator(".admin :is(button, select, input, summary, .admin-reply a)").evaluateAll(els => els.filter(e => (e as HTMLElement).offsetParent && e.getBoundingClientRect().height < 43.5).map(e => e.textContent));
+  await requests(page);
+  const first = page.locator(".cab-row").first(), card = page.locator(".admin-card");
+  await expect(first).toContainText("Казань · 01.05.2027 · Alessandro Safina");
+  await expect(first.getByRole("button")).toBeInViewport({ ratio: 1 });
+  await openFirst(page);
+  for (const name of ["WhatsApp", "Позвонить", "Письмо"]) await expect(card.getByRole("link", { name, exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(card.locator(".admin-actions .btn")).toBeDisabled();
+  await card.locator('[name="status"]').selectOption("in_progress");
+  await expect(card.locator(".admin-actions .btn")).toBeEnabled();
+  const low = await page.locator(".cab :is(button, select, input, summary, .admin-reply a)").evaluateAll(els => els.filter(e => (e as HTMLElement).offsetParent && e.getBoundingClientRect().height < 43.5).map(e => e.textContent));
   expect(low).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
 });

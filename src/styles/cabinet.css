@@ -1,0 +1,147 @@
+/* BS-R69…BS-R72: the frame of the organiser's cabinet. Large words, large targets, one task on a screen. */
+.cab-in .nav-static { display: none; }
+.cab { min-height: 100vh; }
+.cab .admin { width: 100%; max-width: 1120px; margin: 0 auto; padding: 110px clamp(18px, 4vw, 56px) 80px; font-size: 18px; }
+.cab .admin h1 { margin: 0; font-size: clamp(28px, 4vw, 40px); line-height: 1.12; }
+.cab :is(h1, h2):focus { outline: none; }
+#cabSub { margin: 8px 0 0; color: #c3c5cc; }
+#cabSub:empty { display: none; }
+.cab-side svg, .cab-do svg { width: 26px; height: 26px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.cab-nav, .cab-foot { display: grid; gap: 6px; }
+.cab-nav[hidden] { display: none; }
+.cab-side :is(button, a) { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 6px 14px; border: 0; border-radius: 12px; background: none; color: #f8f8fa; font: inherit; font-size: 18px; font-weight: 600; line-height: 1.25; text-align: left; cursor: pointer; }
+.cab-side [hidden] { display: none; }
+.cab-side :is(button, a):hover { background: #23252b; }
+.cab-side [aria-current] { background: #f8f8fa; color: #111; }
+.cab-side [aria-current]:hover { background: #f8f8fa; }
+.cab-side b { display: grid; place-items: center; min-width: 30px; height: 30px; margin-left: auto; padding: 0 8px; border-radius: 15px; background: var(--red); color: #fff; font-size: 16px; }
+.cab-foot :is(button, a) { font-weight: 500; }
+.cab :is(button, a, summary):focus-visible { outline: 3px solid #ff8f99; outline-offset: 2px; }
+.cab-back { min-height: 48px; margin: 0 0 6px; padding: 0; border: 0; background: none; color: #ff8f99; font: inherit; font-size: 18px; font-weight: 600; text-align: left; justify-self: start; cursor: pointer; }
+.cab-back:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+@media (min-width: 1000px) {
+  .cab-in .cab { display: grid; grid-template-columns: 272px minmax(0, 1fr); }
+  .cab-in .cab .admin { margin: 0; padding-top: 36px; }
+  .cab-side:not([hidden]) { position: sticky; top: 0; display: flex; flex-direction: column; gap: 6px; height: 100vh; padding: 26px 16px; overflow-y: auto; border-right: 1px solid var(--line); background: #141519; }
+  .cab-logo { margin: 0; padding: 0 12px 20px; font-size: 23px; font-weight: 800; letter-spacing: -.04em; }
+  .cab-logo small { display: block; font-size: 15px; font-weight: 500; letter-spacing: 0; color: #c3c5cc; }
+  .cab-foot { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); }
+  .cab .admin:has(.admin-work:not([hidden]):is([data-site="beside"], [data-site="below"])) { max-width: 1720px; }
+}
+/* On a phone the menu is a bar at the bottom; what is used rarely stands under the first screen. */
+@media (max-width: 999px) {
+  .cab-in .cab { display: flex; flex-direction: column; }
+  .cab-in .cab .admin { padding: 22px 18px 24px; }
+  .cab-side:not([hidden]) { display: contents; }
+  .cab-logo, .cab-foot { display: none; }
+  .cab-nav:not([hidden]) { position: fixed; inset: auto 0 0; z-index: 20; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: #141519; }
+  .cab-nav button { position: relative; flex-direction: column; justify-content: center; gap: 3px; min-height: 62px; padding: 0; font-size: 13px; text-align: center; }
+  .cab-nav b { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 22px; height: 22px; margin: 0; padding: 0 5px; font-size: 13px; }
+  body[data-cab="home"] .cab-foot { display: grid; order: 2; gap: 10px; padding: 0 18px; }
+  .cab-foot :is(button, a) { border: 1px solid var(--line); background: #1b1d22; }
+  .cab-foot a { display: none; } /* the same link is one of the cards above */
+  .cab-in .cab { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+}
+
+/* The first screen. */
+.cab-news { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin-bottom: 18px; padding: 24px 26px; border-radius: 18px; background: #3a1016; }
+.cab-news h2 { margin: 0; font-size: 23px; line-height: 1.25; }
+.cab-news p { margin: 4px 0 0; color: #f3d3d6; }
+.cab .btn { min-height: 54px; font-size: 18px; }
+.cab .btn:hover { scale: 1; }
+.cab-do { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.cab-do > * { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 4px 18px; align-items: center; min-height: 112px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 18px; background: #1b1d22; color: #f8f8fa; font: inherit; text-align: left; cursor: pointer; }
+.cab-do > :hover { border-color: #ff8f99; }
+.cab-do i { display: grid; grid-row: 1 / 3; place-items: center; width: 58px; height: 58px; border-radius: 16px; background: #2b2d34; }
+.cab-do strong { align-self: end; font-size: 20px; line-height: 1.25; }
+.cab-do span { align-self: start; color: #c3c5cc; font-size: 16px; line-height: 1.4; }
+
+/* Lists: one line, one thing, one main button. */
+.cab-list { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.cab-groups { width: 100%; }
+.cab-groups h2 { margin: 26px 0 12px; font-size: 23px; }
+.cab-groups h2:first-child { margin-top: 0; }
+.cab-row, .cab-row.admin-tour { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 20px; align-items: center; min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: #1b1d22; }
+.cab-row > div:first-child, .cab-row.admin-tour > div:not([class]) { display: grid; gap: 4px; justify-items: start; min-width: 0; overflow-wrap: anywhere; }
+.cab-row :is(h2, strong) { margin: 0; font-size: 20px; line-height: 1.3; }
+.cab-row p { margin: 0; line-height: 1.45; }
+.cab-row span:not(.admin-badge) { color: #c3c5cc; font-size: 17px; }
+.cab-row.admin-tour { grid-template-columns: 150px minmax(0, 1fr) auto; }
+.cab-row.admin-tour .admin-artist-photo { width: 150px; height: 108px; border-radius: 10px; background: repeating-radial-gradient(circle, #2a0a10 0 12px, #7a121c 13px 14px); }
+.cab-row.admin-tour .admin-tour-actions { justify-content: flex-end; max-width: 330px; }
+.cab-row .admin-confirm { grid-column: 1 / -1; }
+.cab .admin-badge { --tone: #7fd8a0; justify-self: start; margin-top: 4px; font-size: 15px !important; color: var(--tone) !important; }
+.cab [data-status="new"] .admin-badge { --tone: #ff8f99; }
+.cab [data-status="in_progress"] .admin-badge { --tone: #f0b64a; }
+.cab .admin-remove { font-size: 17px; }
+.cab .admin-filters button { min-height: 48px; font-size: 16px; }
+.cab .admin label { font-size: 16px; }
+
+/* One request. */
+#cabOne { max-width: 720px; }
+#cabOne .admin-card { gap: 18px; padding: clamp(18px, 3vw, 28px); background: #1b1d22; }
+#cabOne h2 { font-size: 26px; }
+#cabOne .admin-date { font-size: 16px; }
+#cabOne .admin-reply a { min-height: 54px; padding: 10px 22px; border-radius: 12px; background: #2b2d34; font-size: 18px; font-weight: 700; }
+#cabOne .admin-reply a:first-child { background: var(--red); border-color: var(--red); }
+#cabOne dl { font-size: 18px; }
+#cabOne .admin-result { font-size: 17px; }
+#cabOne .admin-remove { justify-self: start; padding-left: 0; }
+#cabOne .admin-confirm p { font-size: 17px; }
+
+/* Parts of the site as pictures. */
+#cabOnSite { margin-bottom: 18px; }
+.cab-blocks { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+.cab-blocks[hidden] { display: none; }
+.cab-block { width: 100%; height: 100%; padding: 0 0 14px; border: 1px solid var(--line); border-radius: 16px; background: #1b1d22; color: #f8f8fa; font: inherit; text-align: left; overflow: hidden; cursor: pointer; }
+.cab-block:hover { border-color: #ff8f99; }
+.cab-block img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top; }
+.cab-block strong { display: block; padding: 14px 16px 0; font-size: 19px; line-height: 1.3; }
+.cab-block span { display: inline-block; margin: 8px 16px 0; padding: 2px 10px; border: 1px solid #f0b64a; border-radius: 999px; color: #f0b64a; font-size: 15px; }
+
+/* A form takes the whole screen of its section. */
+.is-form .admin-top { display: none; }
+.cab .admin-tour-form { background: none; border: 0; padding: 0; }
+.cab .admin-tour-form h2 { margin: 0; font-size: clamp(26px, 3.500vw, 36px); line-height: 1.15; }
+.cab .admin-save { background: linear-gradient(transparent, var(--bg, #0b0c0f) 14px); }
+.cab #cabTour { max-width: 760px; }
+.cab-kind { margin: 0 0 4px !important; color: #c3c5cc; }
+.cab-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cab-steps button { width: 100%; min-height: 52px; padding: 8px 0 0; border: 0; border-top: 5px solid #44464f; background: none; color: #c3c5cc; font: inherit; font-size: 16px; line-height: 1.25; text-align: left; cursor: pointer; }
+.cab-steps button.is-done { border-color: #7fd8a0; }
+.cab-steps button[aria-current] { border-color: var(--red); color: #f8f8fa; font-weight: 700; }
+.cab-steps button:disabled { color: #a7a8b1; cursor: default; }
+.cab-steps.is-free button:not([aria-current]) { border-color: #44464f; text-decoration: underline; text-underline-offset: 3px; }
+.cab-who { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.cab-face { padding: 0 0 12px; border: 3px solid transparent; border-radius: 16px; background: #1b1d22; color: #f8f8fa; font: inherit; font-size: 17px; font-weight: 600; overflow: hidden; cursor: pointer; }
+.cab-face:hover { border-color: #55565f; }
+.cab-face[aria-pressed="true"] { border-color: var(--red); }
+.cab-face img { display: block; width: 100%; height: 130px; margin-bottom: 10px; object-fit: cover; }
+
+/* The site stands beside the form, or under it. */
+.admin-work { grid-template-columns: minmax(0, 1fr) !important; }
+.admin-preview-box { order: 2; }
+.admin-screen { height: min(70vh, 700px); }
+@media (min-width: 1000px) {
+  .admin-work[data-site="beside"] { grid-template-columns: minmax(360px, 5fr) minmax(0, 7fr) !important; }
+  .admin-work[data-site="beside"] .admin-screen { height: calc(100vh - 130px); }
+  .admin-work[data-site="below"] .admin-preview-box { position: static; }
+}
+@media (max-width: 999px) {
+  .cab .admin-save { bottom: calc(74px + env(safe-area-inset-bottom)); }
+  .admin-forms, .admin-preview-box { scroll-margin-top: 12px; }
+}
+@media (max-width: 720px) {
+  .cab .admin-top { align-items: start; margin-bottom: 16px; }
+  .cab #cabReload { padding-inline: 14px; font-size: 16px; }
+  .cab-news .btn, .cab-row > .btn, #cabTourAdd, #cabArtistAdd { width: 100%; }
+  .cab-do > * { min-height: 96px; padding: 14px 16px; }
+  .cab-row { grid-template-columns: minmax(0, 1fr); }
+  .cab-row.admin-tour { grid-template-columns: 96px minmax(0, 1fr); gap: 12px 14px; }
+  .cab-row.admin-tour .admin-artist-photo { width: 96px; height: 96px; }
+  .cab-row.admin-tour .admin-tour-actions { grid-column: 1 / -1; justify-content: flex-start; max-width: none; }
+  .cab .admin-filters { margin-inline: -18px; padding-inline: 18px; }
+  .cab-steps button { font-size: 14px; }
+  #cabOne .admin-reply { grid-auto-flow: row; }
+}

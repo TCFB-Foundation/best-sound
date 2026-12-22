@@ -23,9 +23,14 @@ export function initPreview(onPick: (pick: PickMessage) => void) {
 
   return {
     /** The page is loaded only when it is needed, and then stays. */
-    open(shown: boolean) {
-      box.hidden = !shown;
-      if (shown && !frame.src) frame.src = frame.dataset.src!;
+    open(needed: boolean) { if (needed && !frame.src) frame.src = frame.dataset.src!; },
+    /** BS-R64: the site stands beside the form or under it, and only while something is being changed. */
+    look(where: "beside" | "below" | null) {
+      const hidden = box.hidden;
+      byId("cabWork").dataset.site = where ?? "";
+      box.hidden = !where;
+      // a page that was not on the screen could not scroll to the right place
+      if (hidden && where) setTimeout(() => { if (ready && state.at) post({ type: "bs-preview", at: state.at }); }, 60);
     },
     update(part: Part) {
       part.files?.forEach(([name, url]) => files.set(name, url));

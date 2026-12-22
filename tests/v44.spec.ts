@@ -35,9 +35,12 @@ test("TC-BS-110 upload a photo of a new tour, take a ready one, take it away", a
   await page.click('#cabTabs [data-tab="tours"]');
   await expect(page.locator("#cabPreview")).toHaveClass(/is-ready/);
   await page.click("#cabTourAdd");
+  await page.getByRole("button", { name: "Alessandro Safina" }).click();
   await page.fill("#cabTourRu", "Тур со своим фото");
+  await page.click("#cabTourNext");
   await page.fill('[data-part="date"]', `${next}-07-10`);
   await page.fill('[data-part="city"]', "Москва");
+  await page.click("#cabTourNext");
   await page.setInputFiles("#cabTourFile", { name: "a.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
   await expect(page.locator("#cabTourResult")).toContainText("нужен снимок");
   await expect(page.locator("#cabTourPhotos li")).toHaveCount(0);
@@ -47,6 +50,7 @@ test("TC-BS-110 upload a photo of a new tour, take a ready one, take it away", a
   const face = page.locator("#cabTourPhotos .admin-face"), box = (await face.boundingBox())!;
   await face.click({ position: { x: box.width * 0.4, y: box.height * 0.2 } });
   const site = page.frameLocator("#cabFrame");
+  await page.click("#cabTourNext");
   await loaded(site, '[data-upcoming-tour="new"]');
   expect(uploads).toHaveLength(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
@@ -59,6 +63,7 @@ test("TC-BS-110 upload a photo of a new tour, take a ready one, take it away", a
 
   const row = page.locator("#cabTours li", { hasText: "Тур со своим фото" });
   await row.getByRole("button", { name: "Изменить" }).click();
+  await page.click('#cabTourSteps [data-to="3"]');
   await expect(page.locator("#cabTourPhotos li")).toHaveCount(1);
   await page.locator("#cabTourPhotos").getByRole("button", { name: "Убрать" }).click();
   await expect(page.locator("#cabTourPhotoHint")).toContainText("рисует обложку");
@@ -68,10 +73,12 @@ test("TC-BS-110 upload a photo of a new tour, take a ready one, take it away", a
   expect(writes[1]).toMatchObject({ photo: null, focus: null });
 
   // a photo of a removed tour is free again
-  await page.locator("#cabTours li").nth(1).getByRole("button", { name: "Удалить", exact: true }).click();
-  await page.locator("#cabTours li").nth(1).getByRole("button", { name: "Да, удалить" }).click();
-  await expect(page.locator("#cabTourResult")).toContainText("Тур удалён");
+  const last = page.locator("#cabTours li").last();
+  await last.getByRole("button", { name: "Удалить", exact: true }).click();
+  await last.getByRole("button", { name: "Да, удалить" }).click();
+  await expect(page.locator("#cabTourResult")).toContainText("Концерт удалён");
   await row.getByRole("button", { name: "Изменить" }).click();
+  await page.click('#cabTourSteps [data-to="3"]');
   await page.click("#cabTourReady summary");
   await page.locator(".admin-ready-shot").first().click();
   await expect(page.locator("#cabTourPhotos li")).toHaveCount(1);

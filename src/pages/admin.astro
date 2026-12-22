@@ -4,11 +4,25 @@ import Brand from "../components/Brand.astro";
 import { tourPhotoFiles, tourPhotos } from "../lib/tour-photos";
 import { artistShots, blockShots, builtPhotos } from "../lib/artist-shots";
 import { sitePhotos } from "../lib/site";
+import CabIcon from "../components/CabIcon.astro";
+import type { ImageMetadata } from "astro";
 import "../styles/admin.css";
+import "../styles/cabinet.css";
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const { dialog: tourShots, focus: tourFocus } = await tourPhotos(tourPhotoFiles);
 const shots = await artistShots();
 const siteShots = await blockShots();
+/** BS-R70: small pictures of the page blocks (scripts/cabinet-shots.mjs draws them). */
+const pictures = import.meta.glob<{ default: ImageMetadata }>("../assets/cabinet/*.webp", { eager: true });
+const thumbs = Object.fromEntries(Object.entries(pictures).map(([path, file]) => [path.split("/").at(-1)!.replace(".webp", ""), file.default.src]));
+const menu = [["home", "Главная"], ["requests", "Заявки"], ["tours", "Концерты"], ["artists", "Артисты"], ["site", "Сайт"]] as const;
+const deeds = [
+  ["tour-add", "calendar", "Добавить концерт", "Артист, даты, города и фото"],
+  ["photo", "photo", "Поменять фото", "Первый экран, галерея, артисты, концерты"],
+  ["text", "text", "Исправить текст", "Любая часть страницы"],
+  ["artist-add", "person", "Добавить артиста", "Имя, пара строк о нём и фото"],
+  ["tours", "calendar", "Изменить или скрыть концерт", "Даты, города, название"]
+] as const;
 const languages = [["ru", "По-русски"], ["en", "По-английски"], ["it", "По-итальянски"]] as const;
 ---
 <!-- BS-R40, UC-BS-18: служебная страница. Всё, что здесь видно, разрешает база (RLS), а не этот код. -->
@@ -19,24 +33,39 @@ const languages = [["ru", "По-русски"], ["en", "По-английски"
       <a class="nav-back" href={base}>← На сайт</a>
     </div>
   </header>
-  <main class="admin container" id="main" data-base={base}>
+  <div class="cab">
+  <!-- BS-R69: the menu is always in sight: on the left of a wide screen, at the bottom of a phone. -->
+  <aside id="cabBar" class="cab-side" hidden>
+    <p class="cab-logo">BEST SOUND<small>Кабинет организатора</small></p>
+    <nav id="cabTabs" class="cab-nav" aria-label="Разделы кабинета" hidden>
+      {menu.map(([id, label]) => <button type="button" data-tab={id}><CabIcon name={id} />{label}{id === "requests" && <b id="cabBadge" hidden></b>}</button>)}
+    </nav>
+    <div class="cab-foot">
+      <a href={base} target="_blank" rel="noopener"><CabIcon name="eye" />Открыть сайт</a>
+      <button type="button" id="cabSetOpen"><CabIcon name="people" />Организаторы и пароль</button>
+      <button type="button" id="cabLogout"><CabIcon name="exit" />Выйти</button>
+    </div>
+  </aside>
+  <main class="admin" id="main" data-base={base}>
+    <button class="cab-back" type="button" id="cabUp" hidden></button>
     <div class="admin-top">
       <div>
-        <p class="eyebrow">BEST SOUND / КАБИНЕТ ОРГАНИЗАТОРА</p>
-        <h1 id="cabHead">Заявки</h1>
+        <h1 id="cabHead" tabindex="-1">Кабинет организатора</h1>
+        <p id="cabSub"></p>
       </div>
-      <div id="cabBar" class="admin-bar" hidden>
-        <button class="btn btn-dark" type="button" id="cabReload" aria-label="Обновить"><span class="admin-long">Обновить</span><span class="admin-short" aria-hidden="true">↻</span></button>
-        <button class="btn btn-dark" type="button" id="cabSetOpen" aria-expanded="false" aria-controls="cabSettings">Настройки</button>
-        <button class="btn btn-dark" type="button" id="cabLogout">Выйти</button>
-      </div>
+      <button class="btn btn-dark" type="button" id="cabReload" hidden>Обновить</button>
     </div>
-    <nav id="cabTabs" class="admin-filters" aria-label="Разделы кабинета" hidden>
-      <button type="button" data-tab="requests" aria-pressed="true">Заявки</button>
-      <button type="button" data-tab="site" aria-pressed="false">Сайт</button>
-      <button type="button" data-tab="tours" aria-pressed="false">Афиша</button>
-      <button type="button" data-tab="artists" aria-pressed="false">Артисты</button>
-    </nav>
+    <p id="cabStatus" tabindex="-1" class="admin-status" role="status" aria-live="polite"></p>
+    <section id="cabHome" aria-label="Главная" hidden>
+      <div id="cabNews" class="cab-news" hidden>
+        <div><h2 id="cabNewsHead"></h2><p>Люди ждут звонка или письма.</p></div>
+        <button class="btn btn-red" type="button" data-do="requests">Посмотреть заявки</button>
+      </div>
+      <div class="cab-do">
+        {deeds.map(([id, icon, title, hint]) => <button type="button" data-do={id}><i><CabIcon name={icon} /></i><strong>{title}</strong><span>{hint}</span></button>)}
+        <a href={base} target="_blank" rel="noopener"><i><CabIcon name="eye" /></i><strong>Посмотреть сайт</strong><span>Так его видят посетители</span></a>
+      </div>
+    </section>
     <form id="cabLogin" class="admin-login" hidden>
       <h2>Вход для организаторов</h2>
       <label for="cabEmail">Почта</label>
@@ -87,32 +116,34 @@ const languages = [["ru", "По-русски"], ["en", "По-английски"
     <div id="cabFilters" class="admin-filters" role="group" aria-label="Статус заявок" hidden></div>
     <div id="cabTools" class="admin-tools" hidden>
       <label>Поиск<input id="cabSearch" type="search" placeholder="Имя, телефон, город…" autocomplete="off" /></label>
-      <label>Порядок
-        <select id="cabSort">
-          <option value="new">Сначала новые</option>
-          <option value="old">Сначала старые</option>
-          <option value="event">По дате мероприятия</option>
-        </select>
-      </label>
-      <button class="btn btn-dark" type="button" id="cabCsv">Скачать CSV</button>
+      <details id="cabMore"><summary>Порядок и таблица для Excel</summary>
+        <label>Порядок
+          <select id="cabSort">
+            <option value="new">Сначала новые</option>
+            <option value="old">Сначала старые</option>
+            <option value="event">По дате мероприятия</option>
+          </select>
+        </label>
+        <button class="btn btn-dark" type="button" id="cabCsv">Скачать таблицу для Excel</button>
+      </details>
     </div>
-    <p id="cabStatus" tabindex="-1" class="admin-status" role="status" aria-live="polite"></p>
-    <ul id="cabList" class="admin-list"></ul>
+    <ul id="cabList" class="cab-list"></ul>
+    <div id="cabOne" hidden></div>
     <div id="cabWork" class="admin-work" hidden>
     <aside id="cabPreview" class="admin-preview-box" aria-label="Просмотр сайта">
-      <p><strong>Так выглядит сайт.</strong> Коснитесь места, которое хотите изменить. Посетители увидят правку после «Сохранить».</p>
+      <p><strong>Так выглядит сайт.</strong> Коснитесь места, которое хотите изменить. Посетители увидят правку, когда вы её сохраните.</p>
       <div class="admin-screen"><span>Открываю сайт…</span><iframe id="cabFrame" data-src={`${base}?edit=1`} title="Сайт: коснитесь места, которое хотите изменить"></iframe></div>
-      <button class="btn btn-dark" type="button" id="cabBack">Вернуться к правке ↓</button>
+      <button class="btn btn-dark" type="button" id="cabBack">Вернуться к правке ↑</button>
     </aside>
     <div class="admin-forms">
     <section id="cabSite" aria-label="Сайт" hidden>
       <p id="cabSiteResult" class="admin-status" role="status" aria-live="polite" tabindex="-1"></p>
       <div id="cabSiteMenu">
-        <h2>Что изменить?</h2>
-        <p>Части страницы сверху вниз. Выберите здесь или коснитесь на самом сайте.</p>
-        <ol id="cabBlocks" class="admin-blocks"></ol>
+        <button class="btn btn-dark" type="button" id="cabOnSite">Выбрать прямо на сайте</button>
+        <ol id="cabBlocks" class="cab-blocks" data-thumbs={JSON.stringify(thumbs)}></ol>
       </div>
       <form id="cabBlock" class="admin-login admin-tour-form" data-photos={JSON.stringify(sitePhotos)} data-shots={JSON.stringify(siteShots)} novalidate hidden>
+        <button class="cab-back" type="button" id="cabBlockCancel">← Все части сайта</button>
         <h2 id="cabBlockHead" tabindex="-1"></h2>
         <button class="btn btn-dark" type="button" id="cabBlockMore"></button>
         <label class="admin-check" id="cabBlockShownBox"><input type="checkbox" id="cabBlockShown" /> Показывать на сайте</label>
@@ -124,38 +155,54 @@ const languages = [["ru", "По-русски"], ["en", "По-английски"
           <label class="btn btn-dark admin-file">Добавить фото<input id="cabBlockFile" type="file" accept="image/jpeg,image/png,image/webp" multiple /></label>
         </div>
         <div class="admin-save"><button class="btn btn-red" type="submit">Сохранить</button><button class="btn btn-dark" type="button" data-look>Посмотреть</button></div>
-        <button class="btn btn-dark" type="button" id="cabBlockCancel">Отмена</button>
         <button class="admin-link" type="button" id="cabBlockReset">Вернуть исходный вариант</button>
       </form>
     </section>
-    <section id="cabShows" aria-label="Афиша" hidden>
-      <button class="btn btn-red" type="button" id="cabTourAdd">Добавить тур</button>
+    <section id="cabShows" aria-label="Концерты" hidden>
+      <button class="btn btn-red" type="button" id="cabTourAdd">Добавить концерт</button>
       <p id="cabTourResult" class="admin-status" role="status" aria-live="polite" tabindex="-1"></p>
       <form id="cabTour" class="admin-login admin-tour-form" data-photos={JSON.stringify(tourShots)} data-focus={JSON.stringify(tourFocus)} novalidate hidden>
-        <h2 id="cabTourHead"></h2>
-        <label>Артист<select id="cabTourArtist"></select></label>
-        <label>Название тура по-русски<input id="cabTourRu" maxlength="120" autocomplete="off" required /></label>
-        <label>По-английски (можно не заполнять)<input id="cabTourEn" maxlength="120" autocomplete="off" /></label>
-        <label>По-итальянски (можно не заполнять)<input id="cabTourIt" maxlength="120" autocomplete="off" /></label>
-        <div class="admin-field">
-          <h3>Фото тура</h3>
+        <button class="cab-back" type="button" id="cabTourCancel">← Все концерты</button>
+        <div>
+          <p id="cabTourKind" class="cab-kind"></p>
+          <h2 id="cabTourHead" tabindex="-1"></h2>
+        </div>
+        <ol id="cabTourSteps" class="cab-steps">
+          {["Артист", "Когда и где", "Фото", "Проверка"].map((name, i) => <li><button type="button" data-to={i + 1}>{name}</button></li>)}
+        </ol>
+        <div class="admin-field" data-step="1">
+          <div id="cabTourWho" class="cab-who" role="group" aria-label="Артист"></div>
+          <select id="cabTourArtist" aria-label="Артист" hidden></select>
+          <label>Название тура<input id="cabTourRu" maxlength="120" autocomplete="off" aria-describedby="cabTourRuHint" /><small id="cabTourRuHint">Например: Весенний тур</small></label>
+          <details><summary>Название на других языках</summary>
+            <p>Можно не заполнять: там будет русское название.</p>
+            <label>По-английски<input id="cabTourEn" maxlength="120" autocomplete="off" /></label>
+            <label>По-итальянски<input id="cabTourIt" maxlength="120" autocomplete="off" /></label>
+          </details>
+        </div>
+        <div class="admin-field" data-step="2" hidden>
+          <div id="cabTourDates" class="admin-date-list"></div>
+          <datalist id="cabCities"></datalist>
+          <button class="btn btn-dark" type="button" id="cabTourDate">Ещё одна дата</button>
+        </div>
+        <div class="admin-field" data-step="3" hidden>
           <p id="cabTourPhotoHint"></p>
           <ul id="cabTourPhotos" class="admin-photos"></ul>
           <label class="btn btn-dark admin-file">Загрузить своё фото<input id="cabTourFile" type="file" accept="image/jpeg,image/png,image/webp" /></label>
           <details id="cabTourReady"><summary>Выбрать из готовых фото</summary><div id="cabTourShots" class="admin-ready"></div></details>
         </div>
-        <div id="cabTourDates" class="admin-date-list"></div>
-        <datalist id="cabCities"></datalist>
-        <button class="btn btn-dark" type="button" id="cabTourDate">Ещё дата</button>
-        <div class="admin-save"><button class="btn btn-red" type="submit">Сохранить</button><button class="btn btn-dark" type="button" data-look>Посмотреть</button></div>
-        <button class="btn btn-dark" type="button" id="cabTourCancel">Отмена</button>
+        <div class="admin-field" data-step="4" hidden>
+          <p>Ниже видно, как концерт выглядит на сайте. Если что-то не так, вернитесь на нужный шаг.</p>
+        </div>
+        <div class="admin-save"><button class="btn btn-red" type="submit" id="cabTourNext">Дальше</button><button class="btn btn-dark" type="button" id="cabTourPrev">Назад</button></div>
       </form>
-      <ul id="cabTours" class="admin-list"></ul>
+      <div id="cabTours" class="cab-groups"></div>
     </section>
     <section id="cabArtists" aria-label="Артисты" hidden>
       <button class="btn btn-red" type="button" id="cabArtistAdd">Добавить артиста</button>
       <p id="cabArtistResult" class="admin-status" role="status" aria-live="polite" tabindex="-1"></p>
       <form id="cabArtist" class="admin-login admin-tour-form" data-photos={JSON.stringify(builtPhotos)} data-shots={JSON.stringify(shots)} novalidate hidden>
+        <button class="cab-back" type="button" id="cabArtistCancel">← Все артисты</button>
         <h2 id="cabArtistHead" tabindex="-1"></h2>
         <label>Имя артиста<input id="cabArtistName" name="name" maxlength="60" autocomplete="off" /></label>
         <h3>Фото</h3>
@@ -173,10 +220,9 @@ const languages = [["ru", "По-русски"], ["en", "По-английски"
           </details>
         ))}
         <div class="admin-save"><button class="btn btn-red" type="submit">Сохранить</button><button class="btn btn-dark" type="button" data-look>Посмотреть</button></div>
-        <button class="btn btn-dark" type="button" id="cabArtistCancel">Отмена</button>
         <button class="admin-link" type="button" id="cabArtistReset">Вернуть исходные тексты и фото</button>
       </form>
-      <ul id="cabArtistList" class="admin-list"></ul>
+      <ul id="cabArtistList" class="cab-list"></ul>
     </section>
     </div>
     </div>
@@ -190,6 +236,7 @@ const languages = [["ru", "По-русски"], ["en", "По-английски"
       </form>
     </dialog>
   </main>
+  </div>
   <script>
     import { initAdmin } from "../scripts/admin";
     initAdmin();

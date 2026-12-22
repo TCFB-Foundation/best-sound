@@ -18,9 +18,10 @@ export function leave(next: () => void): void {
   if (!editor) { editors.forEach(e => e.discard()); next(); return; }
   const dialog = byId<HTMLDialogElement>("cabLeave");
   dialog.returnValue = "";
-  dialog.addEventListener("close", async () => {
+  // one handler, set anew: the event of an earlier question may come late and must not use up this one
+  dialog.onclose = async () => {
     if (dialog.returnValue === "save" && await editor.save()) next();
     else if (dialog.returnValue === "drop") { editor.discard(); next(); }
-  }, { once: true });
+  };
   dialog.showModal();
 }

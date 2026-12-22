@@ -29,9 +29,8 @@ let site: ReturnType<typeof initSite>;
 let preview: ReturnType<typeof initPreview>;
 /** Unsaved edits by request id: they survive filtering, search and automatic refresh. */
 const drafts = new Map<string, { status: string; note: string }>();
-/** BS-R54: on a phone the card is short and opens on tap; wide screens show everything at once. */
-const narrow = matchMedia("(max-width: 720px)");
-const opened = new Set<string>();
+/** The request on the screen (BS-R71). */
+let openId = "";
 const COLUMNS = "id,created_at,name,phone,email,artist,city,event_date,event_type,budget,comment,lang,status,admin_note";
 const SUBJECT: Record<string, string> = { ru: "Ваша заявка в BEST SOUND", en: "Your request to BEST SOUND", it: "La vostra richiesta a BEST SOUND" };
 const CLOSED = "Доступ к кабинету закрыт. Попросите другого организатора вернуть вашу почту в список.";
@@ -107,48 +106,99 @@ async function api(path: string, init: RequestInit = {}): Promise<Response> {
 
 const rest = (path: string, init?: RequestInit) => api(`rest/v1/${path}`, init);
 
-const TABS = { requests: "Заявки", site: "Сайт", tours: "Афиша", artists: "Артисты" };
+/** BS-R69: screens of the cabinet: title, a line under it, the menu item it belongs to, the way back. */
+const TABS = {
+  home: { title: "Что хотите сделать?", sub: "" },
+  requests: { title: "Заявки", sub: "Сверху те, на которые ещё не ответили." },
+  request: { title: "Заявка", sub: "", menu: "requests", up: "Все заявки" },
+  tours: { title: "Концерты", sub: "Прошедшие сами переходят в архив." },
+  artists: { title: "Артисты", sub: "В таком порядке они стоят на сайте." },
+  site: { title: "Сайт", sub: "Нажмите на ту часть страницы, которую хотите изменить." },
+  settings: { title: "Организаторы и пароль", sub: "" },
+  password: { title: "Мой пароль", sub: "", menu: "settings" }
+} satisfies Record<string, { title: string; sub: string; menu?: string; up?: string }>;
 type Tab = keyof typeof TABS;
-let current: Tab = "requests";
-/** BS-R41, BS-R42, BS-R63: sections of the cabinet; the requests keep refreshing while another one is open. */
+interface Place { tab: Tab; id?: string; form?: boolean }
+let current: Tab = "home";
+const heading = (title: string, sub: string) => { $("cabHead").textContent = title; $("cabSub").textContent = sub; };
+/** The requests keep refreshing while another screen is open. */
 function openTab(tab: Tab) {
-  const other = tab !== "requests";
+  const info: { title: string; sub: string; menu?: string; up?: string } = TABS[tab], work = tab === "site" || tab === "tours" || tab === "artists";
   current = tab;
-  $("cabWork").hidden = !other;
-  $("main").classList.toggle("is-wide", other);
-  preview.open(other);
+  $("main").dataset.tab = document.body.dataset.cab = tab;
+  $("cabHome").hidden = tab !== "home";
+  $("cabOne").hidden = tab !== "request";
+  $("cabWork").hidden = !work;
+  preview.open(work);
   $("cabSite").hidden = tab !== "site";
   $("cabShows").hidden = tab !== "tours";
   $("cabArtists").hidden = tab !== "artists";
-  for (const id of ["cabFilters", "cabTools", "cabList", "cabStatus"]) $(id).classList.toggle("admin-off", other);
-  $("cabHead").textContent = TABS[tab];
-  $("cabTabs").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === tab)));
+  $("cabSettings").hidden = tab !== "settings";
+  $("cabPassword").hidden = tab !== "password";
+  $("cabReload").hidden = tab !== "requests";
+  for (const id of ["cabFilters", "cabTools", "cabList"]) $(id).hidden = tab !== "requests";
+  $("cabUp").hidden = !info.up;
+  $("cabUp").textContent = `← ${info.up ?? ""}`;
+  heading(info.title, info.sub);
+  $("cabTabs").querySelectorAll("button").forEach(b => { if (b.dataset.tab === (info.menu ?? tab)) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  $("cabSetOpen").toggleAttribute("aria-current", (info.menu ?? tab) === "settings");
 }
 
-/** Opens a section with fresh data. */
-async function goTab(tab: Tab) {
-  closePassword();
-  openSettings(false);
+const place = () => history.state as Place | null;
+/** Opens a screen with fresh data. `step` is false when the browser itself went back or forward. */
+async function goTab(tab: Tab, { step = true, id = "" } = {}) {
+  const was = place();
+  const next: Place = { tab, ...(id ? { id } : {}) };
+  if (step && was?.tab && JSON.stringify(was) !== JSON.stringify(next)) history.pushState(next, "");
+  else history.replaceState(next, "");
+  if (tab !== "password") closePassword();
+  openId = id;
+  say("");
   openTab(tab);
-  await { requests: async () => {}, site: () => site.show(), tours: () => tours.show(), artists: () => cards.show() }[tab]();
+  scrollTo(0, 0);
+  if (tab === "requests" || tab === "home") renderList();
+  if (tab === "request") showOne();
+  if (tab === "settings") await people.show();
+  if (tab === "site") await site.show();
+  if (tab === "tours") await tours.show();
+  if (tab === "artists") await cards.show();
 }
+
+/** BS-R71: one request on the screen. */
+function showOne() {
+  const row = rows.find(r => r.id === openId);
+  if (!row) { void goTab("requests", { step: false }); return; }
+  $("cabOne").replaceChildren(card(row));
+}
+
+/** The big cards of the first screen. */
+const DEEDS: Record<string, () => void> = {
+  requests: () => void goTab("requests"),
+  "tour-add": () => void goTab("tours").then(() => tours.add()),
+  photo: () => void goTab("site").then(() => { heading("Какое фото поменять?", "Выберите, где оно стоит."); site.only("photo"); }),
+  text: () => void goTab("site").then(() => heading("Где исправить текст?", "Нажмите на ту часть страницы, где он стоит.")),
+  "artist-add": () => void goTab("artists").then(() => cards.add()),
+  tours: () => void goTab("tours")
+};
 
 function showLogin(message: string) {
   rows = [];
   isAdmin = false;
   drafts.clear();
   document.title = TITLE;
-  $("cabFilters").hidden = true;
-  $("cabTools").hidden = true;
   $("cabList").replaceChildren();
+  $("cabOne").replaceChildren();
   $("cabBar").hidden = true;
-  closePassword();
-  openSettings(false);
+  document.body.classList.remove("cab-in");
   people.clear();
   tours.clear();
   cards.clear();
   site.clear();
-  openTab("requests");
+  history.replaceState(null, "");
+  openTab("home");
+  closePassword();
+  heading("Кабинет организатора", "");
+  $("cabHome").hidden = true;
   $("cabTabs").hidden = true;
   $("cabMail").hidden = true;
   $("cabLogin").hidden = false;
@@ -185,19 +235,32 @@ function button(text: string, cls: string): HTMLButtonElement {
   return b;
 }
 
-function card(row: Row): HTMLLIElement {
-  const item = el("li", "", "admin-card");
+const facts = (row: Row) => [row.city, row.event_date && day(row.event_date), row.artist && nameOf(row.artist)].filter(Boolean).join(" · ");
+const statusOf = (row: Row) => STATUSES.find(([v]) => v === row.status)?.[1] ?? "";
+
+/** BS-R71: a line of the list: who, where, when, and one button. */
+function line(row: Row): HTMLLIElement {
+  const item = el("li", "", "cab-row"), about = el("div"), open = button("Открыть", `btn ${row.status === "new" ? "btn-red" : "btn-dark"}`);
+  item.dataset.status = row.status;
+  about.append(el("h2", row.name), el("p", facts(row)));
+  if (row.comment) about.append(el("p", row.comment, "admin-quote"));
+  about.append(el("span", statusOf(row), "admin-badge"));
+  if (drafts.has(row.id)) about.append(el("span", "Не сохранено", "admin-badge"));
+  open.setAttribute("aria-label", `Открыть заявку: ${row.name}`);
+  open.addEventListener("click", () => void goTab("request", { id: row.id }));
+  item.append(about, open);
+  return item;
+}
+
+function card(row: Row): HTMLElement {
+  const item = el("article", "", "admin-card");
   item.dataset.status = row.status;
   const head = el("div", "", "admin-head");
-  const badge = el("span", STATUSES.find(([v]) => v === row.status)?.[1], "admin-badge");
+  const badge = el("span", statusOf(row), "admin-badge");
   head.append(el("h2", row.name), badge);
   const created = new Date(row.created_at).toLocaleString("ru-RU", { dateStyle: "medium", timeStyle: "short" });
   item.append(head, el("p", `Получена ${created}`, "admin-date"));
-  const brief = el("div", "", "admin-brief");
-  brief.append(el("p", [row.city, row.event_date && day(row.event_date), row.artist && nameOf(row.artist)].filter(Boolean).join(" · ")));
-  if (row.comment) brief.append(el("p", row.comment, "admin-quote"));
-  item.append(brief);
-  const facts = el("dl");
+  const list = el("dl");
   const fields: [string, string | HTMLElement | null][] = [
     ["Телефон", row.phone && link(`tel:${row.phone.replace(/[^\d+]/g, "")}`, row.phone)],
     ["Почта", row.email && link(`mailto:${encodeURIComponent(row.email)}`, row.email)],
@@ -209,10 +272,11 @@ function card(row: Row): HTMLLIElement {
     if (!value) continue;
     const dd = el("dd");
     dd.append(value);
-    facts.append(el("dt", label), dd);
+    list.append(el("dt", label), dd);
   }
 
   const reply = el("div", "", "admin-reply");
+  if (row.phone) reply.append(link(`tel:${row.phone.replace(/[^\d+]/g, "")}`, "Позвонить"));
   const wa = row.phone && whatsapp(row.phone);
   if (wa) {
     const a = link(wa, "WhatsApp");
@@ -220,7 +284,6 @@ function card(row: Row): HTMLLIElement {
     a.rel = "noopener noreferrer";
     reply.append(a);
   }
-  if (row.phone) reply.append(link(`tel:${row.phone.replace(/[^\d+]/g, "")}`, "Позвонить"));
   if (row.email) reply.append(link(`mailto:${encodeURIComponent(row.email)}?subject=${encodeURIComponent(SUBJECT[row.lang] ?? SUBJECT.ru!)}`, "Письмо"));
   reply.hidden = !reply.childElementCount;
 
@@ -236,7 +299,7 @@ function card(row: Row): HTMLLIElement {
   const statusLabel = el("label", "Статус"), noteLabel = el("label", "Заметка");
   statusLabel.append(status);
   noteLabel.append(note);
-  const saveButton = button("Сохранить", "btn btn-red");
+  const saveButton = button("Сохранить", "btn btn-red"), answered = button("Отметить: я ответил(а)", "btn btn-dark");
   const removeButton = button("Удалить", "admin-remove");
   const result = el("p", "", "admin-result");
   result.setAttribute("role", "status");
@@ -246,9 +309,11 @@ function card(row: Row): HTMLLIElement {
     if (dirty) drafts.set(row.id, { status: status.value, note: note.value });
     else drafts.delete(row.id);
     saveButton.disabled = !dirty;
+    answered.hidden = row.status !== "new";
     if (dirty) result.textContent = "Есть несохранённые изменения";
   };
   track();
+  answered.addEventListener("click", () => { status.value = "in_progress"; track(); saveButton.click(); });
   status.addEventListener("change", track);
   note.addEventListener("input", track);
 
@@ -262,10 +327,10 @@ function card(row: Row): HTMLLIElement {
       if (!(await res.json() as unknown[]).length) { result.textContent = "Не сохранено: нет доступа или заявка удалена."; saveButton.disabled = false; return; }
       Object.assign(row, sent);
       item.dataset.status = row.status;
-      badge.textContent = STATUSES.find(([v]) => v === row.status)?.[1] ?? "";
+      badge.textContent = statusOf(row);
       result.textContent = "Сохранено";
       track(); // text typed while saving stays a draft
-      renderFilters(); // the card stays in place until the list is drawn again
+      renderFilters();
     } catch {
       result.textContent = "Не сохранено. " + DOWN;
       saveButton.disabled = false;
@@ -289,7 +354,7 @@ function card(row: Row): HTMLLIElement {
       if (!(await res.json() as unknown[]).length) throw new Error("not-deleted");
       rows = rows.filter(r => r.id !== row.id);
       drafts.delete(row.id);
-      renderList();
+      await goTab("requests", { step: false });
       say("Заявка удалена.");
       $("cabStatus").focus();
     } catch {
@@ -300,11 +365,7 @@ function card(row: Row): HTMLLIElement {
     }
   });
   actions.append(saveButton);
-  const more = el("details", "", "admin-more");
-  more.append(el("summary", "Вся заявка и заметка"), facts, noteLabel, removeButton);
-  more.open = !narrow.matches || opened.has(row.id) || Boolean(draft);
-  more.addEventListener("toggle", () => { if (narrow.matches) opened[more.open ? "add" : "delete"](row.id); });
-  item.append(reply, statusLabel, more, actions, confirm, result);
+  item.append(reply, answered, list, statusLabel, noteLabel, actions, result, removeButton, confirm);
   return item;
 }
 
@@ -318,6 +379,9 @@ function renderFilters() {
   }
   const fresh = rows.filter(r => r.status === "new").length;
   document.title = fresh ? `(${fresh}) ${TITLE}` : TITLE;
+  $("cabBadge").textContent = String(fresh);
+  $("cabNewsHead").textContent = `Новых заявок: ${fresh}`;
+  $("cabBadge").hidden = $("cabNews").hidden = !fresh;
 }
 
 function found(row: Row, query: string): boolean {
@@ -335,7 +399,7 @@ function shownRows(): Row[] {
   const newest = (a: Row, b: Row) => b.created_at.localeCompare(a.created_at);
   if (sort === "old") return list.sort((a, b) => -newest(a, b));
   if (sort === "event") return list.sort((a, b) => (a.event_date ?? "9999").localeCompare(b.event_date ?? "9999") || newest(a, b)); // no date: last
-  return list.sort(newest);
+  return list.sort((a, b) => Number(b.status === "new") - Number(a.status === "new") || newest(a, b)); // those who wait stand first
 }
 
 /** Excel runs cells that start with = + - @ as formulas, so visitor text gets a leading apostrophe. */
@@ -361,50 +425,47 @@ function renderList() {
   renderFilters();
   const shown = shownRows();
   $<HTMLButtonElement>("cabCsv").disabled = !shown.length;
-  $("cabList").replaceChildren(...shown.map(card));
-  say(!rows.length ? "Заявок пока нет. Новые появятся здесь после отправки формы на сайте."
+  $("cabList").replaceChildren(...shown.map(line));
+  if (current === "requests") say(!rows.length ? "Заявок пока нет. Новые появятся здесь после отправки формы на сайте."
     : !shown.length ? "Ничего не найдено. Измените поиск или статус."
     : rows.length === 200 ? "Показаны последние 200 заявок." : "");
 }
 
 const fetchRows = async () => await (await rest(`requests?select=${COLUMNS}&order=created_at.desc&limit=200`)).json() as Row[];
 
-/** Quiet refresh once a minute. It never redraws cards while the admin works inside the list. */
+/** Quiet refresh once a minute. It never redraws the list or the request under the hand. */
 async function refresh() {
-  if (!isAdmin || document.hidden || $("cabList").contains(document.activeElement)) return;
+  if (!isAdmin || document.hidden || current === "request" || $("cabList").contains(document.activeElement)) return;
   try {
     const next = await fetchRows();
-    if (!isAdmin || $("cabList").contains(document.activeElement) || JSON.stringify(next) === JSON.stringify(rows)) return;
+    if (!isAdmin || (current as Tab) === "request" || $("cabList").contains(document.activeElement) || JSON.stringify(next) === JSON.stringify(rows)) return;
     rows = next;
     renderList();
   } catch { /* the next minute tries again; the list on the screen stays */ }
 }
 
+/** After the sign-in: the screen that was open before a reload, otherwise the first one. */
 async function showList() {
+  const last = place();
+  document.body.classList.add("cab-in");
   $("cabLogin").hidden = true;
   $("cabBar").hidden = false;
-  $("cabFilters").hidden = true;
-  $("cabTools").hidden = true;
+  if (!isAdmin) { openTab("home"); $("cabHome").hidden = true; heading("Кабинет организатора", ""); }
   say("Загрузка…");
   try {
     isAdmin = await (await rest("rpc/is_admin", { method: "POST", body: "{}" })).json() as boolean;
     if (!isAdmin) {
-      $("cabList").replaceChildren();
-      $("cabReload").hidden = true;
-      $("cabSetOpen").hidden = true;
+      $("cabSetOpen").hidden = $("cabTabs").hidden = true;
       say("Нет доступа: эта почта не в списке администраторов.");
       return;
     }
     // the list works without the new names too
     [rows] = await Promise.all([fetchRows(), loadNames(api).catch(() => undefined)]);
-    $("cabReload").hidden = false;
-    $("cabSetOpen").hidden = false;
-    $("cabTabs").hidden = false;
-    $("cabFilters").hidden = false;
-    $("cabTools").hidden = false;
-    renderList();
+    $("cabSetOpen").hidden = $("cabTabs").hidden = false;
+    const tab = last?.tab && last.tab !== "password" && last.tab in TABS ? last.tab : "home";
+    await goTab(tab, { step: false, ...(tab === "request" && last?.id ? { id: last.id } : {}) });
   } catch (error) {
-    if (!(error instanceof Error && error.message === "signed-out")) say(DOWN);
+    if (!(error instanceof Error && error.message === "signed-out")) { say(DOWN); $("cabReload").hidden = false; }
   }
 }
 
@@ -434,19 +495,13 @@ function openPassword() {
   $<HTMLInputElement>("cabOldPass").disabled = !byPassword; // a disabled field is not required
   $("cabPassResult").textContent = "";
   $<HTMLInputElement>("cabPassUser").value = email;
-  $("cabPassword").hidden = false;
+  void goTab("password");
   $(byPassword ? "cabOldPass" : "cabNewPass").focus({ preventScroll: true }); // the fixed header would cover the buttons
-}
-
-function openSettings(open: boolean) {
-  $("cabSettings").hidden = !open;
-  $("cabSetOpen").setAttribute("aria-expanded", String(open));
 }
 
 function closePassword() {
   $<HTMLFormElement>("cabPassword").reset();
   $<HTMLInputElement>("cabNewPass").type = "password";
-  $("cabPassword").hidden = true;
 }
 
 const errorCode = async (res: Response) =>
@@ -473,9 +528,9 @@ async function savePassword(password: string): Promise<string> {
   }
   const ready = await (await rest("rpc/admin_password_ready", { method: "POST", body: "{}" })).json() as boolean;
   if (!ready) return "Пароль не включён: у этой почты нет доступа к кабинету.";
-  closePassword();
+  await goTab("home", { step: false });
   say("Пароль сохранён. Теперь можно входить с любого устройства.");
-  $("cabSetOpen").focus();
+  $("cabStatus").focus();
   return "";
 }
 
@@ -491,6 +546,7 @@ export function initAdmin() {
   tours = initTours(api, preview);
   cards = initArtists(api, preview);
   site = initSite(api, preview, tab => void goTab(tab));
+  document.querySelectorAll<HTMLElement>("[data-do]").forEach(b => b.addEventListener("click", () => DEEDS[b.dataset.do!]?.()));
   $("cabTabs").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
     leave(() => void goTab(b.dataset.tab as Tab));
   }));
@@ -543,17 +599,22 @@ export function initAdmin() {
   $("cabSearch").addEventListener("input", renderList);
   $("cabSort").addEventListener("change", renderList);
   $("cabCsv").addEventListener("click", downloadCsv);
-  narrow.addEventListener("change", () => { if (isAdmin && !$("cabList").contains(document.activeElement)) renderList(); });
   setInterval(() => void refresh(), 60_000);
   window.addEventListener("beforeunload", event => { if (drafts.size || unsaved()) event.preventDefault(); });
-  $("cabSetOpen").addEventListener("click", () => {
-    const open = $("cabSettings").hidden === true;
-    closePassword();
-    openSettings(open);
-    if (open) void people.show();
+  $("cabSetOpen").addEventListener("click", () => leave(() => void goTab("settings")));
+  $("cabUp").addEventListener("click", () => void goTab("requests"));
+  $("cabPassOpen").addEventListener("click", openPassword);
+  $("cabPassClose").addEventListener("click", () => void goTab("home"));
+  // «Back» of the browser or the phone leads to the screen before, never out of the cabinet by surprise
+  document.addEventListener("cab-open", () => { $("main").classList.add("is-form"); if (!place()?.form) history.pushState({ tab: current, form: true } satisfies Place, ""); });
+  document.addEventListener("cab-close", () => { $("main").classList.remove("is-form"); if (place()?.form) history.replaceState({ tab: current } satisfies Place, ""); });
+  window.addEventListener("popstate", event => {
+    const to = event.state as Place | null;
+    if (!isAdmin || !to?.tab) return;
+    const dirty = unsaved(), tab = to.tab === "password" ? "settings" : to.tab;
+    if (dirty) history.pushState({ tab: current, form: true } satisfies Place, "");
+    leave(() => void goTab(tab, { step: dirty, ...(to.id ? { id: to.id } : {}) }));
   });
-  $("cabPassOpen").addEventListener("click", () => { openSettings(false); openPassword(); });
-  $("cabPassClose").addEventListener("click", () => { closePassword(); $("cabSetOpen").focus(); });
   $("cabShowPass").addEventListener("change", () => {
     $<HTMLInputElement>("cabNewPass").type = $<HTMLInputElement>("cabShowPass").checked ? "text" : "password";
   });
@@ -564,7 +625,7 @@ export function initAdmin() {
     try { result.textContent = await savePassword($<HTMLInputElement>("cabNewPass").value); }
     catch { result.textContent = `Пароль не сохранён. ${DOWN}`; }
   });
-  $("cabReload").addEventListener("click", () => leave(() => { void showList(); void goTab(current); }));
+  $("cabReload").addEventListener("click", () => void showList());
   $("cabLogout").addEventListener("click", () => leave(async () => {
     const s = load();
     save(null);

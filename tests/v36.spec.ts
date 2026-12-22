@@ -37,7 +37,7 @@ test("TC-BS-89 the list shows e-mails and the last sign-in", async ({ page }) =>
   await expect(page.locator(".admin-person").nth(1)).toContainText("ещё не входил");
   await expect(page.locator(".admin-person").nth(0).locator("button")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
-  await page.click("#cabSetOpen");
+  await page.click('#cabTabs [data-tab="home"]');
   await expect(page.locator("#cabSettings")).toBeHidden();
 });
 
