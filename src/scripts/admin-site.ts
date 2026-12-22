@@ -5,11 +5,11 @@ import {
 } from "../lib/content-schema";
 import type { Localized } from "../lib/artists-view";
 import { button, byId, DOWN, formState, make, SAVED, type Api } from "./admin-dom";
+import { artistOptions, loadNames } from "./admin-names";
 import { guard, leave } from "./admin-guard";
 import { photoEditor } from "./admin-photos";
 import type { Preview } from "./admin-preview";
 
-const ARTISTS: [string, string][] = [["safina", "Alessandro Safina"], ["turner", "Joe Lynn Turner"], ["paciotti", "Federico Paciotti"]];
 const OTHER = [["en", "по-английски"], ["it", "по-итальянски"]] as const;
 /** Looks empty in the preview, but is not: an empty text would bring the original back. */
 const NOTHING = "\u200b";
@@ -32,8 +32,9 @@ export function initSite(api: Api, preview: Preview, goTo: (tab: "tours" | "arti
     extra: shot => {
       if (editing?.id !== "gallery") return null;
       const label = make("label", "Кто на фото"), choice = make("select");
-      choice.append(...ARTISTS.map(([id, name]) => new Option(name, id)));
-      choice.value = shot.artist ??= "safina";
+      shot.artist ??= "safina";
+      choice.append(...artistOptions(shot.artist));
+      choice.value = shot.artist;
       choice.addEventListener("change", () => { shot.artist = choice.value; show(); });
       label.append(choice);
       return label;
@@ -153,7 +154,8 @@ export function initSite(api: Api, preview: Preview, goTo: (tab: "tours" | "arti
     }));
   }
   async function load() {
-    const rows = await (await api("rest/v1/site_content?select=key,value")).json() as { key: string; value: Value }[];
+    const [answer] = await Promise.all([api("rest/v1/site_content?select=key,value"), loadNames(api)]);
+    const rows = await answer.json() as { key: string; value: Value }[];
     saved = Object.fromEntries(rows.map(r => [r.key, r.value]));
     draw();
     if (!editing) preview.update({ content: saved });

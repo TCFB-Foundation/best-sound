@@ -123,7 +123,8 @@
 @media (max-width: 480px) { .admin-date-row { grid-template-columns: minmax(0, 1fr); } }
 
 /* BS-R42: the artist editor. */
-#adArtists { display: grid; gap: 14px; }
+#adArtists { display: grid; gap: 14px; justify-items: start; }
+#adArtists > :is(ul, form) { justify-self: stretch; }
 .admin-tour-form h3 { margin: 6px 0 0; font-size: 17px; }
 .admin-tour-form details { border-top: 1px solid var(--line); }
 .admin-tour-form details > label { margin-bottom: 12px; }

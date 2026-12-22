@@ -6,6 +6,12 @@ import type { SiteData } from "./types";
 
 export type Refresh = (scope: HTMLElement) => void;
 
+let last: { rows: Tour[]; names: string } | undefined;
+/** BS-R65: an artist got another name or has just arrived. */
+export function refreshTours(data: SiteData, refresh: Refresh): void {
+  if (last) applyTours(data, last.rows, refresh);
+}
+
 export async function initLiveTours(data: SiteData, refresh: Refresh): Promise<void> {
   const rows = await readTable<Tour>("tours?select=id,artist,year,title,photo,dates&hidden=eq.false&deleted_at=is.null", "tours");
   if (rows) applyTours(data, rows, refresh);
@@ -13,12 +19,14 @@ export async function initLiveTours(data: SiteData, refresh: Refresh): Promise<v
 
 export function applyTours(data: SiteData, rows: Tour[], refresh: Refresh): void {
   const { lang, names, photos } = data;
+  const renamed = JSON.stringify(names) !== (last?.names ?? JSON.stringify(names));
+  last = { rows, names: JSON.stringify(names) };
   const now = new Date();
   const pad = (n: number) => String(n).padStart(2, "0");
   const { tours, upcoming, archive, places, stats } = summarize(rows, `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`);
   const next = clientTours(lang, [...upcoming, ...archive]);
   const images = Object.fromEntries(tours.filter(t => t.photo && data.dialog[t.photo]).map(t => [t.id, data.dialog[t.photo!]!]));
-  if (JSON.stringify([next, images]) === JSON.stringify([data.tours, data.tourImages])) return; // nothing changed: no redraw
+  if (!renamed && JSON.stringify([next, images]) === JSON.stringify([data.tours, data.tourImages])) return; // nothing changed: no redraw
   data.tours = next;
   data.tourImages = images;
   data.focus.tours = Object.fromEntries(tours.filter(t => t.photo && photos.focus[t.photo]).map(t => [t.id, photos.focus[t.photo!]!]));

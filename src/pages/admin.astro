@@ -148,9 +148,11 @@ const languages = [["ru", "По-русски"], ["en", "По-английски"
       <ul id="adTours" class="admin-list"></ul>
     </section>
     <section id="adArtists" aria-label="Артисты" hidden>
+      <button class="btn btn-red" type="button" id="adArtistAdd">Добавить артиста</button>
       <p id="adArtistResult" class="admin-status" role="status" aria-live="polite" tabindex="-1"></p>
       <form id="adArtist" class="admin-login admin-tour-form" data-photos={JSON.stringify(builtPhotos)} data-shots={JSON.stringify(shots)} novalidate hidden>
         <h2 id="adArtistHead" tabindex="-1"></h2>
+        <label>Имя артиста<input id="adArtistName" name="name" maxlength="60" autocomplete="off" /></label>
         <h3>Фото</h3>
         <p>Первое фото главное: его видно на карточке и в окне артиста. Коснитесь лица на снимке, чтобы сайт его не обрезал.</p>
         <ul id="adPhotos" class="admin-photos"></ul>
