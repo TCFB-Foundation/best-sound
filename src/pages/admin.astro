@@ -2,9 +2,12 @@
 import Layout from "../layouts/Layout.astro";
 import Brand from "../components/Brand.astro";
 import { tourPhotoFiles, tourPhotos } from "../lib/tour-photos";
+import { artistShots, builtPhotos } from "../lib/artist-shots";
 import "../styles/admin.css";
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const { dialog: tourShots } = await tourPhotos(tourPhotoFiles);
+const shots = await artistShots();
+const languages = [["ru", "По-русски"], ["en", "По-английски"], ["it", "По-итальянски"]] as const;
 ---
 <!-- BS-R40, UC-BS-18: служебная страница. Всё, что здесь видно, разрешает база (RLS), а не этот код. -->
 <Layout lang="ru" path="admin.html" title="Кабинет организатора — BEST SOUND" description="Служебная страница агентства." noindex>
@@ -29,6 +32,7 @@ const { dialog: tourShots } = await tourPhotos(tourPhotoFiles);
     <nav id="adTabs" class="admin-filters" aria-label="Разделы кабинета" hidden>
       <button type="button" data-tab="requests" aria-pressed="true">Заявки</button>
       <button type="button" data-tab="tours" aria-pressed="false">Афиша</button>
+      <button type="button" data-tab="artists" aria-pressed="false">Артисты</button>
     </nav>
     <form id="adLogin" class="admin-login" hidden>
       <h2>Вход для организаторов</h2>
@@ -109,6 +113,30 @@ const { dialog: tourShots } = await tourPhotos(tourPhotoFiles);
         <button class="btn btn-dark" type="button" id="adTourCancel">Отмена</button>
       </form>
       <ul id="adTours" class="admin-list"></ul>
+    </section>
+    <section id="adArtists" aria-label="Артисты" hidden>
+      <p id="adArtistResult" class="admin-status" role="status" aria-live="polite" tabindex="-1"></p>
+      <form id="adArtist" class="admin-login admin-tour-form" data-photos={JSON.stringify(builtPhotos)} data-shots={JSON.stringify(shots)} novalidate hidden>
+        <h2 id="adArtistHead" tabindex="-1"></h2>
+        <h3>Фото</h3>
+        <p>Первое фото главное: его видно на карточке и в окне артиста. Коснитесь лица на снимке, чтобы сайт его не обрезал.</p>
+        <ul id="adPhotos" class="admin-photos"></ul>
+        <label class="btn btn-dark admin-file">Добавить фото<input id="adPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" multiple /></label>
+        <h3>Тексты</h3>
+        <p>Изменили русский текст: проверьте английский и итальянский. Если их стереть, там будет русский.</p>
+        {languages.map(([lang, label]) => (
+          <details open={lang === "ru"}>
+            <summary>{label}</summary>
+            <label>Жанр<input name={`genre-${lang}`} maxlength="60" autocomplete="off" /></label>
+            <label>Короткое описание<textarea name={`description-${lang}`} maxlength="200" rows="2"></textarea></label>
+            <label>Биография<textarea name={`bio-${lang}`} maxlength="6000" rows="12"></textarea></label>
+          </details>
+        ))}
+        <button class="btn btn-red" type="submit">Сохранить</button>
+        <button class="btn btn-dark" type="button" id="adArtistCancel">Отмена</button>
+        <button class="admin-link" type="button" id="adArtistReset">Вернуть исходные тексты и фото</button>
+      </form>
+      <ul id="adArtistList" class="admin-list"></ul>
     </section>
   </main>
   <script>

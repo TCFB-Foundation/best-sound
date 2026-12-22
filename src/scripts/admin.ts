@@ -1,5 +1,6 @@
 import artists from "../content/artists.json";
 import { initTours } from "./admin-tours";
+import { initArtists } from "./admin-artists";
 import { initPeople } from "./admin-people";
 import { SUPABASE_KEY, SUPABASE_URL } from "../lib/supabase";
 
@@ -21,6 +22,7 @@ let filter = "all";
 let isAdmin = false;
 let people: ReturnType<typeof initPeople>;
 let tours: ReturnType<typeof initTours>;
+let cards: ReturnType<typeof initArtists>;
 /** Unsaved edits by request id: they survive filtering, search and automatic refresh. */
 const drafts = new Map<string, { status: string; note: string }>();
 /** BS-R54: on a phone the card is short and opens on tap; wide screens show everything at once. */
@@ -77,10 +79,11 @@ async function token(): Promise<string | null> {
   return d.access_token;
 }
 
-async function rest(path: string, init: RequestInit = {}): Promise<Response> {
+/** A call to the database or the photo storage as the signed-in organiser. */
+async function api(path: string, init: RequestInit = {}): Promise<Response> {
   const t = await token();
   if (!t) { showLogin("Вход истёк. Войдите снова."); throw new Error("signed-out"); }
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+  const res = await fetch(`${SUPABASE_URL}/${path}`, {
     ...init,
     headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${t}`, "Content-Type": "application/json", ...init.headers }
   });
@@ -88,12 +91,17 @@ async function rest(path: string, init: RequestInit = {}): Promise<Response> {
   return res;
 }
 
-/** BS-R41: the cabinet has two sections; the requests keep refreshing while the other one is open. */
-function openTab(tab: "requests" | "tours") {
-  const other = tab === "tours";
-  $("adShows").hidden = !other;
+const rest = (path: string, init?: RequestInit) => api(`rest/v1/${path}`, init);
+
+const TABS = { requests: "Заявки", tours: "Афиша", artists: "Артисты" };
+type Tab = keyof typeof TABS;
+/** BS-R41, BS-R42: sections of the cabinet; the requests keep refreshing while another one is open. */
+function openTab(tab: Tab) {
+  const other = tab !== "requests";
+  $("adShows").hidden = tab !== "tours";
+  $("adArtists").hidden = tab !== "artists";
   for (const id of ["adFilters", "adTools", "adList", "adStatus"]) $(id).classList.toggle("admin-off", other);
-  $("adHead").textContent = other ? "Афиша" : "Заявки";
+  $("adHead").textContent = TABS[tab];
   $("adTabs").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === tab)));
 }
 
@@ -110,6 +118,7 @@ function showLogin(message: string) {
   openSettings(false);
   people.clear();
   tours.clear();
+  cards.clear();
   openTab("requests");
   $("adTabs").hidden = true;
   $("adMail").hidden = true;
@@ -445,12 +454,14 @@ export function initAdmin() {
   const base = $("main").dataset.base ?? "/";
   people = initPeople(rest);
   tours = initTours(rest);
+  cards = initArtists(api);
   $("adTabs").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
-    const tab = b.dataset.tab === "tours" ? "tours" : "requests";
+    const tab = b.dataset.tab as Tab;
     closePassword();
     openSettings(false);
     openTab(tab);
     if (tab === "tours") void tours.show();
+    if (tab === "artists") void cards.show();
   }));
 
   form.addEventListener("submit", async event => {

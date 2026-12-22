@@ -11,6 +11,7 @@ import { goToRequest, initCtaBar } from "./cta";
 import { initPwa } from "./pwa";
 import { initRequestForm } from "./request";
 import { initLiveTours } from "./live-tours";
+import { initLiveArtists } from "./live-artists";
 
 const data = JSON.parse($("siteData").textContent ?? "{}") as SiteData;
 const nav = $("siteNav");
@@ -180,4 +181,5 @@ initVideos();
 initConcertDialog();
 initCtaBar();
 initPwa();
+void initLiveArtists(data);
 void initLiveTours(data, fresh => { initTilt(fresh); initGenerative(fresh); initUpcoming(); updateRowControls(); });

@@ -4,6 +4,9 @@ export interface SiteData {
   tours: { id: string; artist: string; year: number; title: string; count: string; dates: { date: string; label: string; city: string; cityAll: string }[] }[];
   focus: { artists: Record<string, string>; tours: Record<string, string> };
   images: Record<string, string>;
+  /** BS-R42: repository photos of each artist and their addresses by file name. */
+  artistPhotos: Record<string, import("../lib/artists-view").ArtistPhoto[]>;
+  artistShots: Record<string, string>;
   tourImages: Record<string, string>;
   photos: import("../lib/tours-view").Photos;
   dialog: Record<string, string>;

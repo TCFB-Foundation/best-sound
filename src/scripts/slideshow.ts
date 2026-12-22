@@ -90,6 +90,16 @@ function setup(el: HTMLElement): void {
   }, { threshold: 0.25 }).observe(el);
 }
 
+/** BS-R42: the frames of a card were replaced; start again from the first one. */
+export function resetSlideshow(el: HTMLElement): void {
+  const s = shows.find(x => x.el === el);
+  if (s) {
+    s.slides = [...el.querySelectorAll<HTMLElement>(".slide")];
+    s.index = 0;
+  } else setup(el);
+  refresh();
+}
+
 export function initSlideshows(): void {
   document.querySelectorAll<HTMLElement>("[data-slideshow]").forEach(setup);
   document.addEventListener("visibilitychange", refresh);
