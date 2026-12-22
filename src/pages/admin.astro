@@ -57,7 +57,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     </section>
     <form id="adPassword" class="admin-login" hidden>
       <h2 id="adPassTitle"></h2>
-      <p id="adPassHint">Не короче 12 символов. С ним вы войдёте с любого устройства без письма.</p>
+      <p id="adPassHint">Не короче 6 символов. С ним вы войдёте с любого устройства без письма.</p>
       <label for="adPassUser">Почта</label>
       <input id="adPassUser" type="email" name="username" autocomplete="username" readonly />
       <div id="adOldBox" class="admin-field">
@@ -65,7 +65,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
         <input id="adOldPass" type="password" name="password" autocomplete="current-password" required />
       </div>
       <label for="adNewPass">Новый пароль</label>
-      <input id="adNewPass" type="password" name="new-password" autocomplete="new-password" minlength="12" maxlength="72" aria-describedby="adPassHint" required />
+      <input id="adNewPass" type="password" name="new-password" autocomplete="new-password" minlength="6" maxlength="72" aria-describedby="adPassHint" required />
       <label class="admin-check"><input type="checkbox" id="adShowPass" /> Показать пароль</label>
       <button class="btn btn-red" type="submit">Сохранить пароль</button>
       <button class="btn btn-dark" type="button" id="adPassClose">Не сейчас</button>
