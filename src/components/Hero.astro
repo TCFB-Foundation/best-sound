@@ -34,7 +34,7 @@ const fallback = await getImage({ src: photos.heroDesktop, format: "jpg", width:
     <div class="hero-copy">
       <div class="hero-eyebrow">{t.heroKicker}</div>
       <h1 data-hero-title><span>ALESSANDRO</span><span>SAFINA</span></h1>
-      <div class="hero-hint"><span>{upcomingTourId ? t.heroUpcoming : t.archive}</span><i></i><span>{genre}</span></div>
+      <div class="hero-hint"><span>{upcomingTourId ? t.heroUpcoming : t.archive}</span><i></i><span data-live-genre="safina">{genre}</span></div>
       <p class="hero-description">{t.heroDesc}</p>
       <div class="hero-actions">
         <a class="btn btn-red" href="#request">{t.ctaTalk}</a>
