@@ -3,7 +3,6 @@ interface Person { email: string; owner: boolean; me: boolean; last_sign_in: str
 type Rest = (path: string, init?: RequestInit) => Promise<Response>;
 
 const DOWN = "База сейчас не отвечает. Попробуйте ещё раз.";
-const ADDED = "Готово. Попросите коллегу открыть эту страницу и нажать «Нет пароля или забыли его?».";
 const ANSWERS: Record<string, string> = {
   exists: "Эта почта уже в списке.",
   bad_email: "Проверьте адрес почты.",
@@ -20,7 +19,8 @@ function make<K extends keyof HTMLElementTagNameMap>(tag: K, text: string, cls =
   return node;
 }
 
-export function initPeople(rest: Rest) {
+/** `mail` sends the letter with the way in and answers with a reason when it could not. */
+export function initPeople(rest: Rest, mail: (email: string) => Promise<string>) {
   const list = document.getElementById("cabPeople") as HTMLUListElement;
   const form = document.getElementById("cabInvite") as HTMLFormElement;
   const field = document.getElementById("cabInviteEmail") as HTMLInputElement;
@@ -35,6 +35,13 @@ export function initPeople(rest: Rest) {
     about.append(make("strong", person.email), make("span", [note, person.last_sign_in ? `последний вход ${seen.format(new Date(person.last_sign_in))}` : "ещё не входил"].filter(Boolean).join(" · ")));
     row.append(about);
     if (person.me || person.owner) return row;
+    if (!person.last_sign_in) {
+      const again = make("button", "Прислать письмо", "admin-link");
+      again.type = "button";
+      again.setAttribute("aria-label", `Прислать письмо на ${person.email}`);
+      again.addEventListener("click", async () => { again.disabled = true; await letter(person.email); again.disabled = false; });
+      about.append(again);
+    }
 
     const remove = make("button", "Удалить", "admin-remove");
     remove.type = "button";
@@ -70,6 +77,15 @@ export function initPeople(rest: Rest) {
     return row;
   }
 
+  /** BS-R76: the letter says that the access is open, so it goes only after the database has opened it. */
+  async function letter(email: string, before = "") {
+    result.textContent = `${before}Отправляю письмо…`;
+    const problem = await mail(email);
+    result.textContent = before + (problem ? `Письмо не ушло. ${problem}` : `Письмо со входом отправлено на ${email}.`);
+    if (problem && before) result.textContent += " Отправить снова можно кнопкой «Прислать письмо» в списке.";
+    result.focus();
+  }
+
   async function show() {
     result.textContent = "";
     try { list.replaceChildren(...(await call("admin_list", {}) as Person[]).map(item)); }
@@ -78,14 +94,15 @@ export function initPeople(rest: Rest) {
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
-    result.textContent = "Добавляю…";
+    const email = field.value.trim().toLowerCase();
+    result.textContent = "Открываю доступ…";
     try {
-      const answer = await call("admin_add", { new_email: field.value }) as string;
+      const answer = await call("admin_add", { new_email: email }) as string;
       if (answer === "ok") {
         form.reset();
         await show();
-      }
-      result.textContent = answer === "ok" ? ADDED : ANSWERS[answer] ?? DOWN;
+        await letter(email, "Доступ открыт. ");
+      } else result.textContent = ANSWERS[answer] ?? DOWN;
     } catch {
       result.textContent = `Не добавлено. ${DOWN}`;
     }

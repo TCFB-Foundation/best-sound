@@ -93,5 +93,6 @@
 | BS-R73 | SC-BS-40 | UC-BS-33 | TC-BS-116 | `src/styles/global.css`, `src/styles/cabinet.css` |
 | BS-R74 | SC-BS-42 | UC-BS-35 | TC-BS-117, TC-BS-118 | `src/scripts/admin-autosave.ts`, `src/scripts/admin.ts` |
 | BS-R75 | SC-BS-43 | UC-BS-29 | TC-BS-119 | `src/pages/admin.astro`, `src/styles/cabinet.css`, `src/scripts/admin-people.ts` |
+| BS-R76 | SC-BS-44 | UC-BS-28, UC-BS-29 | TC-BS-121, TC-BS-122 | `src/scripts/admin-people.ts`, `src/scripts/admin.ts`, `supabase/migrations/20261222_011_access_letter.sql` |
 | BS-NF10 | SC-BS-20, SC-BS-21 | — | TC-BS-55, TC-BS-62 | все этапы |
 | BS-NF11 | SC-BS-20 | UC-BS-17 | TC-BS-63 | `src/scripts/request.ts` (сообщение и почта агентства), данные сайта из JSON при сборке |

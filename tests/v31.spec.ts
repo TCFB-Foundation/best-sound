@@ -38,7 +38,7 @@ test("TC-BS-57 sign in by link, change status and note, sign out", async ({ page
   await page.click("#cabForgot");
   await page.fill("#cabMailTo", "admin@example.com");
   await page.click('#cabMail button[type="submit"]');
-  await expect(page.locator("#cabStatus")).toContainText("Письмо отправлено");
+  await expect(page.locator("#cabStatus")).toContainText("письмо уже отправлено");
   expect(calls[0]!.url).toContain("redirect_to=");
 
   await page.goto("about:blank");

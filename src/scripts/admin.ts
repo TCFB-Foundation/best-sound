@@ -555,7 +555,14 @@ async function savePassword(password: string): Promise<string> {
 export function initAdmin() {
   const form = $<HTMLFormElement>("cabLogin");
   const base = $("main").dataset.base ?? "/";
-  people = initPeople(rest);
+  const back = encodeURIComponent(new URL(`${base}admin.html`, location.origin).href);
+  /** BS-R76: only a new organiser gets an account, and only from the one who opened the access. */
+  const letter = (email: string, create: boolean) => auth(`otp?redirect_to=${back}`, { email, create_user: create });
+  const refused = async (res: Response) => res.status === 429 ? "Письма уходили слишком часто. Подождите немного и попробуйте снова."
+    : await errorCode(res) === "email_address_not_authorized" ? "Сайт пока не может отправлять письма на эту почту. Напишите владельцу сайта." : DOWN;
+  people = initPeople(rest, async email => {
+    try { const res = await letter(email, true); return res.ok ? "" : await refused(res); } catch { return DOWN; }
+  });
   preview = initPreview(({ block, tour, artist }) => leave(() => {
     if (tour) void goTab("tours").then(() => tours.pick(tour));
     else if (artist) void goTab("artists").then(() => cards.pick(artist));
@@ -594,14 +601,13 @@ export function initAdmin() {
   $("cabMail").addEventListener("submit", async event => {
     event.preventDefault();
     const email = $<HTMLInputElement>("cabMailTo").value.trim();
-    const back = encodeURIComponent(new URL(`${base}admin.html`, location.origin).href);
     say("Отправляю…");
     try {
-      const res = await auth(`otp?redirect_to=${back}`, { email, create_user: true });
-      say(res.ok ? "Письмо отправлено. Откройте ссылку из него на том устройстве, где удобно задать пароль. Если письма нет, проверьте «Спам»."
-        : res.status === 429 ? "Слишком много писем подряд. Подождите час и попробуйте снова."
-        : await errorCode(res) === "email_address_not_authorized" ? "Сайт пока не может отправлять письма на эту почту. Напишите владельцу сайта."
-        : "Не удалось отправить письмо. " + DOWN);
+      const res = await letter(email, false);
+      // one answer for a listed and an unlisted address: a stranger does not learn who is an organiser
+      const sent = res.ok || await errorCode(res.clone()) === "otp_disabled";
+      say(sent ? "Если этой почте открыт доступ, письмо уже отправлено. Откройте ссылку из него на том устройстве, где удобно задать пароль. Письма нет? Проверьте «Спам» или попросите другого организатора открыть вам доступ."
+        : "Письмо не отправлено. " + await refused(res));
     } catch {
       say("Не удалось отправить письмо. " + DOWN);
     }
