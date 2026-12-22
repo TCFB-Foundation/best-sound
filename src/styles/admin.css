@@ -16,6 +16,11 @@
 .admin textarea { min-height: 72px; resize: vertical; }
 .admin :is(input, select, textarea, button, a):focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 
+.admin-field { display: grid; gap: 12px; }
+.admin-links { display: flex; justify-content: space-between; gap: 12px; }
+.admin-links button { min-height: 44px; padding: 8px 0; border: 0; background: none; color: #c3c5cc; font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.admin-links button:hover { color: #fff; }
+.admin-short { display: none; }
 .admin .admin-check { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
 .admin .admin-check input { width: 22px; min-height: 22px; accent-color: var(--red); }
 
@@ -65,6 +70,9 @@
   .admin-top .eyebrow { display: none; }
   .admin h1 { margin: 0; font-size: 24px; }
   .admin-bar { gap: 6px; }
+  .admin-long { display: none; }
+  .admin-short { display: inline; font-size: 18px; line-height: 1; }
+  .admin-bar #adReload { min-width: 44px; }
   .admin-bar .btn { padding: 8px 9px; font-size: 13px; }
   .admin-filters { flex-wrap: nowrap; gap: 6px; margin: 0 -14px 12px; padding: 2px 14px; overflow-x: auto; scrollbar-width: none; }
   .admin-filters::-webkit-scrollbar { display: none; }

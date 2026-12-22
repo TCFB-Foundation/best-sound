@@ -2,6 +2,7 @@ import artists from "../content/artists.json";
 import { SUPABASE_KEY, SUPABASE_URL } from "../lib/supabase";
 
 /** BS-R40, BS-R45, BS-R59, UC-BS-18, UC-BS-22, UC-BS-27: request admin. Sign-in by password or e-mail link; the database decides who may read (RLS). */
+interface Tokens { access_token: string; refresh_token: string; expires_in: number }
 interface Session { access: string; refresh: string; expires: number }
 interface Row {
   id: string; created_at: string; name: string; phone: string | null; email: string | null; artist: string | null;
@@ -67,7 +68,7 @@ async function token(): Promise<string | null> {
   const res = await auth("token?grant_type=refresh_token", { refresh_token: s.refresh });
   if (res.status >= 500) throw new Error("down");
   if (!res.ok) { save(null); return null; }
-  const d = await res.json() as { access_token: string; refresh_token: string; expires_in: number };
+  const d = await res.json() as Tokens;
   save(session(d.access_token, d.refresh_token, d.expires_in));
   return d.access_token;
 }
@@ -93,6 +94,7 @@ function showLogin(message: string) {
   $("adList").replaceChildren();
   $("adBar").hidden = true;
   closePassword();
+  $("adMail").hidden = true;
   $("adLogin").hidden = false;
   say(message);
 }
@@ -348,20 +350,40 @@ async function showList() {
   }
 }
 
-/** The address comes from the access token, so a password manager saves it together with the password. */
-function signedInEmail(): string {
-  try {
-    const part = (load()?.access.split(".")[1] ?? "").replace(/-/g, "+").replace(/_/g, "/");
-    return (JSON.parse(atob(part)) as { email?: string }).email ?? "";
-  } catch { return ""; }
+/** BS-R60: the first sign-in and a forgotten password take the same way: an e-mail link, then a new password. */
+const MAIL = {
+  first: ["Первый вход", "Введите почту, которую вам добавили как администратору. Придёт письмо со ссылкой: откройте её и задайте пароль."],
+  forgot: ["Восстановить пароль", "Введите почту администратора. Придёт письмо со ссылкой: откройте её и задайте новый пароль."]
+} as const;
+
+function openMail(kind: keyof typeof MAIL) {
+  [$("adMailTitle").textContent, $("adMailHint").textContent] = MAIL[kind];
+  $<HTMLInputElement>("adMailTo").value = $<HTMLInputElement>("adEmail").value;
+  $("adLogin").hidden = true;
+  $("adMail").hidden = false;
+  say("");
+  $("adMailTo").focus({ preventScroll: true });
 }
 
-/** BS-R59: the admin sets a password once and then signs in on any device without an e-mail. */
+/** Who is signed in and how. It only decides which fields to show: the database checks the rights itself. */
+function claims(): { email: string; byPassword: boolean } {
+  try {
+    const part = (load()?.access.split(".")[1] ?? "").replace(/-/g, "+").replace(/_/g, "/");
+    const data = JSON.parse(atob(part)) as { email?: string; amr?: { method: string }[] };
+    return { email: data.email ?? "", byPassword: !!data.amr?.some(m => m.method === "password") };
+  } catch { return { email: "", byPassword: false }; }
+}
+
+/** BS-R59, BS-R60: a new password after the e-mail link, or a change that asks for the current one. */
 function openPassword() {
+  const { email, byPassword } = claims();
+  $("adPassTitle").textContent = byPassword ? "Сменить пароль" : "Задайте пароль";
+  $("adOldBox").hidden = !byPassword;
+  $<HTMLInputElement>("adOldPass").disabled = !byPassword; // a disabled field is not required
   $("adPassResult").textContent = "";
-  $<HTMLInputElement>("adPassUser").value = signedInEmail();
+  $<HTMLInputElement>("adPassUser").value = email;
   $("adPassword").hidden = false;
-  $("adNewPass").focus({ preventScroll: true }); // the fixed header would cover the buttons
+  $(byPassword ? "adOldPass" : "adNewPass").focus({ preventScroll: true }); // the fixed header would cover the buttons
 }
 
 function closePassword() {
@@ -374,13 +396,21 @@ const errorCode = async (res: Response) =>
   (await res.json().catch(() => ({})) as { error_code?: string }).error_code ?? "";
 
 async function savePassword(password: string): Promise<string> {
+  if (!$("adOldBox").hidden) {
+    const check = await auth("token?grant_type=password", { email: claims().email, password: $<HTMLInputElement>("adOldPass").value });
+    if (check.status === 429) return "Слишком много попыток. Подождите немного и попробуйте снова.";
+    if (check.status >= 500) return `Пароль не сохранён. ${DOWN}`;
+    if (!check.ok) return "Текущий пароль не подходит. Если забыли его, нажмите «Выйти», затем «Забыли пароль?».";
+    const d = await check.json() as Tokens;
+    save(session(d.access_token, d.refresh_token, d.expires_in));
+  }
   const t = await token();
   if (!t) { showLogin("Вход истёк. Войдите снова."); return ""; }
   const res = await auth("user", { password }, t, "PUT");
   if (!res.ok) {
     const code = await errorCode(res);
     if (code === "weak_password") return "Этот пароль слишком простой. Придумайте другой.";
-    if (code === "reauthentication_needed") return "Для смены пароля выйдите, войдите по ссылке из письма и задайте пароль сразу.";
+    if (code === "reauthentication_needed") return "Для смены пароля выйдите, нажмите «Забыли пароль?» и задайте новый по ссылке из письма.";
     // the same password again is fine: only the permission below may be missing
     if (code !== "same_password") return `Пароль не сохранён. ${DOWN}`;
   }
@@ -403,29 +433,32 @@ export function initAdmin() {
     try {
       const res = await auth("token?grant_type=password", { email: $<HTMLInputElement>("adEmail").value.trim(), password: pass.value });
       if (res.ok) {
-        const d = await res.json() as { access_token: string; refresh_token: string; expires_in: number };
+        const d = await res.json() as Tokens;
         pass.value = "";
         save(session(d.access_token, d.refresh_token, d.expires_in));
         await showList();
       } else {
         say(res.status === 429 ? "Слишком много попыток. Подождите немного и попробуйте снова."
           : res.status >= 500 ? DOWN
-          : "Почта или пароль не подходят. Если пароль ещё не задан или забыт, войдите по ссылке из письма.");
+          : "Почта или пароль не подходят. Забыли пароль или ещё не задали его? Кнопки под формой помогут.");
       }
     } catch {
       say(DOWN);
     }
   });
-  $("adLink").addEventListener("click", async () => {
-    const field = $<HTMLInputElement>("adEmail");
-    if (!field.reportValidity()) return;
-    const email = field.value.trim();
+  $("adFirst").addEventListener("click", () => openMail("first"));
+  $("adForgot").addEventListener("click", () => openMail("forgot"));
+  $("adMailBack").addEventListener("click", () => { showLogin(""); $("adEmail").focus({ preventScroll: true }); });
+  $("adMail").addEventListener("submit", async event => {
+    event.preventDefault();
+    const email = $<HTMLInputElement>("adMailTo").value.trim();
     const back = encodeURIComponent(new URL(`${base}admin.html`, location.origin).href);
     say("Отправляю…");
     try {
       const res = await auth(`otp?redirect_to=${back}`, { email, create_user: true });
-      say(res.ok ? "Если эта почта может войти, на неё придёт письмо со ссылкой. Нажмите её, и панель откроется."
+      say(res.ok ? "Письмо отправлено. Откройте ссылку из него на том устройстве, где удобно задать пароль. Если письма нет, проверьте «Спам»."
         : res.status === 429 ? "Слишком много писем подряд. Подождите час и попробуйте снова."
+        : await errorCode(res) === "email_address_not_authorized" ? "Сайт пока не может отправлять письма на эту почту. Напишите владельцу сайта."
         : "Не удалось отправить письмо. " + DOWN);
     } catch {
       say("Не удалось отправить письмо. " + DOWN);
