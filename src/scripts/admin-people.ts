@@ -3,7 +3,7 @@ interface Person { email: string; owner: boolean; me: boolean; last_sign_in: str
 type Rest = (path: string, init?: RequestInit) => Promise<Response>;
 
 const DOWN = "База сейчас не отвечает. Попробуйте ещё раз.";
-const ADDED = "Готово. Попросите коллегу открыть эту страницу и нажать «Первый вход».";
+const ADDED = "Готово. Попросите коллегу открыть эту страницу и нажать «Нет пароля или забыли его?».";
 const ANSWERS: Record<string, string> = {
   exists: "Эта почта уже в списке.",
   bad_email: "Проверьте адрес почты.",

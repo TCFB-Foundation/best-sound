@@ -32,7 +32,7 @@ test("TC-BS-57 sign in by link, change status and note, sign out", async ({ page
   await expect(page.locator(".admin-card")).toHaveCount(0);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 
-  await page.click("#adFirst");
+  await page.click("#adForgot");
   await page.fill("#adMailTo", "admin@example.com");
   await page.click('#adMail button[type="submit"]');
   await expect(page.locator("#adStatus")).toContainText("Письмо отправлено");
