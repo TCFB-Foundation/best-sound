@@ -7,7 +7,7 @@ const { lang, places, count } = Astro.props;
 const t = ui[lang];
 ---
 <section class="section geography" id="geography" data-reveal>
-  <SectionHead lang={lang} title={t.geoTitle} intro={t.geoInfo} />
+  <SectionHead lang={lang} name="geo" />
   <p class="geo-count"><strong data-geo-count>{count}</strong> <span data-geo-label>{plural(lang, count, t.geoCities)}</span></p>
   <div class="geo-ticker" aria-label={t.geoTitle} set:html={tickerHtml(lang, places)} />
 </section>

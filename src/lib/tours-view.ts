@@ -54,7 +54,7 @@ export function upcomingHtml(lang: Lang, tours: Tour[], names: Record<string, st
       const place = cityOf(d, lang);
       const ask = mailto(`${name} — ${place}, ${formatDate(lang, d.date, { day: "2-digit", month: "2-digit", year: "numeric" })}`);
       return `<li data-date="${esc(d.date)}"><time datetime="${esc(d.date)}">${esc(formatDate(lang, d.date, { day: "numeric", month: "short", weekday: "short" }))}</time>` +
-        `<span class="upcoming-city">${esc(place)}</span><a class="upcoming-ask" href="${esc(ask)}"><span class="upcoming-ask-text">${esc(t.ticketsInfo)}</span> <span aria-hidden="true">↗</span></a></li>`;
+        `<span class="upcoming-city">${esc(place)}</span><a class="upcoming-ask" href="${esc(ask)}"><span class="upcoming-ask-text" data-text="ticketsInfo">${esc(t.ticketsInfo)}</span> <span aria-hidden="true">↗</span></a></li>`;
     }).join("");
     return `<article class="upcoming-card" data-upcoming-tour="${esc(tour.id)}"><div class="upcoming-photo">` +
       (shot ? picture(shot, "(max-width: 720px) 100vw, 420px", name, photos.focus[tour.photo!]!)
@@ -82,7 +82,7 @@ export function archiveHtml(lang: Lang, tours: Tour[], names: Record<string, str
 
 export function timelineHtml(lang: Lang, tours: Tour[], names: Record<string, string>): string {
   return [...new Set(tours.map(x => x.year))].sort((a, b) => b - a).map(year =>
-    `<li class="timeline-year"><h3>${year}</h3>${chronicle[year] ? `<p class="timeline-note">${esc(chronicle[year][lang])}</p>` : ""}<ul>` +
+    `<li class="timeline-year"><h3>${year}</h3><p class="timeline-note" data-text="year-${year}">${esc(chronicle[year]?.[lang] ?? "")}</p><ul>` +
     tours.filter(x => x.year === year).map(x => `<li><button type="button" data-tour="${esc(x.id)}"><span>${esc(names[x.artist] ?? x.artist)}</span><small>${esc(titleOf(x, lang))}</small></button></li>`).join("") +
     `</ul></li>`).join("");
 }

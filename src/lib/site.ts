@@ -4,11 +4,13 @@ import type { Lang } from "../i18n/ui";
 import { clientTours, summarize, type Tour } from "./tours-view";
 
 import { assertUniquePhotos, photoOf } from "./photos";
-import heroDesktop from "../assets/photos/hero-safina-microphone.jpg";
+import type { BlockPhoto, PhotoSet } from "./content-schema";
 
 export type ArtistId = CollectionEntry<"tours">["data"]["artist"];
 
-export const photos = { heroDesktop, about: photoOf("safina-bow.jpg") };
+export const heroFile = "hero-safina-microphone.jpg";
+export const aboutFile = "safina-bow.jpg";
+export const photos = { heroDesktop: photoOf(heroFile), about: photoOf(aboutFile) };
 /** BS-R55: the head on the first hero photo, "x y rx ry" as shares of the file. Stage light passes behind it. */
 export const heroFace = "0.605 0.25 0.092 0.175";
 /** Widths of the first hero photo for srcset and the preload link; `sizes` follow the boxes in v23.css. */
@@ -71,6 +73,13 @@ export const gallery: GalleryItem[] = [
   { artist: "turner", file: "gallery-crowd.jpg", focus: "50% 60%", span: "" }
 ];
 
+/** BS-R63: the photos of the page blocks as they are in the build, for the cabinet and for live data. */
+export const sitePhotos: Record<PhotoSet, BlockPhoto[]> = {
+  hero: [{ src: heroFile, focus: "60% 25%" }, ...heroSlides.map(s => ({ src: s.file, focus: s.focus }))],
+  gallery: gallery.map(g => ({ src: g.file, focus: g.focus, artist: g.artist })),
+  about: [{ src: aboutFile, focus: focusOf(aboutFile) }]
+};
+
 export function today(): string {
   return new Date().toISOString().slice(0, 10);
 }
@@ -88,7 +97,7 @@ export async function loadSite(lang: Lang) {
     ...heroSlides.map(h => ({ where: `hero slide ${h.file}`, file: h.file })),
     ...(Object.entries(artistSlides) as [ArtistId, Slide[]][]).flatMap(([id, list]) => list.map(x => ({ where: `${id} slide ${x.file}`, file: x.file }))),
     ...gallery.map(g => ({ where: `gallery ${g.file}`, file: g.file })),
-    { where: "about", file: "safina-bow.jpg" }
+    { where: "about", file: aboutFile }
   ]);
 
   const clientData = {

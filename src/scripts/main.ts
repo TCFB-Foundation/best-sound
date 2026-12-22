@@ -10,8 +10,9 @@ import { initConcertDialog } from "./concert";
 import { goToRequest, initCtaBar } from "./cta";
 import { initPwa } from "./pwa";
 import { initRequestForm } from "./request";
-import { initLiveTours } from "./live-tours";
-import { initLiveArtists } from "./live-artists";
+import { applyTours, initLiveTours } from "./live-tours";
+import { applyArtists, initLiveArtists } from "./live-artists";
+import { applyContent, initLiveContent } from "./live-content";
 
 const data = JSON.parse($("siteData").textContent ?? "{}") as SiteData;
 const nav = $("siteNav");
@@ -181,5 +182,13 @@ initVideos();
 initConcertDialog();
 initCtaBar();
 initPwa();
+const refresh = (fresh: HTMLElement) => { initTilt(fresh); initGenerative(fresh); initUpcoming(); updateRowControls(); };
+void initLiveContent(data.lang, data);
 void initLiveArtists(data);
-void initLiveTours(data, fresh => { initTilt(fresh); initGenerative(fresh); initUpcoming(); updateRowControls(); });
+void initLiveTours(data, refresh);
+// BS-R64: inside the organiser's cabinet the page shows edits that are not saved yet.
+if (document.documentElement.dataset.edit !== undefined) void import("./edit-mode").then(m => m.initEditMode({
+  content: content => applyContent(content, data.lang, data),
+  artists: rows => applyArtists(data, rows),
+  tours: rows => applyTours(data, rows, refresh)
+}));

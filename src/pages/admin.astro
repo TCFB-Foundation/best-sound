@@ -2,11 +2,13 @@
 import Layout from "../layouts/Layout.astro";
 import Brand from "../components/Brand.astro";
 import { tourPhotoFiles, tourPhotos } from "../lib/tour-photos";
-import { artistShots, builtPhotos } from "../lib/artist-shots";
+import { artistShots, blockShots, builtPhotos } from "../lib/artist-shots";
+import { sitePhotos } from "../lib/site";
 import "../styles/admin.css";
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const { dialog: tourShots } = await tourPhotos(tourPhotoFiles);
 const shots = await artistShots();
+const siteShots = await blockShots();
 const languages = [["ru", "По-русски"], ["en", "По-английски"], ["it", "По-итальянски"]] as const;
 ---
 <!-- BS-R40, UC-BS-18: служебная страница. Всё, что здесь видно, разрешает база (RLS), а не этот код. -->
@@ -31,6 +33,7 @@ const languages = [["ru", "По-русски"], ["en", "По-английски"
     </div>
     <nav id="adTabs" class="admin-filters" aria-label="Разделы кабинета" hidden>
       <button type="button" data-tab="requests" aria-pressed="true">Заявки</button>
+      <button type="button" data-tab="site" aria-pressed="false">Сайт</button>
       <button type="button" data-tab="tours" aria-pressed="false">Афиша</button>
       <button type="button" data-tab="artists" aria-pressed="false">Артисты</button>
     </nav>
@@ -95,6 +98,36 @@ const languages = [["ru", "По-русски"], ["en", "По-английски"
     </div>
     <p id="adStatus" tabindex="-1" class="admin-status" role="status" aria-live="polite"></p>
     <ul id="adList" class="admin-list"></ul>
+    <div id="adWork" class="admin-work" hidden>
+    <aside id="adPreview" class="admin-preview-box" aria-label="Просмотр сайта">
+      <p><strong>Так выглядит сайт.</strong> Коснитесь места, которое хотите изменить. Посетители увидят правку после «Сохранить».</p>
+      <div class="admin-screen"><span>Открываю сайт…</span><iframe id="adFrame" data-src={`${base}?edit=1`} title="Сайт: коснитесь места, которое хотите изменить"></iframe></div>
+      <button class="btn btn-dark" type="button" id="adBack">Вернуться к правке ↓</button>
+    </aside>
+    <div class="admin-forms">
+    <section id="adSite" aria-label="Сайт" hidden>
+      <p id="adSiteResult" class="admin-status" role="status" aria-live="polite" tabindex="-1"></p>
+      <div id="adSiteMenu">
+        <h2>Что изменить?</h2>
+        <p>Части страницы сверху вниз. Выберите здесь или коснитесь на самом сайте.</p>
+        <ol id="adBlocks" class="admin-blocks"></ol>
+      </div>
+      <form id="adBlock" class="admin-login admin-tour-form" data-photos={JSON.stringify(sitePhotos)} data-shots={JSON.stringify(siteShots)} novalidate hidden>
+        <h2 id="adBlockHead" tabindex="-1"></h2>
+        <button class="btn btn-dark" type="button" id="adBlockMore"></button>
+        <label class="admin-check" id="adBlockShownBox"><input type="checkbox" id="adBlockShown" /> Показывать на сайте</label>
+        <div id="adBlockFields" class="admin-field"></div>
+        <div id="adBlockPhotoBox" class="admin-field">
+          <h3>Фото</h3>
+          <p id="adBlockPhotoHint"></p>
+          <ul id="adBlockPhotos" class="admin-photos"></ul>
+          <label class="btn btn-dark admin-file">Добавить фото<input id="adBlockFile" type="file" accept="image/jpeg,image/png,image/webp" multiple /></label>
+        </div>
+        <div class="admin-save"><button class="btn btn-red" type="submit">Сохранить</button><button class="btn btn-dark" type="button" data-look>Посмотреть</button></div>
+        <button class="btn btn-dark" type="button" id="adBlockCancel">Отмена</button>
+        <button class="admin-link" type="button" id="adBlockReset">Вернуть исходный вариант</button>
+      </form>
+    </section>
     <section id="adShows" aria-label="Афиша" hidden>
       <button class="btn btn-red" type="button" id="adTourAdd">Добавить тур</button>
       <p id="adTourResult" class="admin-status" role="status" aria-live="polite" tabindex="-1"></p>
@@ -109,7 +142,7 @@ const languages = [["ru", "По-русски"], ["en", "По-английски"
         <div id="adTourDates" class="admin-date-list"></div>
         <datalist id="adCities"></datalist>
         <button class="btn btn-dark" type="button" id="adTourDate">Ещё дата</button>
-        <button class="btn btn-red" type="submit">Сохранить</button>
+        <div class="admin-save"><button class="btn btn-red" type="submit">Сохранить</button><button class="btn btn-dark" type="button" data-look>Посмотреть</button></div>
         <button class="btn btn-dark" type="button" id="adTourCancel">Отмена</button>
       </form>
       <ul id="adTours" class="admin-list"></ul>
@@ -132,12 +165,23 @@ const languages = [["ru", "По-русски"], ["en", "По-английски"
             <label>Биография<textarea name={`bio-${lang}`} maxlength="6000" rows="12"></textarea></label>
           </details>
         ))}
-        <button class="btn btn-red" type="submit">Сохранить</button>
+        <div class="admin-save"><button class="btn btn-red" type="submit">Сохранить</button><button class="btn btn-dark" type="button" data-look>Посмотреть</button></div>
         <button class="btn btn-dark" type="button" id="adArtistCancel">Отмена</button>
         <button class="admin-link" type="button" id="adArtistReset">Вернуть исходные тексты и фото</button>
       </form>
       <ul id="adArtistList" class="admin-list"></ul>
     </section>
+    </div>
+    </div>
+    <dialog id="adLeave" class="admin-leave" aria-labelledby="adLeaveTitle">
+      <form method="dialog">
+        <h2 id="adLeaveTitle">Сохранить изменения?</h2>
+        <p>Вы изменили эту часть сайта, но ещё не сохранили.</p>
+        <button class="btn btn-red" value="save">Сохранить</button>
+        <button class="btn btn-dark" value="drop">Не сохранять</button>
+        <button class="admin-link" value="">Продолжить правку</button>
+      </form>
+    </dialog>
   </main>
   <script>
     import { initAdmin } from "../scripts/admin";

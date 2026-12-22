@@ -1,14 +1,14 @@
 ---
 import { Picture } from "astro:assets";
 import { CONTACT, plural, ui, type Lang } from "../i18n/ui";
-import { focusOf, photos } from "../lib/site";
+import { aboutFile, focusOf, photos } from "../lib/site";
 interface Props { lang: Lang; stats: { tours: number; concerts: number; countries: number } }
 const { lang, stats } = Astro.props;
 const t = ui[lang];
 const metrics = [
-  { value: 20, suffix: "+", label: t.statYears },
-  { value: 100, suffix: "+", label: t.statEvents },
-  { value: 50000, suffix: "+", label: t.statAudience }
+  { key: "numYears", text: "statYears", value: 20, suffix: "+", label: t.statYears },
+  { key: "numEvents", text: "statEvents", value: 100, suffix: "+", label: t.statEvents },
+  { key: "numAudience", text: "statAudience", value: 50000, suffix: "+", label: t.statAudience }
 ];
 const facts = [
   { key: "countries", value: stats.countries, label: plural(lang, stats.countries, t.factCountries) },
@@ -20,17 +20,17 @@ const fmt = new Intl.NumberFormat(lang === "ru" ? "ru-RU" : lang === "it" ? "it-
 <section class="section" id="about">
   <div class="editorial" data-reveal>
     <div class="editorial-image">
-      <Picture src={photos.about} formats={["avif", "webp"]} widths={[600, 900, 1200]} sizes="(max-width: 720px) 100vw, 55vw" quality={62} alt="Alessandro Safina" loading="lazy" style={`object-position:${focusOf("safina-bow.jpg")}`} />
+      <Picture pictureAttributes={{ "data-file": aboutFile }} src={photos.about} formats={["avif", "webp"]} widths={[600, 900, 1200]} sizes="(max-width: 720px) 100vw, 55vw" quality={62} alt="Alessandro Safina" loading="lazy" style={`object-position:${focusOf(aboutFile)}`} />
     </div>
     <div class="editorial-copy">
-      <div class="eyebrow">{t.feature}</div>
-      <h2>{t.featureTitle}</h2>
-      <p>{t.featureDesc}</p>
+      <div class="eyebrow" data-text="feature">{t.feature}</div>
+      <h2 data-text="featureTitle">{t.featureTitle}</h2>
+      <p data-text="featureDesc">{t.featureDesc}</p>
       <a class="text-link" href={CONTACT.official} target="_blank" rel="noopener noreferrer">{t.source} ↗</a>
     </div>
   </div>
   <div class="bento-facts" data-reveal>
-    {metrics.map(m => <div class="metric"><strong data-count={m.value} data-suffix={m.suffix}>{fmt.format(m.value)}{m.suffix}</strong><span>{m.label}</span></div>)}
+    {metrics.map(m => <div class="metric"><strong data-number={m.key} data-count={m.value} data-suffix={m.suffix}>{fmt.format(m.value)}{m.suffix}</strong><span data-text={m.text}>{m.label}</span></div>)}
     {facts.map(f => <div class="metric" data-fact={f.key}><strong data-count={f.value} data-suffix="">{fmt.format(f.value)}</strong><span>{f.label}</span></div>)}
   </div>
 </section>

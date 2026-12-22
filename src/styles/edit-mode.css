@@ -1,0 +1,15 @@
+/* BS-R64: the page inside the organiser's cabinet. */
+html[data-edit] :is(.cta-bar, .sound-fab, .scroll-progress, .app-message, #appMessages, .cf-turnstile) { display: none !important; }
+html[data-edit] :where([data-block]) { position: relative; }
+html[data-edit] [data-block] { outline: 2px dashed rgba(255, 255, 255, .38); outline-offset: -2px; cursor: pointer; }
+html[data-edit] [data-block]:hover { outline-color: #fff; }
+html[data-edit] [data-block].is-editing { outline: 4px solid #ff4b55; outline-offset: -4px; }
+html[data-edit] [data-block] *:not(.edit-chip) { cursor: pointer; }
+html[data-edit] [data-block-off] > :not(.edit-chip) { opacity: .3; filter: grayscale(1); }
+html[data-edit] [data-block-off] > .edit-chip::after { content: " · скрыто"; }
+.edit-chip { position: absolute; z-index: 20; top: 10px; right: 10px; min-height: 44px; padding: 8px 16px; border: 2px solid #fff; border-radius: 999px; background: #fff; color: #101114; font: 700 15px/1.2 Inter, system-ui, sans-serif; cursor: pointer; box-shadow: 0 4px 18px rgba(0, 0, 0, .55); }
+.is-editing > .edit-chip { background: #ff4b55; border-color: #ff4b55; color: #fff; }
+#siteNav > .edit-chip { top: 100%; }
+#home > .edit-chip { top: 92px; right: auto; left: 16px; }
+html[data-edit] [data-block]:not([data-block="hero"], [data-block="nav"], [data-block="request"]) { outline-offset: 8px; }
+@media (max-width: 720px) { .edit-chip { font-size: 13px; padding: 6px 12px; } #home > .edit-chip { top: 118px; } }

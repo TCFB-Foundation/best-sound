@@ -7,6 +7,7 @@ export interface SiteData {
   /** BS-R42: repository photos of each artist and their addresses by file name. */
   artistPhotos: Record<string, import("../lib/artists-view").ArtistPhoto[]>;
   artistShots: Record<string, string>;
+  sitePhotos: Record<import("../lib/content-schema").PhotoSet, import("../lib/content-schema").BlockPhoto[]>;
   tourImages: Record<string, string>;
   photos: import("../lib/tours-view").Photos;
   dialog: Record<string, string>;

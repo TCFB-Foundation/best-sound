@@ -9,12 +9,12 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const label = { istanbul: t.videoIstanbul, astana: t.videoAstana, baku: t.videoBaku, yerevan: t.videoYerevan };
 ---
 <section class="section" id="video" data-reveal>
-  <SectionHead lang={lang} title={t.videoTitle} intro={t.videoInfo} />
+  <SectionHead lang={lang} name="video" />
   <div class="video-grid" id="videoGrid">
     {videos.map(id => (
       <div class="video-cell"><figure class="video-card">
         <video controls muted loop preload="none" playsinline data-intro={id === "istanbul" ? "" : undefined} poster={`${base}assets/video/${id}.jpg`} src={`${base}assets/video/${id}.mp4`} aria-label={`${t.videoPlay}: ${label[id]}`}></video>
-        <figcaption><span>{label[id]}</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></figcaption>
+        <figcaption><span data-text={`video${id[0]!.toUpperCase()}${id.slice(1)}`}>{label[id]}</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></figcaption>
       </figure></div>
     ))}
   </div>

@@ -1,7 +1,10 @@
 import artists from "../content/artists.json";
 import { initTours } from "./admin-tours";
 import { initArtists } from "./admin-artists";
+import { leave, unsaved } from "./admin-guard";
 import { initPeople } from "./admin-people";
+import { initPreview } from "./admin-preview";
+import { initSite } from "./admin-site";
 import { SUPABASE_KEY, SUPABASE_URL } from "../lib/supabase";
 
 /** BS-R40, BS-R45, BS-R59, UC-BS-18, UC-BS-22, UC-BS-27: request admin. Sign-in by password or e-mail link; the database decides who may read (RLS). */
@@ -23,6 +26,8 @@ let isAdmin = false;
 let people: ReturnType<typeof initPeople>;
 let tours: ReturnType<typeof initTours>;
 let cards: ReturnType<typeof initArtists>;
+let site: ReturnType<typeof initSite>;
+let preview: ReturnType<typeof initPreview>;
 /** Unsaved edits by request id: they survive filtering, search and automatic refresh. */
 const drafts = new Map<string, { status: string; note: string }>();
 /** BS-R54: on a phone the card is short and opens on tap; wide screens show everything at once. */
@@ -93,16 +98,30 @@ async function api(path: string, init: RequestInit = {}): Promise<Response> {
 
 const rest = (path: string, init?: RequestInit) => api(`rest/v1/${path}`, init);
 
-const TABS = { requests: "Заявки", tours: "Афиша", artists: "Артисты" };
+const TABS = { requests: "Заявки", site: "Сайт", tours: "Афиша", artists: "Артисты" };
 type Tab = keyof typeof TABS;
-/** BS-R41, BS-R42: sections of the cabinet; the requests keep refreshing while another one is open. */
+let current: Tab = "requests";
+/** BS-R41, BS-R42, BS-R63: sections of the cabinet; the requests keep refreshing while another one is open. */
 function openTab(tab: Tab) {
   const other = tab !== "requests";
+  current = tab;
+  $("adWork").hidden = !other;
+  $("main").classList.toggle("is-wide", other);
+  preview.open(other);
+  $("adSite").hidden = tab !== "site";
   $("adShows").hidden = tab !== "tours";
   $("adArtists").hidden = tab !== "artists";
   for (const id of ["adFilters", "adTools", "adList", "adStatus"]) $(id).classList.toggle("admin-off", other);
   $("adHead").textContent = TABS[tab];
   $("adTabs").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === tab)));
+}
+
+/** Opens a section with fresh data. */
+async function goTab(tab: Tab) {
+  closePassword();
+  openSettings(false);
+  openTab(tab);
+  await { requests: async () => {}, site: () => site.show(), tours: () => tours.show(), artists: () => cards.show() }[tab]();
 }
 
 function showLogin(message: string) {
@@ -119,6 +138,7 @@ function showLogin(message: string) {
   people.clear();
   tours.clear();
   cards.clear();
+  site.clear();
   openTab("requests");
   $("adTabs").hidden = true;
   $("adMail").hidden = true;
@@ -453,15 +473,16 @@ export function initAdmin() {
   const form = $<HTMLFormElement>("adLogin");
   const base = $("main").dataset.base ?? "/";
   people = initPeople(rest);
-  tours = initTours(rest);
-  cards = initArtists(api);
+  preview = initPreview(({ block, tour, artist }) => leave(() => {
+    if (tour) void goTab("tours").then(() => tours.pick(tour));
+    else if (artist) void goTab("artists").then(() => cards.pick(artist));
+    else void goTab("site").then(() => site.pick(block));
+  }));
+  tours = initTours(rest, preview);
+  cards = initArtists(api, preview);
+  site = initSite(api, preview, tab => void goTab(tab));
   $("adTabs").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
-    const tab = b.dataset.tab as Tab;
-    closePassword();
-    openSettings(false);
-    openTab(tab);
-    if (tab === "tours") void tours.show();
-    if (tab === "artists") void cards.show();
+    leave(() => void goTab(b.dataset.tab as Tab));
   }));
 
   form.addEventListener("submit", async event => {
@@ -514,7 +535,7 @@ export function initAdmin() {
   $("adCsv").addEventListener("click", downloadCsv);
   narrow.addEventListener("change", () => { if (isAdmin && !$("adList").contains(document.activeElement)) renderList(); });
   setInterval(() => void refresh(), 60_000);
-  window.addEventListener("beforeunload", event => { if (drafts.size) event.preventDefault(); });
+  window.addEventListener("beforeunload", event => { if (drafts.size || unsaved()) event.preventDefault(); });
   $("adSetOpen").addEventListener("click", () => {
     const open = $("adSettings").hidden === true;
     closePassword();
@@ -533,13 +554,17 @@ export function initAdmin() {
     try { result.textContent = await savePassword($<HTMLInputElement>("adNewPass").value); }
     catch { result.textContent = `Пароль не сохранён. ${DOWN}`; }
   });
-  $("adReload").addEventListener("click", () => { void showList(); if (!$("adShows").hidden) void tours.show(); });
-  $("adLogout").addEventListener("click", async () => {
+  $("adReload").addEventListener("click", () => leave(() => { void showList(); void goTab(current); }));
+  $("adLogout").addEventListener("click", () => leave(async () => {
     const s = load();
     save(null);
     showLogin("Вы вышли.");
     if (s) await auth("logout", {}, s.access).catch(() => undefined);
-  });
+  }));
+
+  // On a phone the site is above the form: two buttons lead there and back.
+  $("adWork").querySelectorAll("[data-look]").forEach(b => b.addEventListener("click", () => $("adPreview").scrollIntoView({ block: "start" })));
+  $("adBack").addEventListener("click", () => $("adWork").querySelector("section:not([hidden]) > form")?.scrollIntoView({ block: "start" }));
 
   const link = fromLink();
   if (link === "expired") { save(null); showLogin("Ссылка устарела или уже использована. Запросите новую."); }

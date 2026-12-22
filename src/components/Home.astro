@@ -18,7 +18,7 @@ import Footer from "./Footer.astro";
 import ConcertDialog from "./ConcertDialog.astro";
 import DetailsDialog from "./DetailsDialog.astro";
 import { pathOf, ui, type Lang } from "../i18n/ui";
-import { artistFile, loadSite } from "../lib/site";
+import { artistFile, loadSite, sitePhotos } from "../lib/site";
 import { artistShots, builtPhotos } from "../lib/artist-shots";
 import { tourPhotoFiles, tourPhotos } from "../lib/tour-photos";
 import { archiveHtml } from "../lib/tours-view";
@@ -34,16 +34,16 @@ const shots = await artistShots();
 const dialogImages = Object.fromEntries(artists.map(a => [a.id, shots[artistFile[a.id]]!]));
 const { dialog, ...photos } = await tourPhotos(tourPhotoFiles);
 const tourImages = Object.fromEntries(tours.filter(x => x.photo).map(x => [x.id, dialog[x.photo!]!]));
-const data = JSON.stringify({ ...clientData, images: dialogImages, artistPhotos: builtPhotos, artistShots: shots, tourImages, photos, dialog, names, ui: { modalArchive: t.modalArchive, modalDates: t.modalDates, searchEmpty: t.searchEmpty, modalRequest: t.modalRequest, modalBio: t.modalBio, modalSource: t.modalSource, modalListen: t.modalListen } });
+const data = JSON.stringify({ ...clientData, images: dialogImages, artistPhotos: builtPhotos, artistShots: shots, sitePhotos, tourImages, photos, dialog, names, ui: { modalArchive: t.modalArchive, modalDates: t.modalDates, searchEmpty: t.searchEmpty, modalRequest: t.modalRequest, modalBio: t.modalBio, modalSource: t.modalSource, modalListen: t.modalListen } });
 ---
 <Layout lang={lang} path={pathOf[lang]} preloadHero>
   <Header lang={lang} hasUpcoming={upcoming.length > 0} />
   <Hero lang={lang} genre={safina.genre[lang]} upcomingTourId={upcomingSafina?.id} />
   <main class="main container" id="main">
-    <div class="feature-stripe"><span class="red-line"></span><span>{t.stripe}</span><span class="muted">/ {t.stripeEnd}</span></div>
+    <div class="feature-stripe"><span class="red-line"></span><span data-text="stripe">{t.stripe}</span><span class="muted">/ <span data-text="stripeEnd">{t.stripeEnd}</span></span></div>
     <Upcoming lang={lang} tours={upcoming} names={names} photos={photos} />
     <section class="section" id="artists" data-reveal>
-      <SectionHead lang={lang} title={t.artistsTitle} intro={t.artistsInfo} />
+      <SectionHead lang={lang} name="artists" />
       <div class="bento-artists" id="artistScroller">
         {artists.map((a, i) => <ArtistCard lang={lang} id={a.id} name={a.name} genre={a.genre[lang]} description={a.description[lang]} index={i} />)}
       </div>
@@ -52,7 +52,7 @@ const data = JSON.stringify({ ...clientData, images: dialogImages, artistPhotos:
     <Videos lang={lang} />
     <CtaBand lang={lang} />
     <section class="section" id="concerts" data-reveal>
-      <SectionHead lang={lang} title={t.archiveTitle} intro={t.archiveInfo} />
+      <SectionHead lang={lang} name="archive" />
       <div class="tour-grid" id="tourScroller" set:html={archiveHtml(lang, archive, names, photos)} />
     </section>
     <Geography lang={lang} places={places} count={stats.cities} />
