@@ -81,8 +81,13 @@ export function archiveHtml(lang: Lang, tours: Tour[], names: Record<string, str
 }
 
 export function timelineHtml(lang: Lang, tours: Tour[], names: Record<string, string>): string {
+  /** A year nobody has written about yet names its cities (BS-R28). */
+  const note = (year: number) => {
+    const cities = [...new Set(tours.filter(x => x.year === year).flatMap(x => x.dates).map(d => cityOf(d, lang)))];
+    return `${cityCount(lang, cities.length)}: ${cities.slice(0, 6).join(", ")}${cities.length > 6 ? "…" : "."}`;
+  };
   return [...new Set(tours.map(x => x.year))].sort((a, b) => b - a).map(year =>
-    `<li class="timeline-year"><h3>${year}</h3><p class="timeline-note" data-text="year-${year}">${esc(chronicle[year]?.[lang] ?? "")}</p><ul>` +
+    `<li class="timeline-year"><h3>${year}</h3><p class="timeline-note" data-text="year-${year}">${esc(chronicle[year]?.[lang] ?? note(year))}</p><ul>` +
     tours.filter(x => x.year === year).map(x => `<li><button type="button" data-tour="${esc(x.id)}"><span>${esc(names[x.artist] ?? x.artist)}</span><small>${esc(titleOf(x, lang))}</small></button></li>`).join("") +
     `</ul></li>`).join("");
 }

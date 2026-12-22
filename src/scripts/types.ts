@@ -2,6 +2,9 @@ export interface SiteData {
   lang: "ru" | "en" | "it";
   artists: { id: string; name: string; genre: string; description: string; bio: string; listen: { title: string; note: string }[]; sources: { name: string; url: string }[]; hidden?: boolean }[];
   tours: { id: string; artist: string; year: number; title: string; count: string; dates: { date: string; label: string; city: string; cityAll: string }[] }[];
+  /** BS-R41: the tours of the build as they are stored, and how many of them are finished. */
+  tourRows: import("../lib/tours-view").Tour[];
+  archived: number;
   focus: { artists: Record<string, string>; tours: Record<string, string> };
   images: Record<string, string>;
   /** BS-R42: repository photos of each artist and their addresses by file name. */

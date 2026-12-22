@@ -1,7 +1,7 @@
 /** BS-R41, SC-BS-22: the tours as they are in the database now. Without an answer the built page stays. */
 import { plural, ui } from "../i18n/ui";
 import { archiveHtml, clientTours, summarize, tickerHtml, timelineHtml, upcomingHtml, type Tour } from "../lib/tours-view";
-import { readTable } from "./live";
+import { held, readTable } from "./live";
 import type { SiteData } from "./types";
 
 export type Refresh = (scope: HTMLElement) => void;
@@ -14,19 +14,33 @@ export function refreshTours(data: SiteData, refresh: Refresh): void {
 
 export async function initLiveTours(data: SiteData, refresh: Refresh): Promise<void> {
   const rows = await readTable<Tour>("tours?select=id,artist,year,title,photo,dates&hidden=eq.false&deleted_at=is.null", "tours");
-  if (rows) applyTours(data, rows, refresh);
+  // no answer: the tours of the build, sorted by today's date and not by the day of the build
+  if (rows || !held.has("tours")) applyTours(data, rows ?? data.tourRows, refresh);
+  // a page that stays open: after midnight a finished tour moves to the archive by itself
+  let day = today();
+  const check = () => {
+    if (day === today() || !last) return;
+    day = today();
+    applyTours(data, last.rows, refresh);
+  };
+  setInterval(check, 60_000);
+  document.addEventListener("visibilitychange", check);
 }
+
+const today = () => {
+  const now = new Date(), pad = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+};
 
 export function applyTours(data: SiteData, rows: Tour[], refresh: Refresh): void {
   const { lang, names, photos } = data;
   const renamed = JSON.stringify(names) !== (last?.names ?? JSON.stringify(names));
   last = { rows, names: JSON.stringify(names) };
-  const now = new Date();
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const { tours, upcoming, archive, places, stats } = summarize(rows, `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`);
+  const { tours, upcoming, archive, places, stats } = summarize(rows, today());
   const next = clientTours(lang, [...upcoming, ...archive]);
   const images = Object.fromEntries(tours.filter(t => t.photo && data.dialog[t.photo]).map(t => [t.id, data.dialog[t.photo!]!]));
-  if (!renamed && JSON.stringify([next, images]) === JSON.stringify([data.tours, data.tourImages])) return; // nothing changed: no redraw
+  if (!renamed && JSON.stringify([next, images, archive.length]) === JSON.stringify([data.tours, data.tourImages, data.archived])) return; // nothing changed: no redraw
+  data.archived = archive.length;
   data.tours = next;
   data.tourImages = images;
   data.focus.tours = Object.fromEntries(tours.filter(t => t.photo && photos.focus[t.photo]).map(t => [t.id, photos.focus[t.photo!]!]));

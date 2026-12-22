@@ -23,140 +23,140 @@ const languages = [["ru", "По-русски"], ["en", "По-английски"
     <div class="admin-top">
       <div>
         <p class="eyebrow">BEST SOUND / КАБИНЕТ ОРГАНИЗАТОРА</p>
-        <h1 id="adHead">Заявки</h1>
+        <h1 id="cabHead">Заявки</h1>
       </div>
-      <div id="adBar" class="admin-bar" hidden>
-        <button class="btn btn-dark" type="button" id="adReload" aria-label="Обновить"><span class="admin-long">Обновить</span><span class="admin-short" aria-hidden="true">↻</span></button>
-        <button class="btn btn-dark" type="button" id="adSetOpen" aria-expanded="false" aria-controls="adSettings">Настройки</button>
-        <button class="btn btn-dark" type="button" id="adLogout">Выйти</button>
+      <div id="cabBar" class="admin-bar" hidden>
+        <button class="btn btn-dark" type="button" id="cabReload" aria-label="Обновить"><span class="admin-long">Обновить</span><span class="admin-short" aria-hidden="true">↻</span></button>
+        <button class="btn btn-dark" type="button" id="cabSetOpen" aria-expanded="false" aria-controls="cabSettings">Настройки</button>
+        <button class="btn btn-dark" type="button" id="cabLogout">Выйти</button>
       </div>
     </div>
-    <nav id="adTabs" class="admin-filters" aria-label="Разделы кабинета" hidden>
+    <nav id="cabTabs" class="admin-filters" aria-label="Разделы кабинета" hidden>
       <button type="button" data-tab="requests" aria-pressed="true">Заявки</button>
       <button type="button" data-tab="site" aria-pressed="false">Сайт</button>
       <button type="button" data-tab="tours" aria-pressed="false">Афиша</button>
       <button type="button" data-tab="artists" aria-pressed="false">Артисты</button>
     </nav>
-    <form id="adLogin" class="admin-login" hidden>
+    <form id="cabLogin" class="admin-login" hidden>
       <h2>Вход для организаторов</h2>
-      <label for="adEmail">Почта</label>
-      <input id="adEmail" type="email" name="email" autocomplete="username" required />
-      <label for="adPass">Пароль</label>
-      <input id="adPass" type="password" name="password" autocomplete="current-password" required />
+      <label for="cabEmail">Почта</label>
+      <input id="cabEmail" type="email" name="email" autocomplete="username" required />
+      <label for="cabPass">Пароль</label>
+      <input id="cabPass" type="password" name="password" autocomplete="current-password" required />
       <button class="btn btn-red" type="submit">Войти</button>
-      <button class="admin-link" type="button" id="adForgot">Нет пароля или забыли его?</button>
+      <button class="admin-link" type="button" id="cabForgot">Нет пароля или забыли его?</button>
     </form>
-    <form id="adMail" class="admin-login" hidden>
+    <form id="cabMail" class="admin-login" hidden>
       <h2>Пароль по письму</h2>
-      <p id="adMailHint">Введите почту администратора. Придёт письмо со ссылкой: откройте её и задайте пароль. Так же входят в первый раз.</p>
-      <label for="adMailTo">Почта</label>
-      <input id="adMailTo" type="email" name="email" autocomplete="username" aria-describedby="adMailHint" required />
+      <p id="cabMailHint">Введите почту администратора. Придёт письмо со ссылкой: откройте её и задайте пароль. Так же входят в первый раз.</p>
+      <label for="cabMailTo">Почта</label>
+      <input id="cabMailTo" type="email" name="email" autocomplete="username" aria-describedby="cabMailHint" required />
       <button class="btn btn-red" type="submit">Прислать письмо</button>
-      <button class="btn btn-dark" type="button" id="adMailBack">Назад</button>
+      <button class="btn btn-dark" type="button" id="cabMailBack">Назад</button>
     </form>
-    <section id="adSettings" class="admin-login admin-settings" aria-labelledby="adPeopleTitle" hidden>
-      <h2 id="adPeopleTitle">Организаторы</h2>
+    <section id="cabSettings" class="admin-login admin-settings" aria-labelledby="cabPeopleTitle" hidden>
+      <h2 id="cabPeopleTitle">Организаторы</h2>
       <p>Видят все заявки, могут менять и удалять их.</p>
-      <ul id="adPeople" class="admin-people"></ul>
-      <form id="adInvite">
-        <label for="adInviteEmail">Почта нового организатора</label>
+      <ul id="cabPeople" class="admin-people"></ul>
+      <form id="cabInvite">
+        <label for="cabInviteEmail">Почта нового организатора</label>
         <div class="admin-invite">
-          <input id="adInviteEmail" type="email" autocomplete="off" required />
+          <input id="cabInviteEmail" type="email" autocomplete="off" required />
           <button class="btn btn-red" type="submit">Добавить</button>
         </div>
       </form>
-      <p id="adPeopleResult" class="admin-pass-result" role="status" aria-live="polite" tabindex="-1"></p>
-      <button class="btn btn-dark" type="button" id="adPassOpen">Сменить мой пароль</button>
+      <p id="cabPeopleResult" class="admin-pass-result" role="status" aria-live="polite" tabindex="-1"></p>
+      <button class="btn btn-dark" type="button" id="cabPassOpen">Сменить мой пароль</button>
     </section>
-    <form id="adPassword" class="admin-login" hidden>
-      <h2 id="adPassTitle"></h2>
-      <p id="adPassHint">Не короче 6 символов. С ним вы войдёте с любого устройства без письма.</p>
-      <label for="adPassUser">Почта</label>
-      <input id="adPassUser" type="email" name="username" autocomplete="username" readonly />
-      <div id="adOldBox" class="admin-field">
-        <label for="adOldPass">Текущий пароль</label>
-        <input id="adOldPass" type="password" name="password" autocomplete="current-password" required />
+    <form id="cabPassword" class="admin-login" hidden>
+      <h2 id="cabPassTitle"></h2>
+      <p id="cabPassHint">Не короче 6 символов. С ним вы войдёте с любого устройства без письма.</p>
+      <label for="cabPassUser">Почта</label>
+      <input id="cabPassUser" type="email" name="username" autocomplete="username" readonly />
+      <div id="cabOldBox" class="admin-field">
+        <label for="cabOldPass">Текущий пароль</label>
+        <input id="cabOldPass" type="password" name="password" autocomplete="current-password" required />
       </div>
-      <label for="adNewPass">Новый пароль</label>
-      <input id="adNewPass" type="password" name="new-password" autocomplete="new-password" minlength="6" maxlength="72" aria-describedby="adPassHint" required />
-      <label class="admin-check"><input type="checkbox" id="adShowPass" /> Показать пароль</label>
+      <label for="cabNewPass">Новый пароль</label>
+      <input id="cabNewPass" type="password" name="new-password" autocomplete="new-password" minlength="6" maxlength="72" aria-describedby="cabPassHint" required />
+      <label class="admin-check"><input type="checkbox" id="cabShowPass" /> Показать пароль</label>
       <button class="btn btn-red" type="submit">Сохранить пароль</button>
-      <button class="btn btn-dark" type="button" id="adPassClose">Не сейчас</button>
-      <p id="adPassResult" class="admin-pass-result" role="status" aria-live="polite"></p>
+      <button class="btn btn-dark" type="button" id="cabPassClose">Не сейчас</button>
+      <p id="cabPassResult" class="admin-pass-result" role="status" aria-live="polite"></p>
     </form>
-    <div id="adFilters" class="admin-filters" role="group" aria-label="Статус заявок" hidden></div>
-    <div id="adTools" class="admin-tools" hidden>
-      <label>Поиск<input id="adSearch" type="search" placeholder="Имя, телефон, город…" autocomplete="off" /></label>
+    <div id="cabFilters" class="admin-filters" role="group" aria-label="Статус заявок" hidden></div>
+    <div id="cabTools" class="admin-tools" hidden>
+      <label>Поиск<input id="cabSearch" type="search" placeholder="Имя, телефон, город…" autocomplete="off" /></label>
       <label>Порядок
-        <select id="adSort">
+        <select id="cabSort">
           <option value="new">Сначала новые</option>
           <option value="old">Сначала старые</option>
           <option value="event">По дате мероприятия</option>
         </select>
       </label>
-      <button class="btn btn-dark" type="button" id="adCsv">Скачать CSV</button>
+      <button class="btn btn-dark" type="button" id="cabCsv">Скачать CSV</button>
     </div>
-    <p id="adStatus" tabindex="-1" class="admin-status" role="status" aria-live="polite"></p>
-    <ul id="adList" class="admin-list"></ul>
-    <div id="adWork" class="admin-work" hidden>
-    <aside id="adPreview" class="admin-preview-box" aria-label="Просмотр сайта">
+    <p id="cabStatus" tabindex="-1" class="admin-status" role="status" aria-live="polite"></p>
+    <ul id="cabList" class="admin-list"></ul>
+    <div id="cabWork" class="admin-work" hidden>
+    <aside id="cabPreview" class="admin-preview-box" aria-label="Просмотр сайта">
       <p><strong>Так выглядит сайт.</strong> Коснитесь места, которое хотите изменить. Посетители увидят правку после «Сохранить».</p>
-      <div class="admin-screen"><span>Открываю сайт…</span><iframe id="adFrame" data-src={`${base}?edit=1`} title="Сайт: коснитесь места, которое хотите изменить"></iframe></div>
-      <button class="btn btn-dark" type="button" id="adBack">Вернуться к правке ↓</button>
+      <div class="admin-screen"><span>Открываю сайт…</span><iframe id="cabFrame" data-src={`${base}?edit=1`} title="Сайт: коснитесь места, которое хотите изменить"></iframe></div>
+      <button class="btn btn-dark" type="button" id="cabBack">Вернуться к правке ↓</button>
     </aside>
     <div class="admin-forms">
-    <section id="adSite" aria-label="Сайт" hidden>
-      <p id="adSiteResult" class="admin-status" role="status" aria-live="polite" tabindex="-1"></p>
-      <div id="adSiteMenu">
+    <section id="cabSite" aria-label="Сайт" hidden>
+      <p id="cabSiteResult" class="admin-status" role="status" aria-live="polite" tabindex="-1"></p>
+      <div id="cabSiteMenu">
         <h2>Что изменить?</h2>
         <p>Части страницы сверху вниз. Выберите здесь или коснитесь на самом сайте.</p>
-        <ol id="adBlocks" class="admin-blocks"></ol>
+        <ol id="cabBlocks" class="admin-blocks"></ol>
       </div>
-      <form id="adBlock" class="admin-login admin-tour-form" data-photos={JSON.stringify(sitePhotos)} data-shots={JSON.stringify(siteShots)} novalidate hidden>
-        <h2 id="adBlockHead" tabindex="-1"></h2>
-        <button class="btn btn-dark" type="button" id="adBlockMore"></button>
-        <label class="admin-check" id="adBlockShownBox"><input type="checkbox" id="adBlockShown" /> Показывать на сайте</label>
-        <div id="adBlockFields" class="admin-field"></div>
-        <div id="adBlockPhotoBox" class="admin-field">
+      <form id="cabBlock" class="admin-login admin-tour-form" data-photos={JSON.stringify(sitePhotos)} data-shots={JSON.stringify(siteShots)} novalidate hidden>
+        <h2 id="cabBlockHead" tabindex="-1"></h2>
+        <button class="btn btn-dark" type="button" id="cabBlockMore"></button>
+        <label class="admin-check" id="cabBlockShownBox"><input type="checkbox" id="cabBlockShown" /> Показывать на сайте</label>
+        <div id="cabBlockFields" class="admin-field"></div>
+        <div id="cabBlockPhotoBox" class="admin-field">
           <h3>Фото</h3>
-          <p id="adBlockPhotoHint"></p>
-          <ul id="adBlockPhotos" class="admin-photos"></ul>
-          <label class="btn btn-dark admin-file">Добавить фото<input id="adBlockFile" type="file" accept="image/jpeg,image/png,image/webp" multiple /></label>
+          <p id="cabBlockPhotoHint"></p>
+          <ul id="cabBlockPhotos" class="admin-photos"></ul>
+          <label class="btn btn-dark admin-file">Добавить фото<input id="cabBlockFile" type="file" accept="image/jpeg,image/png,image/webp" multiple /></label>
         </div>
         <div class="admin-save"><button class="btn btn-red" type="submit">Сохранить</button><button class="btn btn-dark" type="button" data-look>Посмотреть</button></div>
-        <button class="btn btn-dark" type="button" id="adBlockCancel">Отмена</button>
-        <button class="admin-link" type="button" id="adBlockReset">Вернуть исходный вариант</button>
+        <button class="btn btn-dark" type="button" id="cabBlockCancel">Отмена</button>
+        <button class="admin-link" type="button" id="cabBlockReset">Вернуть исходный вариант</button>
       </form>
     </section>
-    <section id="adShows" aria-label="Афиша" hidden>
-      <button class="btn btn-red" type="button" id="adTourAdd">Добавить тур</button>
-      <p id="adTourResult" class="admin-status" role="status" aria-live="polite" tabindex="-1"></p>
-      <form id="adTour" class="admin-login admin-tour-form" data-photos={JSON.stringify(tourShots)} novalidate hidden>
-        <h2 id="adTourHead"></h2>
-        <label>Артист<select id="adTourArtist"></select></label>
-        <label>Название тура по-русски<input id="adTourRu" maxlength="120" autocomplete="off" required /></label>
-        <label>По-английски (можно не заполнять)<input id="adTourEn" maxlength="120" autocomplete="off" /></label>
-        <label>По-итальянски (можно не заполнять)<input id="adTourIt" maxlength="120" autocomplete="off" /></label>
-        <label>Фото<select id="adTourPhoto"></select></label>
-        <img id="adTourPreview" class="admin-preview" alt="Выбранное фото" hidden />
-        <div id="adTourDates" class="admin-date-list"></div>
-        <datalist id="adCities"></datalist>
-        <button class="btn btn-dark" type="button" id="adTourDate">Ещё дата</button>
+    <section id="cabShows" aria-label="Афиша" hidden>
+      <button class="btn btn-red" type="button" id="cabTourAdd">Добавить тур</button>
+      <p id="cabTourResult" class="admin-status" role="status" aria-live="polite" tabindex="-1"></p>
+      <form id="cabTour" class="admin-login admin-tour-form" data-photos={JSON.stringify(tourShots)} novalidate hidden>
+        <h2 id="cabTourHead"></h2>
+        <label>Артист<select id="cabTourArtist"></select></label>
+        <label>Название тура по-русски<input id="cabTourRu" maxlength="120" autocomplete="off" required /></label>
+        <label>По-английски (можно не заполнять)<input id="cabTourEn" maxlength="120" autocomplete="off" /></label>
+        <label>По-итальянски (можно не заполнять)<input id="cabTourIt" maxlength="120" autocomplete="off" /></label>
+        <label>Фото<select id="cabTourPhoto"></select></label>
+        <img id="cabTourPreview" class="admin-preview" alt="Выбранное фото" hidden />
+        <div id="cabTourDates" class="admin-date-list"></div>
+        <datalist id="cabCities"></datalist>
+        <button class="btn btn-dark" type="button" id="cabTourDate">Ещё дата</button>
         <div class="admin-save"><button class="btn btn-red" type="submit">Сохранить</button><button class="btn btn-dark" type="button" data-look>Посмотреть</button></div>
-        <button class="btn btn-dark" type="button" id="adTourCancel">Отмена</button>
+        <button class="btn btn-dark" type="button" id="cabTourCancel">Отмена</button>
       </form>
-      <ul id="adTours" class="admin-list"></ul>
+      <ul id="cabTours" class="admin-list"></ul>
     </section>
-    <section id="adArtists" aria-label="Артисты" hidden>
-      <button class="btn btn-red" type="button" id="adArtistAdd">Добавить артиста</button>
-      <p id="adArtistResult" class="admin-status" role="status" aria-live="polite" tabindex="-1"></p>
-      <form id="adArtist" class="admin-login admin-tour-form" data-photos={JSON.stringify(builtPhotos)} data-shots={JSON.stringify(shots)} novalidate hidden>
-        <h2 id="adArtistHead" tabindex="-1"></h2>
-        <label>Имя артиста<input id="adArtistName" name="name" maxlength="60" autocomplete="off" /></label>
+    <section id="cabArtists" aria-label="Артисты" hidden>
+      <button class="btn btn-red" type="button" id="cabArtistAdd">Добавить артиста</button>
+      <p id="cabArtistResult" class="admin-status" role="status" aria-live="polite" tabindex="-1"></p>
+      <form id="cabArtist" class="admin-login admin-tour-form" data-photos={JSON.stringify(builtPhotos)} data-shots={JSON.stringify(shots)} novalidate hidden>
+        <h2 id="cabArtistHead" tabindex="-1"></h2>
+        <label>Имя артиста<input id="cabArtistName" name="name" maxlength="60" autocomplete="off" /></label>
         <h3>Фото</h3>
         <p>Первое фото главное: его видно на карточке и в окне артиста. Коснитесь лица на снимке, чтобы сайт его не обрезал.</p>
-        <ul id="adPhotos" class="admin-photos"></ul>
-        <label class="btn btn-dark admin-file">Добавить фото<input id="adPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" multiple /></label>
+        <ul id="cabPhotos" class="admin-photos"></ul>
+        <label class="btn btn-dark admin-file">Добавить фото<input id="cabPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" multiple /></label>
         <h3>Тексты</h3>
         <p>Изменили русский текст: проверьте английский и итальянский. Если их стереть, там будет русский.</p>
         {languages.map(([lang, label]) => (
@@ -168,16 +168,16 @@ const languages = [["ru", "По-русски"], ["en", "По-английски"
           </details>
         ))}
         <div class="admin-save"><button class="btn btn-red" type="submit">Сохранить</button><button class="btn btn-dark" type="button" data-look>Посмотреть</button></div>
-        <button class="btn btn-dark" type="button" id="adArtistCancel">Отмена</button>
-        <button class="admin-link" type="button" id="adArtistReset">Вернуть исходные тексты и фото</button>
+        <button class="btn btn-dark" type="button" id="cabArtistCancel">Отмена</button>
+        <button class="admin-link" type="button" id="cabArtistReset">Вернуть исходные тексты и фото</button>
       </form>
-      <ul id="adArtistList" class="admin-list"></ul>
+      <ul id="cabArtistList" class="admin-list"></ul>
     </section>
     </div>
     </div>
-    <dialog id="adLeave" class="admin-leave" aria-labelledby="adLeaveTitle">
+    <dialog id="cabLeave" class="admin-leave" aria-labelledby="cabLeaveTitle">
       <form method="dialog">
-        <h2 id="adLeaveTitle">Сохранить изменения?</h2>
+        <h2 id="cabLeaveTitle">Сохранить изменения?</h2>
         <p>Вы изменили эту часть сайта, но ещё не сохранили.</p>
         <button class="btn btn-red" value="save">Сохранить</button>
         <button class="btn btn-dark" value="drop">Не сохранять</button>

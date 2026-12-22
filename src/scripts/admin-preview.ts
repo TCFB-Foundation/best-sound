@@ -5,7 +5,7 @@ import type { PickMessage, PreviewMessage } from "./edit-mode";
 type Part = Omit<PreviewMessage, "type">;
 
 export function initPreview(onPick: (pick: PickMessage) => void) {
-  const box = byId("adPreview"), frame = byId<HTMLIFrameElement>("adFrame");
+  const box = byId("cabPreview"), frame = byId<HTMLIFrameElement>("cabFrame");
   const state: PreviewMessage = { type: "bs-preview" };
   const files = new Map<string, string>();
   let ready = false;

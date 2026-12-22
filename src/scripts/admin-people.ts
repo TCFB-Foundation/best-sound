@@ -21,10 +21,10 @@ function make<K extends keyof HTMLElementTagNameMap>(tag: K, text: string, cls =
 }
 
 export function initPeople(rest: Rest) {
-  const list = document.getElementById("adPeople") as HTMLUListElement;
-  const form = document.getElementById("adInvite") as HTMLFormElement;
-  const field = document.getElementById("adInviteEmail") as HTMLInputElement;
-  const result = document.getElementById("adPeopleResult") as HTMLElement;
+  const list = document.getElementById("cabPeople") as HTMLUListElement;
+  const form = document.getElementById("cabInvite") as HTMLFormElement;
+  const field = document.getElementById("cabInviteEmail") as HTMLInputElement;
+  const result = document.getElementById("cabPeopleResult") as HTMLElement;
   const call = async (name: string, body: object) =>
     await (await rest(`rpc/${name}`, { method: "POST", body: JSON.stringify(body) })).json() as unknown;
 

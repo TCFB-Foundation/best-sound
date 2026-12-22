@@ -28,18 +28,18 @@ async function cabinet(page: Page) {
   });
   await page.addInitScript(() => localStorage.setItem("bs-admin", JSON.stringify({ access: "a", refresh: "r", expires: Date.now() + 3e6 })));
   await page.goto("admin.html");
-  await page.click('#adTabs [data-tab="artists"]');
-  await expect(page.locator("#adArtistList li")).toHaveCount(3);
+  await page.click('#cabTabs [data-tab="artists"]');
+  await expect(page.locator("#cabArtistList li")).toHaveCount(3);
   return { rows, uploads, state };
 }
 const fits = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
-const edit = (page: Page, name: string) => page.locator("#adArtistList li", { hasText: name }).getByRole("button", { name: "Изменить" }).click();
-const save = (page: Page) => page.click('#adArtist button[type="submit"]');
-const result = (page: Page) => page.locator("#adArtistResult");
+const edit = (page: Page, name: string) => page.locator("#cabArtistList li", { hasText: name }).getByRole("button", { name: "Изменить" }).click();
+const save = (page: Page) => page.click('#cabArtist button[type="submit"]');
+const result = (page: Page) => page.locator("#cabArtistResult");
 
 test("TC-BS-59 texts: Russian is required, empty translations take it", async ({ page }) => {
   const { rows } = await cabinet(page);
-  await expect(page.locator("#adList")).toBeHidden();
+  await expect(page.locator("#cabList")).toBeHidden();
   await edit(page, "Turner");
   await expect(page.locator('[name="bio-ru"]')).toHaveValue(artists[1]!.bio.ru);
   await page.fill('[name="bio-ru"]', "");
@@ -47,11 +47,11 @@ test("TC-BS-59 texts: Russian is required, empty translations take it", async ({
   await expect(result(page)).toContainText("Напишите биографию по-русски");
   await expect(result(page)).toBeInViewport({ ratio: 1 });
   await page.fill('[name="bio-ru"]', "Первый абзац.\nВторой абзац. ");
-  await page.click('#adArtist details:has([name="bio-en"]) summary');
+  await page.click('#cabArtist details:has([name="bio-en"]) summary');
   await page.fill('[name="bio-en"]', "");
   expect(rows).toHaveLength(0);
   expect(await fits(page)).toBe(true);
-  for (const b of await page.locator("#adArtist :is(button, summary, .admin-file):visible").all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  for (const b of await page.locator("#cabArtist :is(button, summary, .admin-file):visible").all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await save(page);
   await expect(result(page)).toContainText("Сохранено");
   expect(rows[0]).toMatchObject({ id: "turner", photos: null, genre: artists[1]!.genre, bio: { ru: "Первый абзац.\n\nВторой абзац.", en: "Первый абзац.\n\nВторой абзац.", it: artists[1]!.bio.it } });
@@ -60,18 +60,18 @@ test("TC-BS-59 texts: Russian is required, empty translations take it", async ({
 test("TC-BS-59 photos: upload, mark the face, make main, reject bad files, go back to the original", async ({ page }) => {
   const { rows, uploads, state } = await cabinet(page);
   await edit(page, "Safina");
-  const frames = page.locator("#adPhotos li");
+  const frames = page.locator("#cabPhotos li");
   await expect(frames).toHaveCount(4);
-  await page.setInputFiles("#adPhotoFile", { name: "list.txt", mimeType: "text/plain", buffer: Buffer.from("no") });
+  await page.setInputFiles("#cabPhotoFile", { name: "list.txt", mimeType: "text/plain", buffer: Buffer.from("no") });
   await expect(result(page)).toContainText("JPEG, PNG или WebP");
-  await page.setInputFiles("#adPhotoFile", { name: "fake.jpg", mimeType: "image/jpeg", buffer: Buffer.from("no") });
+  await page.setInputFiles("#cabPhotoFile", { name: "fake.jpg", mimeType: "image/jpeg", buffer: Buffer.from("no") });
   await expect(result(page)).toContainText("не открывается");
   // Playwright refuses buffers over 50 MB, 21 MB is fine
-  await page.setInputFiles("#adPhotoFile", { name: "huge.png", mimeType: "image/png", buffer: Buffer.alloc(21 * 1024 * 1024) });
+  await page.setInputFiles("#cabPhotoFile", { name: "huge.png", mimeType: "image/png", buffer: Buffer.alloc(21 * 1024 * 1024) });
   await expect(result(page)).toContainText("больше 20 МБ");
   await expect(frames).toHaveCount(4);
 
-  await page.setInputFiles("#adPhotoFile", { name: "new.jpg", mimeType: "image/jpeg", buffer: photo });
+  await page.setInputFiles("#cabPhotoFile", { name: "new.jpg", mimeType: "image/jpeg", buffer: photo });
   await expect(frames).toHaveCount(5);
   const face = frames.nth(4).locator(".admin-face");
   await face.locator("img").evaluate((i: HTMLImageElement) => i.decode());
@@ -106,7 +106,7 @@ test("TC-BS-59 photos: upload, mark the face, make main, reject bad files, go ba
 
   await edit(page, "Safina");
   await expect(frames.first().locator("img")).toHaveAttribute("src", /storage\/v1\/object\/public\/artists\/safina\//);
-  await page.click("#adArtistReset");
+  await page.click("#cabArtistReset");
   await expect(result(page)).toContainText("Исходные");
   expect(rows).toHaveLength(1);
   await save(page);

@@ -28,14 +28,14 @@ async function mock(page: Page, isAdmin: boolean, rows: object[] = [row]) {
 test("TC-BS-57 sign in by link, change status and note, sign out", async ({ page }) => {
   const calls = await mock(page, true);
   await page.goto("admin.html");
-  await expect(page.locator("#adLogin")).toBeVisible();
+  await expect(page.locator("#cabLogin")).toBeVisible();
   await expect(page.locator(".admin-card")).toHaveCount(0);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 
-  await page.click("#adForgot");
-  await page.fill("#adMailTo", "admin@example.com");
-  await page.click('#adMail button[type="submit"]');
-  await expect(page.locator("#adStatus")).toContainText("Письмо отправлено");
+  await page.click("#cabForgot");
+  await page.fill("#cabMailTo", "admin@example.com");
+  await page.click('#cabMail button[type="submit"]');
+  await expect(page.locator("#cabStatus")).toContainText("Письмо отправлено");
   expect(calls[0]!.url).toContain("redirect_to=");
 
   await page.goto("about:blank");
@@ -51,15 +51,15 @@ test("TC-BS-57 sign in by link, change status and note, sign out", async ({ page
   const patch = calls.find(c => c.method === "PATCH")!;
   expect(JSON.parse(patch.body!)).toEqual({ status: "in_progress", admin_note: "перезвонить" });
 
-  await page.click("#adLogout");
+  await page.click("#cabLogout");
   await expect(page.locator(".admin-card")).toHaveCount(0);
-  await expect(page.locator("#adLogin")).toBeVisible();
+  await expect(page.locator("#cabLogin")).toBeVisible();
 });
 
 test("TC-BS-65 stranger sees nothing", async ({ page }) => {
   const calls = await mock(page, false);
   await page.goto(LINK);
-  await expect(page.locator("#adStatus")).toContainText("Нет доступа");
+  await expect(page.locator("#cabStatus")).toContainText("Нет доступа");
   await expect(page.locator(".admin-card")).toHaveCount(0);
   expect(calls.some(c => c.url.includes("/rest/v1/requests"))).toBe(false);
 });
@@ -67,8 +67,8 @@ test("TC-BS-65 stranger sees nothing", async ({ page }) => {
 test("TC-BS-65 expired link asks for a new one", async ({ page }) => {
   await mock(page, true);
   await page.goto("admin.html#error=access_denied&error_code=otp_expired");
-  await expect(page.locator("#adStatus")).toContainText("устарела");
-  await expect(page.locator("#adLogin")).toBeVisible();
+  await expect(page.locator("#cabStatus")).toContainText("устарела");
+  await expect(page.locator("#cabLogin")).toBeVisible();
 });
 
 test("TC-BS-65 visitor text is shown as text, page fits the screen", async ({ page }) => {
@@ -87,7 +87,7 @@ for (const path of ["./", "lang-en.html", "lang-it.html"]) {
     await page.goto(path);
     await page.locator(".footer-admin").click();
     await expect(page).toHaveURL(/admin\.html$/);
-    await expect(page.locator("#adLogin")).toBeVisible();
+    await expect(page.locator("#cabLogin")).toBeVisible();
   });
 }
 
@@ -95,7 +95,7 @@ test("TC-BS-66 filter by status, counters, contact links", async ({ page }) => {
   const second = { ...row, id: "00000000-0000-0000-0000-000000000002", name: "Анна", phone: "+7 900 000-00-00", status: "closed" };
   await mock(page, true, [row, second]);
   await page.goto(LINK);
-  const button = (value: string) => page.locator(`#adFilters [data-filter="${value}"]`);
+  const button = (value: string) => page.locator(`#cabFilters [data-filter="${value}"]`);
   await expect(button("all").locator("b")).toHaveText("2");
   await button("closed").click();
   await expect(page.locator(".admin-card h2")).toHaveText(["Анна"]);
@@ -121,25 +121,25 @@ test("TC-BS-67 search, order, draft, reply links and CSV", async ({ page }) => {
   const names = page.locator(".admin-card h2");
   await expect(names).toHaveText(["Анна", "=1+1", "Marco"]);
   await expect(page).toHaveTitle(/^\(3\)/);
-  await page.selectOption("#adSort", "event");
+  await page.selectOption("#cabSort", "event");
   await expect(names).toHaveText(["Marco", "Анна", "=1+1"]);
-  await page.fill("#adSearch", "900000");
+  await page.fill("#cabSearch", "900000");
   await expect(names).toHaveText(["Анна"]);
   await expect(page.locator(".admin-reply a").first()).toHaveAttribute("href", "https://wa.me/79000000000");
   await expect(page.locator(".admin-reply a").last()).toHaveAttribute("href", /^mailto:.*subject=/);
 
   await unfold(page);
   await page.fill('.admin-card [name="admin_note"]', "черновик");
-  await page.fill("#adSearch", "сочи");
+  await page.fill("#cabSearch", "сочи");
   await expect(names).toHaveText(["=1+1"]);
-  const [file] = await Promise.all([page.waitForEvent("download"), page.click("#adCsv")]);
+  const [file] = await Promise.all([page.waitForEvent("download"), page.click("#cabCsv")]);
   const csv = readFileSync(await file.path(), "utf8");
   expect(csv).toContain(`"'=1+1"`);
   expect(csv).not.toContain("Marco");
-  await page.fill("#adSearch", "казань");
+  await page.fill("#cabSearch", "казань");
   await expect(page.locator('.admin-card [name="admin_note"]')).toHaveValue("черновик");
-  await page.fill("#adSearch", "нет такого");
-  await expect(page.locator("#adStatus")).toContainText("Ничего не найдено");
+  await page.fill("#cabSearch", "нет такого");
+  await expect(page.locator("#cabStatus")).toContainText("Ничего не найдено");
 });
 
 test("TC-BS-68 delete asks first and keeps the card on failure", async ({ page }) => {
@@ -177,7 +177,7 @@ test("TC-BS-79 the admin is handy on a phone", async ({ page }, info) => {
   test.skip(info.project.name !== "phone", "phone layout");
   await mock(page, true, three);
   await page.goto(LINK);
-  await page.click("#adPassClose"); // the password form opens after the e-mail link (BS-R59)
+  await page.click("#cabPassClose"); // the password form opens after the e-mail link (BS-R59)
   const first = page.locator(".admin-card").first();
   await expect(first.locator(".admin-brief")).toContainText("Казань · 01.05.2027 · Alessandro Safina");
   for (const name of ["WhatsApp", "Позвонить", "Письмо"]) await expect(first.getByRole("link", { name, exact: true })).toBeInViewport({ ratio: 1 });

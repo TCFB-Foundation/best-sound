@@ -21,7 +21,7 @@ async function cabinet(page: Page) {
   });
   await page.addInitScript(() => localStorage.setItem("bs-admin", JSON.stringify({ access: "a", refresh: "r", expires: Date.now() + 3e6 })));
   await page.goto("admin.html");
-  await page.click('#adTabs [data-tab="tours"]');
+  await page.click('#cabTabs [data-tab="tours"]');
   await expect(page.locator(".admin-tour")).toHaveCount(1);
   return writes;
 }
@@ -29,24 +29,36 @@ const fits = (page: Page) => page.evaluate(() => document.documentElement.scroll
 
 test("TC-BS-58 add a tour with a new city; nothing is sent while a field is missing", async ({ page }) => {
   const writes = await cabinet(page);
-  await expect(page.locator("#adList")).toBeHidden();
-  await page.click("#adTourAdd");
-  await page.click('#adTour button[type="submit"]');
-  await expect(page.locator("#adTourResult")).toContainText("по-русски");
-  await page.fill("#adTourRu", "Летний тур");
-  await page.click('#adTour button[type="submit"]');
-  await expect(page.locator("#adTourResult")).toContainText("хотя бы одну дату");
+  await expect(page.locator("#cabList")).toBeHidden();
+  await page.click("#cabTourAdd");
+  await page.click('#cabTour button[type="submit"]');
+  await expect(page.locator("#cabTourResult")).toContainText("по-русски");
+  await page.fill("#cabTourRu", "Летний тур");
+  await page.click('#cabTour button[type="submit"]');
+  await expect(page.locator("#cabTourResult")).toContainText("хотя бы одну дату");
   await page.fill('[data-part="date"]', `${next}-07-10`);
-  await page.click('#adTour button[type="submit"]');
-  await expect(page.locator("#adTourResult")).toContainText("и дату, и город");
+  await page.click('#cabTour button[type="submit"]');
+  await expect(page.locator("#cabTourResult")).toContainText("и дату, и город");
   await page.fill('[data-part="city"]', "Тула");
   await page.fill('[data-part="en"]', "Tula");
+  await page.click('#cabTour button[type="submit"]');
+  await expect(page.locator("#cabTourResult")).toContainText("Выберите страну для города «Тула»");
+  await page.selectOption('[data-part="cc"]', { label: "Россия" });
   expect(writes).toHaveLength(0);
   expect(await fits(page)).toBe(true);
-  for (const button of await page.locator("#adTour button:visible").all()) expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  await page.click('#adTour button[type="submit"]');
+  for (const button of await page.locator("#cabTour button:visible").all()) expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await page.click('#cabTour button[type="submit"]');
   await expect(page.locator(".admin-tour")).toHaveCount(2);
   expect(writes[0]).toEqual({ method: "POST", body: { artist: "safina", year: next, title: { ru: "Летний тур", en: "Летний тур", it: "Летний тур" }, photo: null, dates: [{ date: `${next}-07-10`, city: "Tula", ru: "Тула", it: "Tula", cc: "RU" }] } });
+  // the city is described once: the next tour already knows it
+  await page.click("#cabTourAdd");
+  await page.fill("#cabTourRu", "Ещё тур");
+  await page.fill('[data-part="date"]', `${next}-08-10`);
+  await page.fill('[data-part="city"]', "тула");
+  await expect(page.locator(".admin-city-new")).toBeHidden();
+  await page.click('#cabTour button[type="submit"]');
+  await expect.poll(() => writes.length).toBe(2);
+  expect(writes[1]!.body.dates).toEqual([{ date: `${next}-08-10`, city: "Tula", ru: "Тула", it: "Tula", cc: "RU" }]);
 });
 
 test("TC-BS-58 change, hide, delete with a confirmation, restore", async ({ page }) => {
@@ -55,8 +67,8 @@ test("TC-BS-58 change, hide, delete with a confirmation, restore", async ({ page
   await row.getByRole("button", { name: "Изменить" }).click();
   await expect(page.locator('[data-part="city"]')).toHaveValue("Москва");
   await page.fill('[data-part="city"]', "Казань");
-  await page.click('#adTour button[type="submit"]');
-  await expect(page.locator("#adTourResult")).toContainText("Сохранено");
+  await page.click('#cabTour button[type="submit"]');
+  await expect(page.locator("#cabTourResult")).toContainText("Сохранено");
   expect(writes[0]!.body.dates).toEqual([{ date: `${next}-03-01`, city: "Kazan" }]);
   expect(writes[0]!.body.photo).toBe("tour-safina27.jpg");
   await row.getByRole("button", { name: "Скрыть" }).click();
@@ -71,9 +83,9 @@ test("TC-BS-58 change, hide, delete with a confirmation, restore", async ({ page
   await expect(row).toContainText("Скрыт");
   expect(writes.at(-1)!.body.deleted_at).toBeNull();
   expect(await fits(page)).toBe(true);
-  await page.click('#adTabs [data-tab="requests"]');
-  await expect(page.locator("#adShows")).toBeHidden();
-  await expect(page.locator("#adStatus")).toBeVisible();
+  await page.click('#cabTabs [data-tab="requests"]');
+  await expect(page.locator("#cabShows")).toBeHidden();
+  await expect(page.locator("#cabStatus")).toBeVisible();
 });
 
 /** The tours of the build with one new tour at a city the site does not know. */

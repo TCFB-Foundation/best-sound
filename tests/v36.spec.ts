@@ -26,7 +26,7 @@ async function open(page: Page, people: object[], answers: Record<string, string
   });
   await page.addInitScript(() => localStorage.setItem("bs-admin", JSON.stringify({ access: "a", refresh: "r", expires: Date.now() + 3e6 })));
   await page.goto("admin.html");
-  await page.click("#adSetOpen");
+  await page.click("#cabSetOpen");
   await expect(page.locator(".admin-person")).toHaveCount(people.length);
   return calls;
 }
@@ -37,17 +37,17 @@ test("TC-BS-89 the list shows e-mails and the last sign-in", async ({ page }) =>
   await expect(page.locator(".admin-person").nth(1)).toContainText("ещё не входил");
   await expect(page.locator(".admin-person").nth(0).locator("button")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
-  await page.click("#adSetOpen");
-  await expect(page.locator("#adSettings")).toBeHidden();
+  await page.click("#cabSetOpen");
+  await expect(page.locator("#cabSettings")).toBeHidden();
 });
 
 test("TC-BS-89 add an administrator", async ({ page }) => {
   const calls = await open(page, [owner]);
-  await page.fill("#adInviteEmail", "new@example.com");
-  await page.click('#adInvite button[type="submit"]');
-  await expect(page.locator("#adPeopleResult")).toContainText("Нет пароля или забыли его?");
+  await page.fill("#cabInviteEmail", "new@example.com");
+  await page.click('#cabInvite button[type="submit"]');
+  await expect(page.locator("#cabPeopleResult")).toContainText("Нет пароля или забыли его?");
   await expect(page.locator(".admin-person")).toHaveCount(2);
-  await expect(page.locator("#adInviteEmail")).toHaveValue("");
+  await expect(page.locator("#cabInviteEmail")).toHaveValue("");
   expect(calls.find(c => c.name === "admin_add")!.body).toEqual({ new_email: "new@example.com" });
 });
 
@@ -60,18 +60,18 @@ test("TC-BS-89 removing asks first", async ({ page }) => {
   await row.getByRole("button", { name: "Удалить second@example.com" }).click();
   await row.getByRole("button", { name: "Да, удалить" }).click();
   await expect(page.locator(".admin-person")).toHaveCount(1);
-  await expect(page.locator("#adPeopleResult")).toHaveText("second@example.com: доступ закрыт.");
+  await expect(page.locator("#cabPeopleResult")).toHaveText("second@example.com: доступ закрыт.");
   expect(calls.find(c => c.name === "admin_remove")!.body).toEqual({ old_email: "second@example.com" });
 });
 
 test("TC-BS-89 a refusal is explained and changes nothing", async ({ page }) => {
   await open(page, [owner, second], { add: "exists", remove: "owner" });
-  await page.fill("#adInviteEmail", second.email);
-  await page.click('#adInvite button[type="submit"]');
-  await expect(page.locator("#adPeopleResult")).toHaveText("Эта почта уже в списке.");
-  await expect(page.locator("#adInviteEmail")).toHaveValue(second.email);
+  await page.fill("#cabInviteEmail", second.email);
+  await page.click('#cabInvite button[type="submit"]');
+  await expect(page.locator("#cabPeopleResult")).toHaveText("Эта почта уже в списке.");
+  await expect(page.locator("#cabInviteEmail")).toHaveValue(second.email);
   await page.locator(".admin-person .admin-remove").click();
   await page.getByRole("button", { name: "Да, удалить" }).click();
-  await expect(page.locator("#adPeopleResult")).toHaveText("Владельца удалить нельзя.");
+  await expect(page.locator("#cabPeopleResult")).toHaveText("Владельца удалить нельзя.");
   await expect(page.locator(".admin-person")).toHaveCount(2);
 });

@@ -16,7 +16,7 @@ export const unsaved = () => editors.some(e => e.dirty());
 export function leave(next: () => void): void {
   const editor = editors.find(e => e.dirty());
   if (!editor) { editors.forEach(e => e.discard()); next(); return; }
-  const dialog = byId<HTMLDialogElement>("adLeave");
+  const dialog = byId<HTMLDialogElement>("cabLeave");
   dialog.returnValue = "";
   dialog.addEventListener("close", async () => {
     if (dialog.returnValue === "save" && await editor.save()) next();

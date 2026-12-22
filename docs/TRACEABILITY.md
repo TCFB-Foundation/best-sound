@@ -58,7 +58,7 @@
 | BS-R38 | SC-BS-20 | UC-BS-17 | TC-BS-54, TC-BS-55 | `supabase/migrations/20261221_001_requests.sql`, `supabase/tests/requests_rls.sql` |
 | BS-R39 | SC-BS-20 | UC-BS-17 | TC-BS-56 | ловушка и лимит 5/час: `request.ts`, триггер `requests_guard`; Turnstile: `supabase/functions/verify-request/`, `RequestForm.astro` (BS-D27) |
 | BS-R40 | SC-BS-21 | UC-BS-18 | TC-BS-57, TC-BS-64, TC-BS-65, TC-BS-66 | `src/pages/admin.astro`, `src/scripts/admin.ts`, `src/styles/admin.css`, `src/components/Footer.astro`, `supabase/migrations/20261221_002_admin.sql`, `supabase/tests/admin_rls.sql` | |
-| BS-R41 | SC-BS-22 | UC-BS-19 | TC-BS-58, TC-BS-93, TC-BS-94 | `src/scripts/admin-tours.ts`, `src/scripts/live-tours.ts`, `src/lib/tours-view.ts`, `supabase/migrations/20261222_006_tours.sql` |
+| BS-R41 | SC-BS-22, SC-BS-38 | UC-BS-19 | TC-BS-58, TC-BS-93, TC-BS-94, TC-BS-105 | `src/scripts/admin-tours.ts`, `src/scripts/live-tours.ts`, `src/lib/tours-view.ts`, `supabase/migrations/20261222_006_tours.sql` |
 | BS-R42 | SC-BS-23 | UC-BS-20 | TC-BS-59, TC-BS-95, TC-BS-96 | `src/scripts/admin-artists.ts`, `src/scripts/live-artists.ts`, `src/lib/artists-view.ts`, `supabase/migrations/20261222_007_artists.sql` |
 | BS-R43 | SC-BS-20 | UC-BS-21 | TC-BS-60 | этап 5: Edge Function, Resend (код ещё не написан) |
 | BS-R44 | SC-BS-20, SC-BS-21 | — | TC-BS-61 | этап 5: GitHub Actions по расписанию (код ещё не написан) |
@@ -83,5 +83,7 @@
 | BS-R63 | SC-BS-34, SC-BS-35 | UC-BS-30 | TC-BS-97, TC-BS-98, TC-BS-99 | `src/lib/content-schema.ts`, `src/scripts/admin-site.ts`, `src/scripts/live-content.ts`, `supabase/migrations/20261222_008_site_content.sql` |
 | BS-R64 | SC-BS-34 | UC-BS-31 | TC-BS-100 | `src/scripts/admin-preview.ts`, `src/scripts/edit-mode.ts`, `src/styles/admin.css` |
 | BS-R65 | SC-BS-36 | UC-BS-32 | TC-BS-101, TC-BS-102, TC-BS-103 | `src/scripts/admin-artists.ts`, `src/scripts/live-artists.ts`, `supabase/migrations/20261222_009_new_artists.sql` |
+| BS-R66 | SC-BS-37 | UC-BS-30, UC-BS-31 | TC-BS-104 | `src/pages/admin.astro` |
+| BS-R67 | — | — | TC-BS-106 | `src/components/Footer.astro`, `src/styles/v21.css` |
 | BS-NF10 | SC-BS-20, SC-BS-21 | — | TC-BS-55, TC-BS-62 | все этапы |
 | BS-NF11 | SC-BS-20 | UC-BS-17 | TC-BS-63 | `src/scripts/request.ts` (сообщение и почта агентства), данные сайта из JSON при сборке |
