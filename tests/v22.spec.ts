@@ -341,6 +341,7 @@ test("TC-BS-49 biography only in the artist window", async ({ page }) => {
   await page.goto("./");
   await page.evaluate(() => (document.querySelector('.artist-card[data-artist="paciotti"]') as HTMLElement).click());
   await expect(page.locator("#modalBio")).toContainText("Gazosa");
+  await expect(page.locator("#modalBio")).toBeVisible(); // the text is ready a moment before the window opens
   await page.keyboard.press("Escape");
   await expect(page.locator("#detailsDialog")).not.toHaveAttribute("open", "");
   await page.evaluate(() => (document.querySelector(".tour-card") as HTMLElement).click());
