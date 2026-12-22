@@ -1,4 +1,5 @@
 import artists from "../content/artists.json";
+import { initTours } from "./admin-tours";
 import { initPeople } from "./admin-people";
 import { SUPABASE_KEY, SUPABASE_URL } from "../lib/supabase";
 
@@ -19,6 +20,7 @@ let rows: Row[] = [];
 let filter = "all";
 let isAdmin = false;
 let people: ReturnType<typeof initPeople>;
+let tours: ReturnType<typeof initTours>;
 /** Unsaved edits by request id: they survive filtering, search and automatic refresh. */
 const drafts = new Map<string, { status: string; note: string }>();
 /** BS-R54: on a phone the card is short and opens on tap; wide screens show everything at once. */
@@ -86,6 +88,15 @@ async function rest(path: string, init: RequestInit = {}): Promise<Response> {
   return res;
 }
 
+/** BS-R41: the cabinet has two sections; the requests keep refreshing while the other one is open. */
+function openTab(tab: "requests" | "tours") {
+  const other = tab === "tours";
+  $("adShows").hidden = !other;
+  for (const id of ["adFilters", "adTools", "adList", "adStatus"]) $(id).classList.toggle("admin-off", other);
+  $("adHead").textContent = other ? "Афиша" : "Заявки";
+  $("adTabs").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === tab)));
+}
+
 function showLogin(message: string) {
   rows = [];
   isAdmin = false;
@@ -98,6 +109,9 @@ function showLogin(message: string) {
   closePassword();
   openSettings(false);
   people.clear();
+  tours.clear();
+  openTab("requests");
+  $("adTabs").hidden = true;
   $("adMail").hidden = true;
   $("adLogin").hidden = false;
   say(message);
@@ -346,6 +360,7 @@ async function showList() {
     rows = await fetchRows();
     $("adReload").hidden = false;
     $("adSetOpen").hidden = false;
+    $("adTabs").hidden = false;
     $("adFilters").hidden = false;
     $("adTools").hidden = false;
     renderList();
@@ -429,6 +444,14 @@ export function initAdmin() {
   const form = $<HTMLFormElement>("adLogin");
   const base = $("main").dataset.base ?? "/";
   people = initPeople(rest);
+  tours = initTours(rest);
+  $("adTabs").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    const tab = b.dataset.tab === "tours" ? "tours" : "requests";
+    closePassword();
+    openSettings(false);
+    openTab(tab);
+    if (tab === "tours") void tours.show();
+  }));
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
@@ -499,7 +522,7 @@ export function initAdmin() {
     try { result.textContent = await savePassword($<HTMLInputElement>("adNewPass").value); }
     catch { result.textContent = `Пароль не сохранён. ${DOWN}`; }
   });
-  $("adReload").addEventListener("click", () => void showList());
+  $("adReload").addEventListener("click", () => { void showList(); if (!$("adShows").hidden) void tours.show(); });
   $("adLogout").addEventListener("click", async () => {
     const s = load();
     save(null);

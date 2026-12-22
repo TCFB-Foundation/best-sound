@@ -33,16 +33,17 @@ function startGsap() {
 
     const fmt = new Intl.NumberFormat(root.lang);
     gsap.utils.toArray<HTMLElement>("[data-count]").forEach(el => {
-      const target = Number(el.dataset.count);
+      // read on every frame: live data may change the number (BS-R41)
+      const target = () => Number(el.dataset.count);
       const suffix = el.dataset.suffix ?? "";
       const counter = { v: 0 };
       gsap.to(counter, {
-        v: target,
+        v: 1,
         duration: 1.8,
         ease: "power2.out",
         scrollTrigger: { trigger: el, start: "top 92%", once: true },
-        onUpdate: () => { el.textContent = fmt.format(Math.round(counter.v)) + suffix; },
-        onComplete: () => { el.textContent = fmt.format(target) + suffix; }
+        onUpdate: () => { el.textContent = fmt.format(Math.round(counter.v * target())) + suffix; },
+        onComplete: () => { el.textContent = fmt.format(target()) + suffix; }
       });
     });
   });

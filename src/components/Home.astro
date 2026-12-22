@@ -6,7 +6,6 @@ import Hero from "./Hero.astro";
 import Upcoming from "./Upcoming.astro";
 import SectionHead from "./SectionHead.astro";
 import ArtistCard from "./ArtistCard.astro";
-import TourCard from "./TourCard.astro";
 import Gallery from "./Gallery.astro";
 import Videos from "./Videos.astro";
 import About from "./About.astro";
@@ -21,29 +20,29 @@ import ConcertDialog from "./ConcertDialog.astro";
 import DetailsDialog from "./DetailsDialog.astro";
 import { pathOf, ui, type Lang } from "../i18n/ui";
 import { artistPhoto, loadSite } from "../lib/site";
-import { photoOf } from "../lib/photos";
+import { tourPhotoFiles, tourPhotos } from "../lib/tour-photos";
+import { archiveHtml } from "../lib/tours-view";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang];
-const { artists, upcoming, archive, clientData, stats, cities, tours } = await loadSite(lang);
+const { artists, upcoming, archive, clientData, stats, places, tours } = await loadSite(lang);
 const names = Object.fromEntries(artists.map(a => [a.id, a.name]));
 const safina = artists.find(a => a.id === "safina")!;
 const upcomingSafina = upcoming.find(u => u.artist === "safina");
 const dialogImages = Object.fromEntries(
   await Promise.all(artists.map(async a => [a.id, (await getImage({ src: artistPhoto[a.id], format: "webp", width: 900, quality: 70 })).src] as const))
 );
-const tourImages = Object.fromEntries(
-  await Promise.all(tours.filter(x => x.photo).map(async x => [x.id, (await getImage({ src: photoOf(x.photo!), format: "webp", width: 900, quality: 70 })).src] as const))
-);
-const data = JSON.stringify({ ...clientData, images: dialogImages, tourImages, ui: { modalArchive: t.modalArchive, modalDates: t.modalDates, searchEmpty: t.searchEmpty, modalRequest: t.modalRequest, modalBio: t.modalBio, modalSource: t.modalSource, modalListen: t.modalListen } });
+const { dialog, ...photos } = await tourPhotos(tourPhotoFiles);
+const tourImages = Object.fromEntries(tours.filter(x => x.photo).map(x => [x.id, dialog[x.photo!]!]));
+const data = JSON.stringify({ ...clientData, images: dialogImages, tourImages, photos, dialog, names, ui: { modalArchive: t.modalArchive, modalDates: t.modalDates, searchEmpty: t.searchEmpty, modalRequest: t.modalRequest, modalBio: t.modalBio, modalSource: t.modalSource, modalListen: t.modalListen } });
 ---
 <Layout lang={lang} path={pathOf[lang]} preloadHero>
   <Header lang={lang} hasUpcoming={upcoming.length > 0} />
   <Hero lang={lang} genre={safina.genre[lang]} upcomingTourId={upcomingSafina?.id} />
   <main class="main container" id="main">
     <div class="feature-stripe"><span class="red-line"></span><span>{t.stripe}</span><span class="muted">/ {t.stripeEnd}</span></div>
-    <Upcoming lang={lang} tours={upcoming} names={names} />
+    <Upcoming lang={lang} tours={upcoming} names={names} photos={photos} />
     <section class="section" id="artists" data-reveal>
       <SectionHead lang={lang} title={t.artistsTitle} intro={t.artistsInfo} />
       <div class="bento-artists" id="artistScroller">
@@ -55,11 +54,9 @@ const data = JSON.stringify({ ...clientData, images: dialogImages, tourImages, u
     <CtaBand lang={lang} />
     <section class="section" id="concerts" data-reveal>
       <SectionHead lang={lang} title={t.archiveTitle} intro={t.archiveInfo} />
-      <div class="tour-grid" id="tourScroller">
-        {archive.map(tour => <TourCard lang={lang} id={tour.id} name={names[tour.artist] ?? tour.artist} year={tour.year} title={tour.title[lang]} count={tour.dates.length} photo={tour.photo} />)}
-      </div>
+      <div class="tour-grid" id="tourScroller" set:html={archiveHtml(lang, archive, names, photos)} />
     </section>
-    <Geography lang={lang} cities={cities} count={stats.cities} />
+    <Geography lang={lang} places={places} count={stats.cities} />
     <Timeline lang={lang} tours={tours} names={names} />
     <About lang={lang} stats={stats} />
   </main>

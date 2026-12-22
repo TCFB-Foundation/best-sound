@@ -1,3 +1,4 @@
+import { SUPABASE_URL } from "../src/lib/supabase";
 /**
  * Smoke tests: test cases TC-BS-01…14 from docs/test/TCS.md.
  * Each test runs for RU, EN, IT on desktop (1440×900) and phone (390×844).
@@ -133,7 +134,7 @@ for (const p of pages) {
     test("TC-BS-13 images load, use AVIF/WebP, no third-party requests", async ({ page, baseURL }) => {
       const origin = new URL(baseURL!).origin;
       const foreign: string[] = [];
-      page.on("request", r => { const u = r.url(); if (!u.startsWith(origin) && !u.startsWith("data:") && !u.includes(TURNSTILE_HOST)) foreign.push(u); });
+      page.on("request", r => { const u = r.url(); if (!u.startsWith(origin) && !u.startsWith("data:") && !u.includes(TURNSTILE_HOST) && !u.startsWith(`${SUPABASE_URL}/rest/v1/tours?`)) foreign.push(u); });
       await open(page, p.path);
       await page.evaluate(async () => {
         for (let y = 0; y < document.body.scrollHeight; y += 400) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); }
