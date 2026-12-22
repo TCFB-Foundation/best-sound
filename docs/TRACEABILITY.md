@@ -98,5 +98,6 @@
 | BS-R78 | SC-BS-46 | UC-BS-23, UC-BS-36 | TC-BS-54, TC-BS-69, TC-BS-126 | `src/lib/company.ts`, `src/pages/privacy.astro`, `src/pages/consent.astro`, `src/pages/terms.astro` |
 | BS-R79 | SC-BS-47 | UC-BS-24 | TC-BS-127 | `src/components/Contacts.astro`, `src/i18n/ui.ts`, `src/scripts/live-content.ts` |
 | BS-R80 | — | — | TC-BS-124, TC-BS-125 | `scripts/csp.mjs`, `src/scripts/admin.ts` |
+| BS-R81 | SC-BS-48 | UC-BS-37 | TC-BS-128 | `src/lib/laws.ts`, `src/components/Laws.astro`, `src/pages/privacy.astro`, `src/pages/consent.astro`, `src/pages/terms.astro` |
 | BS-NF10 | SC-BS-20, SC-BS-21 | — | TC-BS-55, TC-BS-62 | все этапы |
 | BS-NF11 | SC-BS-20 | UC-BS-17 | TC-BS-63 | `src/scripts/request.ts` (сообщение и почта агентства), данные сайта из JSON при сборке |

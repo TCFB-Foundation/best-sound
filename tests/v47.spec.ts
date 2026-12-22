@@ -50,6 +50,26 @@ test("TC-BS-126 the legal pages name the company, lead to each other and hide em
   }
 });
 
+/** TC-BS-128 · BS-R81: the legal pages are built on articles of the law and give a link to every act they rely on. */
+test("TC-BS-128 the legal pages refer to the law", async ({ page }) => {
+  const need = {
+    "privacy.html": ["ч. 2 той же статьи", "п. 1 ч. 1 ст. 6", "ч. 7 ст. 14", "ч. 5.1 ст. 21", "ч. 3.1 ст. 21", "ст. 12 Закона", "№ 253", "№ 1119", "Brevo"],
+    "terms.html": ["ч. 2 ст. 10", "ст. 437", "ст. 432", "ст. 1229", "ст. 1274", "ст. 15.7", "ст. 1212", "272.1", "п. 2 ст. 17"],
+    "consent.html": ["ст. 9", "п. 1 ч. 1 ст. 6", "ст. 12 Закона", "ч. 5 ст. 21"]
+  };
+  for (const [path, parts] of Object.entries(need)) {
+    await page.goto(path);
+    for (const part of parts) await expect(page.locator("main")).toContainText(part);
+    // nothing the company has not confirmed may be stated as done
+    await expect(page.locator("main")).not.toContainText(/уведомление (подано|направлено)|включён в реестр операторов/i);
+  }
+  for (const [path, count] of [["privacy.html", 2], ["terms.html", 8]] as const) {
+    await page.goto(path);
+    const links = page.locator('.laws a[href^="https://www.consultant.ru/document/cons_doc_LAW_"]');
+    await expect(links).toHaveCount(count);
+  }
+});
+
 for (const path of ["./", "lang-en.html", "lang-it.html"]) {
   test(`TC-BS-127 every contact of the agency's own site on ${path}`, async ({ page }) => {
     await stubTurnstile(page);
