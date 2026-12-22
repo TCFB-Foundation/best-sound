@@ -49,7 +49,7 @@ test("TC-BS-58 add a tour with a new city; nothing is sent while a field is miss
   for (const button of await page.locator("#cabTour button:visible").all()) expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await page.click('#cabTour button[type="submit"]');
   await expect(page.locator(".admin-tour")).toHaveCount(2);
-  expect(writes[0]).toEqual({ method: "POST", body: { artist: "safina", year: next, title: { ru: "Летний тур", en: "Летний тур", it: "Летний тур" }, photo: null, dates: [{ date: `${next}-07-10`, city: "Tula", ru: "Тула", it: "Tula", cc: "RU" }] } });
+  expect(writes[0]).toEqual({ method: "POST", body: { artist: "safina", year: next, title: { ru: "Летний тур", en: "Летний тур", it: "Летний тур" }, photo: null, focus: null, dates: [{ date: `${next}-07-10`, city: "Tula", ru: "Тула", it: "Tula", cc: "RU" }] } });
   // the city is described once: the next tour already knows it
   await page.click("#cabTourAdd");
   await page.fill("#cabTourRu", "Ещё тур");

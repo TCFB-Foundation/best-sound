@@ -58,7 +58,7 @@
 | BS-R38 | SC-BS-20 | UC-BS-17 | TC-BS-54, TC-BS-55 | `supabase/migrations/20261221_001_requests.sql`, `supabase/tests/requests_rls.sql` |
 | BS-R39 | SC-BS-20 | UC-BS-17 | TC-BS-56 | ловушка и лимит 5/час: `request.ts`, триггер `requests_guard`; Turnstile: `supabase/functions/verify-request/`, `RequestForm.astro` (BS-D27) |
 | BS-R40 | SC-BS-21 | UC-BS-18 | TC-BS-57, TC-BS-64, TC-BS-65, TC-BS-66 | `src/pages/admin.astro`, `src/scripts/admin.ts`, `src/styles/admin.css`, `src/components/Footer.astro`, `supabase/migrations/20261221_002_admin.sql`, `supabase/tests/admin_rls.sql` | |
-| BS-R41 | SC-BS-22, SC-BS-38 | UC-BS-19 | TC-BS-58, TC-BS-93, TC-BS-94, TC-BS-105 | `src/scripts/admin-tours.ts`, `src/scripts/live-tours.ts`, `src/lib/tours-view.ts`, `supabase/migrations/20261222_006_tours.sql` |
+| BS-R41 | SC-BS-22, SC-BS-38 | UC-BS-19 | TC-BS-58, TC-BS-93, TC-BS-94, TC-BS-105, TC-BS-110, TC-BS-111 | `src/scripts/admin-tours.ts`, `src/scripts/live-tours.ts`, `src/lib/tours-view.ts`, `supabase/migrations/20261222_006_tours.sql`, `supabase/migrations/20261222_010_tour_photos.sql` |
 | BS-R42 | SC-BS-23 | UC-BS-20 | TC-BS-59, TC-BS-95, TC-BS-96 | `src/scripts/admin-artists.ts`, `src/scripts/live-artists.ts`, `src/lib/artists-view.ts`, `supabase/migrations/20261222_007_artists.sql` |
 | BS-R43 | SC-BS-20 | UC-BS-21 | TC-BS-60 | этап 5: Edge Function, Resend (код ещё не написан) |
 | BS-R44 | SC-BS-20, SC-BS-21 | — | TC-BS-61 | этап 5: GitHub Actions по расписанию (код ещё не написан) |

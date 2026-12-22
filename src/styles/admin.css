@@ -108,7 +108,10 @@
 #cabShows > ul { justify-self: stretch; }
 .admin-tour-form { width: 100%; max-width: 640px; margin: 0; }
 .admin-tour-form label { display: grid; gap: 6px; }
-.admin-preview { width: 160px; height: 110px; object-fit: cover; border-radius: 10px; }
+.admin-ready { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+.admin-ready-shot { padding: 0; border: 2px solid transparent; border-radius: 12px; background: #17181d; overflow: hidden; cursor: pointer; }
+.admin-ready-shot:is(:hover, :focus-visible) { border-color: var(--red); }
+.admin-ready-shot img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .admin-date-list { display: grid; gap: 12px; }
 .admin-date-row { display: grid; grid-template-columns: minmax(0, 170px) minmax(0, 1fr); gap: 10px; min-width: 0; margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
 .admin-date-row .admin-remove { grid-column: 1 / -1; justify-self: start; }

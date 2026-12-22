@@ -6,7 +6,7 @@ import { artistShots, blockShots, builtPhotos } from "../lib/artist-shots";
 import { sitePhotos } from "../lib/site";
 import "../styles/admin.css";
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
-const { dialog: tourShots } = await tourPhotos(tourPhotoFiles);
+const { dialog: tourShots, focus: tourFocus } = await tourPhotos(tourPhotoFiles);
 const shots = await artistShots();
 const siteShots = await blockShots();
 const languages = [["ru", "По-русски"], ["en", "По-английски"], ["it", "По-итальянски"]] as const;
@@ -131,14 +131,19 @@ const languages = [["ru", "По-русски"], ["en", "По-английски"
     <section id="cabShows" aria-label="Афиша" hidden>
       <button class="btn btn-red" type="button" id="cabTourAdd">Добавить тур</button>
       <p id="cabTourResult" class="admin-status" role="status" aria-live="polite" tabindex="-1"></p>
-      <form id="cabTour" class="admin-login admin-tour-form" data-photos={JSON.stringify(tourShots)} novalidate hidden>
+      <form id="cabTour" class="admin-login admin-tour-form" data-photos={JSON.stringify(tourShots)} data-focus={JSON.stringify(tourFocus)} novalidate hidden>
         <h2 id="cabTourHead"></h2>
         <label>Артист<select id="cabTourArtist"></select></label>
         <label>Название тура по-русски<input id="cabTourRu" maxlength="120" autocomplete="off" required /></label>
         <label>По-английски (можно не заполнять)<input id="cabTourEn" maxlength="120" autocomplete="off" /></label>
         <label>По-итальянски (можно не заполнять)<input id="cabTourIt" maxlength="120" autocomplete="off" /></label>
-        <label>Фото<select id="cabTourPhoto"></select></label>
-        <img id="cabTourPreview" class="admin-preview" alt="Выбранное фото" hidden />
+        <div class="admin-field">
+          <h3>Фото тура</h3>
+          <p id="cabTourPhotoHint"></p>
+          <ul id="cabTourPhotos" class="admin-photos"></ul>
+          <label class="btn btn-dark admin-file">Загрузить своё фото<input id="cabTourFile" type="file" accept="image/jpeg,image/png,image/webp" /></label>
+          <details id="cabTourReady"><summary>Выбрать из готовых фото</summary><div id="cabTourShots" class="admin-ready"></div></details>
+        </div>
         <div id="cabTourDates" class="admin-date-list"></div>
         <datalist id="cabCities"></datalist>
         <button class="btn btn-dark" type="button" id="cabTourDate">Ещё дата</button>

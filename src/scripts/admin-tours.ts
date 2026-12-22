@@ -4,6 +4,7 @@ import type { Tour, TourDate } from "../lib/tours-view";
 import { button, DOWN, formState, make, SAVED, type Api } from "./admin-dom";
 import { artistOptions, isAway, loadNames, nameOf } from "./admin-names";
 import { guard } from "./admin-guard";
+import { photoEditor } from "./admin-photos";
 import type { Preview } from "./admin-preview";
 
 type Row = Tour & { hidden: boolean; deleted_at: string | null };
@@ -35,10 +36,25 @@ export function initTours(api: Api, preview: Preview) {
   const result = document.getElementById("cabTourResult") as HTMLElement;
   const artist = document.getElementById("cabTourArtist") as HTMLSelectElement;
   const titles = { ru: document.getElementById("cabTourRu") as HTMLInputElement, en: document.getElementById("cabTourEn") as HTMLInputElement, it: document.getElementById("cabTourIt") as HTMLInputElement };
-  const photo = document.getElementById("cabTourPhoto") as HTMLSelectElement;
-  const cover = document.getElementById("cabTourPreview") as HTMLImageElement;
   const dates = document.getElementById("cabTourDates") as HTMLElement;
-  const photos = JSON.parse(form.dataset.photos ?? "{}") as Record<string, string>;
+  /** Photos of the build that a tour may take. */
+  const ready = JSON.parse(form.dataset.photos ?? "{}") as Record<string, string>, faces = JSON.parse(form.dataset.focus ?? "{}") as Record<string, string>;
+  const choices = document.getElementById("cabTourShots") as HTMLElement, choiceBox = document.getElementById("cabTourReady") as HTMLDetailsElement;
+  const photo = photoEditor({
+    list: document.getElementById("cabTourPhotos") as HTMLUListElement, picker: document.getElementById("cabTourFile") as HTMLInputElement,
+    shots: ready, empty: true, tell: words => { result.textContent = words; }, changed: () => { hint(); show(); }
+  });
+  const setPhoto = (src?: string | null, focus?: string | null) => photo.set(src ? [{ src, focus: focus ?? faces[src] ?? "50% 30%" }] : [], { folder: "tours", max: 1 });
+  /** The photo as two columns of the table; a point that is the same as in the build is left to the build. */
+  const chosen = () => {
+    const now = photo.photos()[0];
+    return { photo: now?.src ?? null, focus: !now || now.focus === faces[now.src] ? null : now.focus };
+  };
+  const state = () => formState(form) + JSON.stringify(photo.photos());
+  function hint() {
+    document.getElementById("cabTourPhotoHint")!.textContent = photo.photos().length
+      ? "Коснитесь лица на снимке, чтобы сайт его не обрезал." : "Сейчас фото нет: сайт сам рисует обложку.";
+  }
   let rows: Row[] = [];
   let editing: string | null = null;
   let before = "";
@@ -103,16 +119,10 @@ export function initTours(api: Api, preview: Preview) {
   function show(at?: string) {
     const days = collect(), id = editing ?? "new";
     const last = rows.find(r => r.id === editing)?.dates ?? [];
-    const draft = { id, artist: artist.value, year: 0, title: readTitle(), photo: photo.value || null, dates: typeof days === "string" ? last : days };
+    const draft = { id, artist: artist.value, year: 0, title: readTitle(), ...chosen(), dates: typeof days === "string" ? last : days };
     draft.year = Number(draft.dates[0]?.date.slice(0, 4) ?? 0);
-    preview.update({ tours: [...visible().filter(r => r.id !== id), draft], ...(at ? { at } : {}) });
+    preview.update({ tours: [...visible().filter(r => r.id !== id), draft], files: photo.files(), ...(at ? { at } : {}) });
   }
-
-  const showPreview = () => {
-    cover.hidden = !photos[photo.value];
-    if (photos[photo.value]) cover.src = photos[photo.value]!;
-  };
-  photo.addEventListener("change", showPreview);
 
   function open(row?: Row) {
     editing = row?.id ?? null;
@@ -123,12 +133,21 @@ export function initTours(api: Api, preview: Preview) {
     for (const lang of ["ru", "en", "it"] as const) titles[lang].value = row?.title[lang] ?? "";
     // a photo belongs to one card only (BS-R11)
     const taken = new Set(rows.filter(r => r.id !== editing && !r.deleted_at).map(r => r.photo));
-    const free = Object.keys(photos).filter(f => !taken.has(f));
-    photo.replaceChildren(new Option("Без фото (рисованная обложка)", ""), ...free.map((f, i) => new Option(f === row?.photo ? "Нынешнее фото" : `Свободное фото ${i + 1}`, f)));
-    photo.value = row?.photo ?? "";
-    showPreview();
+    const free = Object.keys(ready).filter(f => !taken.has(f));
+    choiceBox.hidden = !free.length;
+    choiceBox.open = false;
+    choices.replaceChildren(...free.map((f, i) => {
+      const pick = button("", "admin-ready-shot", () => { setPhoto(f); hint(); show(placeOf(editing ?? "new")); }), img = make("img");
+      img.src = ready[f]!;
+      img.alt = `Готовое фото ${i + 1}`;
+      img.loading = "lazy";
+      pick.append(img);
+      return pick;
+    }));
+    setPhoto(row?.photo, row?.focus);
+    hint();
     dates.replaceChildren(...(row?.dates.length ? row.dates.map(dateRow) : [dateRow()]));
-    before = formState(form);
+    before = state();
     show(row ? placeOf(row.id) : "#upcoming");
     result.textContent = "";
     form.hidden = false;
@@ -139,6 +158,7 @@ export function initTours(api: Api, preview: Preview) {
   function close() {
     if (!form.hidden) preview.update({ tours: visible() });
     form.hidden = true;
+    photo.clear();
     add.hidden = list.hidden = false;
   }
 
@@ -181,7 +201,7 @@ export function initTours(api: Api, preview: Preview) {
   }
 
   async function load() {
-    const [answer] = await Promise.all([rest("tours?select=id,artist,year,title,photo,dates,hidden,deleted_at"), loadNames(api)]);
+    const [answer] = await Promise.all([rest("tours?select=id,artist,year,title,photo,focus,dates,hidden,deleted_at"), loadNames(api)]);
     const data = await answer.json() as Row[];
     const latest = (r: Row) => r.dates.at(-1)?.date ?? "";
     rows = data.sort((a, b) => Number(!!a.deleted_at) - Number(!!b.deleted_at) || latest(b).localeCompare(latest(a)));
@@ -198,11 +218,12 @@ export function initTours(api: Api, preview: Preview) {
     const title = readTitle(), days = collect();
     if (!title.ru) { result.textContent = "Напишите название тура по-русски."; titles.ru.focus(); return false; }
     if (typeof days === "string") { result.textContent = days; return false; }
-    const body = { artist: artist.value, year: Number(days[0]!.date.slice(0, 4)), title, photo: photo.value || null, dates: days };
     busy = true;
     form.inert = true;
     result.textContent = "Сохраняю…";
     try {
+      await photo.upload(api);
+      const body = { artist: artist.value, year: Number(days[0]!.date.slice(0, 4)), title, ...chosen(), dates: days };
       if (editing) await patch(editing, body);
       else await rest("tours", { method: "POST", body: JSON.stringify(body) });
       form.hidden = true; // the page keeps the new version while the list is loading
@@ -211,13 +232,17 @@ export function initTours(api: Api, preview: Preview) {
       result.textContent = SAVED;
       result.focus();
       return true;
-    } catch { result.textContent = `Не сохранено. ${DOWN}`; return false; }
+    } catch {
+      result.textContent = `Не сохранено. ${DOWN}`;
+      if (!form.hidden) show(); // a photo may have got a new name
+      return false;
+    }
     finally { busy = false; form.inert = false; }
   }
   form.addEventListener("input", () => show());
   form.addEventListener("change", () => show(placeOf(editing ?? "new")));
   form.addEventListener("submit", event => { event.preventDefault(); void save(); });
-  guard({ dirty: () => !form.hidden && formState(form) !== before, save, discard: close });
+  guard({ dirty: () => !form.hidden && state() !== before, save, discard: close });
 
   return {
     async show() {

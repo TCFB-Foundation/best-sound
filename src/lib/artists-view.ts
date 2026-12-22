@@ -9,8 +9,8 @@ export interface ArtistRow { id: string; name: string | null; hidden: boolean; g
 
 /** Longer side of the two stored sizes. */
 export const PHOTO_SIZES = { large: 1600, small: 800 };
-const STORED = /^(safina|turner|paciotti|site|a-[0-9a-f-]{36})\/[0-9a-f-]{36}\.(webp|jpg)$/;
-const FOCUS = /^(\d{1,2}|100)% (\d{1,2}|100)%$/;
+const STORED = /^(safina|turner|paciotti|site|tours|a-[0-9a-f-]{36})\/[0-9a-f-]{36}\.(webp|jpg)$/;
+export const FOCUS = /^(\d{1,2}|100)% (\d{1,2}|100)%$/;
 
 /** BS-R65: artists added in the cabinet. */
 export const isNewArtist = (id: unknown): id is string => typeof id === "string" && /^a-[0-9a-f-]{36}$/.test(id);

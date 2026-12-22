@@ -4,11 +4,14 @@
  */
 import { cityNames, countryOf } from "../i18n/cities";
 import { chronicle } from "../i18n/chronicle";
+import { FOCUS, isStored, PHOTO_SIZES, smallName, storedUrl } from "./artists-view";
 import { cityCount, formatDate, langIndex, mailto, ui, type Lang } from "../i18n/ui";
 
 export interface TourDate { date: string; city: string; ru?: string | undefined; it?: string | undefined; cc?: string | undefined }
 export interface Tour {
   id: string; artist: string; year: number; photo?: string | null | undefined;
+  /** The face on the photo; without it the point of the build is used. */
+  focus?: string | null | undefined;
   title: { ru: string; en?: string | undefined; it?: string | undefined };
   dates: TourDate[];
 }
@@ -39,7 +42,19 @@ export function summarize(list: Tour[], today: string) {
   return { tours, upcoming, archive, places, stats };
 }
 
+/** BS-R41: a photo of the build or of the agency's own storage; undefined means a drawn cover. */
+function shotOf(tour: Tour, built: Record<string, Picture>): Picture | undefined {
+  const src = tour.photo;
+  if (!src) return undefined;
+  if (!isStored(src)) return built[src];
+  const webp = `${storedUrl(smallName(src))} ${PHOTO_SIZES.small}w, ${storedUrl(src)} ${PHOTO_SIZES.large}w`;
+  return { avif: "", webp, src: storedUrl(src), width: 1600, height: 1000 }; // the styles crop every cover, so the size only holds the place
+}
+export const focusOfTour = (tour: Tour, built: Record<string, string>): string =>
+  tour.focus && FOCUS.test(tour.focus) ? tour.focus : built[tour.photo ?? ""] ?? "50% 30%";
+
 export function picture(p: Picture, sizes: string, alt: string, focus: string): string {
+  if (!p.avif) return `<picture><img srcset="${esc(p.webp)}" sizes="${sizes}" src="${esc(p.src)}" width="${p.width}" height="${p.height}" alt="${esc(alt)}" loading="lazy" decoding="async" style="object-position:${esc(focus)}"></picture>`;
   return `<picture><source type="image/avif" srcset="${esc(p.avif)}" sizes="${sizes}"><source type="image/webp" srcset="${esc(p.webp)}" sizes="${sizes}">` +
     `<img src="${esc(p.src)}" width="${p.width}" height="${p.height}" alt="${esc(alt)}" loading="lazy" decoding="async" style="object-position:${esc(focus)}"></picture>`;
 }
@@ -49,7 +64,7 @@ export function upcomingHtml(lang: Lang, tours: Tour[], names: Record<string, st
   return tours.map(tour => {
     const name = names[tour.artist] ?? tour.artist;
     const first = tour.dates[0]!;
-    const shot = tour.photo ? photos.upcoming[tour.photo] : undefined;
+    const shot = shotOf(tour, photos.upcoming);
     const items = tour.dates.map(d => {
       const place = cityOf(d, lang);
       const ask = mailto(`${name} — ${place}, ${formatDate(lang, d.date, { day: "2-digit", month: "2-digit", year: "numeric" })}`);
@@ -57,7 +72,7 @@ export function upcomingHtml(lang: Lang, tours: Tour[], names: Record<string, st
         `<span class="upcoming-city">${esc(place)}</span><a class="upcoming-ask" href="${esc(ask)}"><span class="upcoming-ask-text" data-text="ticketsInfo">${esc(t.ticketsInfo)}</span> <span aria-hidden="true">↗</span></a></li>`;
     }).join("");
     return `<article class="upcoming-card" data-upcoming-tour="${esc(tour.id)}"><div class="upcoming-photo">` +
-      (shot ? picture(shot, "(max-width: 720px) 100vw, 420px", name, photos.focus[tour.photo!]!)
+      (shot ? picture(shot, "(max-width: 720px) 100vw, 420px", name, focusOfTour(tour, photos.focus))
         : `<canvas class="art" data-art="${esc(tour.id)}" width="840" height="900" role="img" aria-label="${esc(name)}"></canvas>`) +
       `</div><div class="upcoming-body"><div class="eyebrow">${esc(titleOf(tour, lang))}</div><h3 class="upcoming-artist">${esc(name)}</h3>` +
       `<div class="upcoming-next" data-next><span class="upcoming-next-label">${esc(t.nextDate)}</span>` +
@@ -71,10 +86,10 @@ export function archiveHtml(lang: Lang, tours: Tour[], names: Record<string, str
   return tours.map(tour => {
     const name = names[tour.artist] ?? tour.artist;
     const title = titleOf(tour, lang);
-    const shot = tour.photo ? photos.card[tour.photo] : undefined;
+    const shot = shotOf(tour, photos.card);
     return `<button class="tour-card" type="button" data-tour="${esc(tour.id)}" data-initials="${esc(name.split(" ").map(w => w[0]).join(""))}" aria-label="${esc(`${ui[lang].seeDetails}: ${name} ${tour.year}, ${title}`)}">` +
       `<span class="tour-cover" aria-hidden="true">` +
-      (shot ? picture(shot, "(max-width: 720px) 50vw, 300px", "", photos.focus[tour.photo!]!) : `<canvas class="art" data-art="${esc(tour.id)}" width="480" height="300"></canvas>`) +
+      (shot ? picture(shot, "(max-width: 720px) 50vw, 300px", "", focusOfTour(tour, photos.focus)) : `<canvas class="art" data-art="${esc(tour.id)}" width="480" height="300"></canvas>`) +
       `<span class="tour-year">${tour.year}</span></span><span class="tour-artist">${esc(title)}</span><span class="tour-name">${esc(name)}</span>` +
       `<span class="tour-city">${esc(cityCount(lang, tour.dates.length))}<span class="tour-arrow" aria-hidden="true">↗</span></span></button>`;
   }).join("");
