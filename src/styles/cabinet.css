@@ -196,7 +196,8 @@
   .cab .admin-top { align-items: start; margin-bottom: 16px; }
   .cab-in .cab .admin-top:has(#cabMore:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
   .cab-more > summary { width: 100%; padding-inline: 10px; font-size: 16px; white-space: normal; }
-  .cab-more > div { position: static; width: auto; margin-top: 10px; }
+  .cab-more > div { position: static; grid-template-columns: minmax(0, 1fr); width: auto; margin-top: 10px; }
+  .cab-more .btn-red { padding-inline: 8px; font-size: 17px; white-space: normal; }
   .cab-status { grid-template-columns: minmax(0, 1fr); }
   .cab-cover { grid-template-columns: minmax(0, 1fr); }
   .cab .cab-drop { min-height: 150px; }

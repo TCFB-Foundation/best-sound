@@ -105,6 +105,7 @@ test("TC-BS-119 rare tools stand on the right, new requests come without a butto
     expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width - 14);
   }
   expect(await fits(page)).toBe(true);
+  expect(await panel.evaluate(p => p.scrollWidth <= p.clientWidth)).toBe(true);
   await page.keyboard.press("Escape");
   await expect(panel).toBeHidden();
   await more.click();
