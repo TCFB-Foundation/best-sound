@@ -418,7 +418,7 @@ async function savePassword(password: string): Promise<string> {
     if (code !== "same_password") return `Пароль не сохранён. ${DOWN}`;
   }
   const ready = await (await rest("rpc/admin_password_ready", { method: "POST", body: "{}" })).json() as boolean;
-  if (!ready) return "Пароль не включён: у этой почты нет доступа к админке.";
+  if (!ready) return "Пароль не включён: у этой почты нет доступа к кабинету.";
   closePassword();
   say("Пароль сохранён. Теперь можно входить с любого устройства.");
   $("adSetOpen").focus();

@@ -5,7 +5,7 @@ import "../styles/admin.css";
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 ---
 <!-- BS-R40, UC-BS-18: служебная страница. Всё, что здесь видно, разрешает база (RLS), а не этот код. -->
-<Layout lang="ru" path="admin.html" title="Заявки — BEST SOUND" description="Служебная страница агентства." noindex>
+<Layout lang="ru" path="admin.html" title="Кабинет организатора — BEST SOUND" description="Служебная страница агентства." noindex>
   <header class="nav scrolled nav-static">
     <div class="container nav-inner">
       <Brand href={base} label="BEST SOUND — главная" />
@@ -15,7 +15,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
   <main class="admin container" id="main" data-base={base}>
     <div class="admin-top">
       <div>
-        <p class="eyebrow">BEST SOUND / ADMIN</p>
+        <p class="eyebrow">BEST SOUND / КАБИНЕТ ОРГАНИЗАТОРА</p>
         <h1>Заявки</h1>
       </div>
       <div id="adBar" class="admin-bar" hidden>
@@ -25,7 +25,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
       </div>
     </div>
     <form id="adLogin" class="admin-login" hidden>
-      <h2>Вход для администратора</h2>
+      <h2>Вход для организаторов</h2>
       <label for="adEmail">Почта</label>
       <input id="adEmail" type="email" name="email" autocomplete="username" required />
       <label for="adPass">Пароль</label>
@@ -42,11 +42,11 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
       <button class="btn btn-dark" type="button" id="adMailBack">Назад</button>
     </form>
     <section id="adSettings" class="admin-login admin-settings" aria-labelledby="adPeopleTitle" hidden>
-      <h2 id="adPeopleTitle">Администраторы</h2>
+      <h2 id="adPeopleTitle">Организаторы</h2>
       <p>Видят все заявки, могут менять и удалять их.</p>
       <ul id="adPeople" class="admin-people"></ul>
       <form id="adInvite">
-        <label for="adInviteEmail">Почта нового администратора</label>
+        <label for="adInviteEmail">Почта нового организатора</label>
         <div class="admin-invite">
           <input id="adInviteEmail" type="email" autocomplete="off" required />
           <button class="btn btn-red" type="submit">Добавить</button>
