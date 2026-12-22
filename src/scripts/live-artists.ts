@@ -40,7 +40,8 @@ function place(grid: HTMLElement, data: SiteData) {
   select.value = visible.some(a => a.id === chosen) ? chosen : "";
 }
 
-/** True when a name changed: the tours and the gallery show names too. */
+const seen = (data: SiteData) => JSON.stringify([data.names, data.artists.filter(a => a.hidden).map(a => a.id)]);
+/** True when a name or who is on the page changed: the tours and the gallery depend on both. */
 export function applyArtists(data: SiteData, rows: Partial<ArtistRow>[]): boolean {
   const grid = document.getElementById("artistScroller");
   if (!grid) return false;
@@ -48,7 +49,7 @@ export function applyArtists(data: SiteData, rows: Partial<ArtistRow>[]): boolea
     base = structuredClone({ artists: data.artists, images: data.images, names: data.names });
     grid.querySelectorAll<HTMLElement>(".artist-card").forEach(c => cards.set(c.dataset.artist!, c));
   }
-  const before = JSON.stringify(data.names);
+  const before = seen(data);
   const added = rows.filter(r => isNewArtist(r?.id) && typeof r.name === "string");
   data.artists = [...structuredClone(base.artists), ...added.map(r => ({ id: r.id!, name: r.name!, genre: "", description: "", bio: "", listen: [], sources: [] }))];
   data.names = { ...base.names };
@@ -85,5 +86,5 @@ export function applyArtists(data: SiteData, rows: Partial<ArtistRow>[]): boolea
   // a broken answer that hides everybody is not believed
   if (data.artists.every(a => a.hidden)) data.artists.forEach(a => { a.hidden = false; });
   place(grid, data);
-  return JSON.stringify(data.names) !== before;
+  return seen(data) !== before;
 }

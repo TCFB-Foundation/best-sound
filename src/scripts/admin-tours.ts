@@ -2,7 +2,7 @@
 import { cityNames } from "../i18n/cities";
 import type { Tour, TourDate } from "../lib/tours-view";
 import { button, DOWN, formState, make, SAVED, type Api } from "./admin-dom";
-import { artistOptions, loadNames, nameOf } from "./admin-names";
+import { artistOptions, isAway, loadNames, nameOf } from "./admin-names";
 import { guard } from "./admin-guard";
 import type { Preview } from "./admin-preview";
 
@@ -156,7 +156,8 @@ export function initTours(api: Api, preview: Preview) {
   function item(row: Row): HTMLLIElement {
     const li = make("li", "", "admin-tour");
     const first = row.dates[0]?.date, last = row.dates.at(-1)?.date;
-    const state = row.deleted_at ? "Удалён" : row.hidden ? "Скрыт" : "На сайте";
+    const state = row.deleted_at ? "Удалён" : row.hidden ? "Скрыт"
+      : isAway(row.artist) ? "Артист убран с сайта: видны только прошедшие концерты" : "На сайте";
     const about = make("div");
     about.append(make("strong", `${nameOf(row.artist)} · ${row.year}`), make("span", row.title.ru),
       make("span", `${first ? `${day(first)} – ${day(last!)}` : "без дат"} · дат: ${row.dates.length} · ${state}`));

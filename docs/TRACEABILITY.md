@@ -80,10 +80,11 @@
 | BS-R60 | SC-BS-32 | UC-BS-28 | TC-BS-88 | `src/pages/admin.astro`, `src/scripts/admin.ts` |
 | BS-R61 | SC-BS-33 | UC-BS-29 | TC-BS-89, TC-BS-90 | `src/scripts/admin-people.ts`, `src/pages/admin.astro`, `supabase/migrations/20261222_005_admin_people.sql` |
 | BS-R62 | SC-BS-32 | UC-BS-28 | TC-BS-91, TC-BS-92 | `supabase/templates/admin-link.html`, `public/assets/mail/envelope.jpg` |
-| BS-R63 | SC-BS-34, SC-BS-35 | UC-BS-30 | TC-BS-97, TC-BS-98, TC-BS-99 | `src/lib/content-schema.ts`, `src/scripts/admin-site.ts`, `src/scripts/live-content.ts`, `supabase/migrations/20261222_008_site_content.sql` |
+| BS-R63 | SC-BS-34, SC-BS-35 | UC-BS-30 | TC-BS-97, TC-BS-98, TC-BS-99, TC-BS-109 | `src/lib/content-schema.ts`, `src/scripts/admin-site.ts`, `src/scripts/live-content.ts`, `supabase/migrations/20261222_008_site_content.sql` |
 | BS-R64 | SC-BS-34 | UC-BS-31 | TC-BS-100 | `src/scripts/admin-preview.ts`, `src/scripts/edit-mode.ts`, `src/styles/admin.css` |
-| BS-R65 | SC-BS-36 | UC-BS-32 | TC-BS-101, TC-BS-102, TC-BS-103 | `src/scripts/admin-artists.ts`, `src/scripts/live-artists.ts`, `supabase/migrations/20261222_009_new_artists.sql` |
+| BS-R65 | SC-BS-36 | UC-BS-32 | TC-BS-101, TC-BS-102, TC-BS-103, TC-BS-107 | `src/scripts/admin-artists.ts`, `src/scripts/live-artists.ts`, `supabase/migrations/20261222_009_new_artists.sql` |
 | BS-R66 | SC-BS-37 | UC-BS-30, UC-BS-31 | TC-BS-104 | `src/pages/admin.astro` |
 | BS-R67 | — | — | TC-BS-106 | `src/components/Footer.astro`, `src/styles/v21.css` |
+| BS-R68 | SC-BS-39 | UC-BS-27 | TC-BS-108 | `src/scripts/admin.ts` |
 | BS-NF10 | SC-BS-20, SC-BS-21 | — | TC-BS-55, TC-BS-62 | все этапы |
 | BS-NF11 | SC-BS-20 | UC-BS-17 | TC-BS-63 | `src/scripts/request.ts` (сообщение и почта агентства), данные сайта из JSON при сборке |

@@ -58,7 +58,12 @@ async function register(): Promise<void> {
   offerUpdate();
   watch(reg.installing);
   reg.addEventListener("updatefound", () => watch(reg.installing));
-  $("updateBtn").addEventListener("click", () => { accepted = true; reg.waiting?.postMessage({ type: "activate" }); });
+  $("updateBtn").addEventListener("click", () => {
+    accepted = true;
+    if (!reg.waiting) { location.reload(); return; } // another tab has already switched to the new version
+    reg.waiting.postMessage({ type: "activate" });
+    setTimeout(() => location.reload(), 5000); // a busy old worker may keep the new one waiting: a reload lets it in
+  });
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (accepted) location.reload(); });
 
   // An installed app can stay open for days: look for a new version when it comes back to the screen.

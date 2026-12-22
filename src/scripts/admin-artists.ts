@@ -92,7 +92,7 @@ export function initArtists(api: Api, preview: Preview) {
       no.focus();
     });
     confirm.hidden = true;
-    confirm.append(make("p", "Убрать артиста с сайта? Прошедшие туры останутся, а артиста можно будет вернуть."), button("Да, убрать", "btn btn-red", () => void toggle(artist, true)), no);
+    confirm.append(make("p", "Убрать артиста с сайта? Будущие концерты тоже уйдут, прошедшие останутся. Артиста можно будет вернуть."), button("Да, убрать", "btn btn-red", () => void toggle(artist, true)), no);
     if (artist.hidden) {
       about.append(make("span", "Скрыт"));
       li.classList.add("is-deleted");

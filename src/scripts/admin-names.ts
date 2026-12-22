@@ -16,6 +16,7 @@ const all = () => {
     ...rows.filter(r => !built.some(b => b.id === r.id)).map(r => ({ ...r, name: r.name ?? r.id }))];
 };
 export const nameOf = (id: string) => all().find(a => a.id === id)?.name ?? id;
+export const isAway = (id: string) => all().some(a => a.id === id && a.hidden);
 /** Choices for a list; an artist who is off the page stays only where already chosen. */
 export const artistOptions = (chosen?: string | null) =>
   all().filter(a => !a.hidden || a.id === chosen).map(a => new Option(a.name, a.id));

@@ -222,3 +222,13 @@ html[data-motion=off] .geo-row{animation:none!important}
   .timeline-year:nth-child(even){padding-top:18px}
   .footer-controls{flex-wrap:wrap}
 }
+
+/* BS-R63: a word longer than its line breaks instead of widening the page. */
+body { overflow-wrap: break-word; }
+[data-text] { overflow-wrap: anywhere; }
+.section-head > * { min-width: 0; }
+.hero h1 { overflow-wrap: normal; } /* the big name is meant to go past its column */
+.upcoming-ask { white-space: normal; width: max-content; max-width: 170px; }
+/* On the narrowest phones the date, the city and the link do not fit in one line. */
+@media (max-width: 350px) { .upcoming-dates li { grid-template-columns: 96px 1fr; gap: 0 10px; } .upcoming-ask { grid-column: 2; } }
+.cta-bar .btn:first-child, .hero-actions .btn, .cta-band .btn { min-width: 0; max-width: 100%; white-space: normal; }

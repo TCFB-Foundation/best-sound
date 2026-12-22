@@ -7,7 +7,7 @@ import type { SiteData } from "./types";
 export type Refresh = (scope: HTMLElement) => void;
 
 let last: { rows: Tour[]; names: string } | undefined;
-/** BS-R65: an artist got another name or has just arrived. */
+/** BS-R65: an artist got another name, has just arrived, left the page or came back. */
 export function refreshTours(data: SiteData, refresh: Refresh): void {
   if (last) applyTours(data, last.rows, refresh);
 }
@@ -36,7 +36,9 @@ export function applyTours(data: SiteData, rows: Tour[], refresh: Refresh): void
   const { lang, names, photos } = data;
   const renamed = JSON.stringify(names) !== (last?.names ?? JSON.stringify(names));
   last = { rows, names: JSON.stringify(names) };
-  const { tours, upcoming, archive, places, stats } = summarize(rows, today());
+  // BS-R65: an artist who left the page keeps only the concerts already played
+  const gone = new Set(data.artists.filter(a => a.hidden).map(a => a.id));
+  const { tours, upcoming, archive, places, stats } = summarize(rows.map(t => gone.has(t.artist) ? { ...t, dates: t.dates.filter(d => d.date < today()) } : t), today());
   const next = clientTours(lang, [...upcoming, ...archive]);
   const images = Object.fromEntries(tours.filter(t => t.photo && data.dialog[t.photo]).map(t => [t.id, data.dialog[t.photo!]!]));
   if (!renamed && JSON.stringify([next, images, archive.length]) === JSON.stringify([data.tours, data.tourImages, data.archived])) return; // nothing changed: no redraw

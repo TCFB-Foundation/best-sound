@@ -180,8 +180,15 @@ test.describe("with the service worker", () => {
       await page.evaluate(async () => { await (await navigator.serviceWorker.getRegistration())!.update(); });
       await expect(page.locator("#updateToast")).toBeVisible();
       await expect(page.locator("#rfName")).toHaveValue("Анна");
+      // a second tab offers the same version
+      const second = await page.context().newPage();
+      await stubTurnstile(second);
+      await second.goto(page.url());
+      await expect(second.locator("#updateToast")).toBeVisible();
       await Promise.all([page.waitForEvent("load"), page.locator("#updateBtn").click()]);
       await controlled(page);
+      await Promise.all([second.waitForEvent("load"), second.locator("#updateBtn").click()]);
+      await expect(second.locator("#updateToast")).toBeHidden();
       expect((await page.evaluate(() => caches.keys())).filter(k => k.startsWith("bs-shell-"))).toEqual(["bs-shell-two"]);
       await expect(page.locator("#updateToast")).toBeHidden();
     } finally {

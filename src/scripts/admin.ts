@@ -34,6 +34,7 @@ const narrow = matchMedia("(max-width: 720px)");
 const opened = new Set<string>();
 const COLUMNS = "id,created_at,name,phone,email,artist,city,event_date,event_type,budget,comment,lang,status,admin_note";
 const SUBJECT: Record<string, string> = { ru: "Ваша заявка в BEST SOUND", en: "Your request to BEST SOUND", it: "La vostra richiesta a BEST SOUND" };
+const CLOSED = "Доступ к кабинету закрыт. Попросите другого организатора вернуть вашу почту в список.";
 const DOWN = "База сейчас не отвечает. Попробуйте ещё раз.";
 
 const TITLE = document.title;
@@ -76,11 +77,19 @@ async function token(): Promise<string | null> {
   if (!s) return null;
   if (s.expires - Date.now() > 60_000) return s.access;
   const res = await auth("token?grant_type=refresh_token", { refresh_token: s.refresh });
-  if (res.status >= 500) throw new Error("down");
+  if (res.status >= 500 || res.status === 429) throw new Error("down"); // a passing refusal: the sign-in stays
   if (!res.ok) { save(null); return null; }
   const d = await res.json() as Tokens;
   save(session(d.access_token, d.refresh_token, d.expires_in));
   return d.access_token;
+}
+
+/** BS-R68: a refused call may mean that this person is no longer an organiser. */
+async function shutOut(t: string): Promise<boolean> {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/is_admin`, { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${t}`, "Content-Type": "application/json" }, body: "{}" }).catch(() => undefined);
+  if (!res?.ok || await res.json() !== false) return false;
+  save(null);
+  return true;
 }
 
 /** A call to the database or the photo storage as the signed-in organiser. */
@@ -91,6 +100,7 @@ async function api(path: string, init: RequestInit = {}): Promise<Response> {
     ...init,
     headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${t}`, "Content-Type": "application/json", ...init.headers }
   });
+  if (res.status === 403 && await shutOut(t)) { showLogin(CLOSED); throw new Error("signed-out"); }
   if (!res.ok) throw new Error("down");
   return res;
 }
@@ -559,7 +569,7 @@ export function initAdmin() {
     const s = load();
     save(null);
     showLogin("Вы вышли.");
-    if (s) await auth("logout", {}, s.access).catch(() => undefined);
+    if (s) await auth("logout?scope=local", {}, s.access).catch(() => undefined);
   }));
 
   // On a phone the site is above the form: two buttons lead there and back.
