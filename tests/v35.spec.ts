@@ -84,7 +84,7 @@ test("TC-BS-86 a refused password is not switched on", async ({ page }) => {
   await expect(page.locator("#cabPassword")).toBeHidden();
   await page.click("#cabSetOpen");
   await page.click("#cabPassOpen");
-  await page.fill("#cabNewPass", "aaaaaa");
+  await page.fill("#cabNewPass", "aaaaaaaaaa");
   await page.locator('#cabPassword button[type="submit"]').click();
   await expect(page.locator("#cabPassResult")).toContainText("слишком простой");
   expect(calls.some(c => c.path.includes("admin_password_ready"))).toBe(false);

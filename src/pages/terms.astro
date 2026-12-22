@@ -1,0 +1,49 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Brand from "../components/Brand.astro";
+import Footer from "../components/Footer.astro";
+import { CONTACT } from "../i18n/ui";
+import { COMPANY, companyRows } from "../lib/company";
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+<Layout lang="ru" path="terms.html" title="Правила сайта — BEST SOUND" description="Правила сайта концертного агентства BEST SOUND и сведения о компании.">
+  <header class="nav scrolled nav-static">
+    <div class="container nav-inner">
+      <Brand href={base} label="BEST SOUND — главная" />
+      <a class="nav-back" href={base}>← На главную</a>
+    </div>
+  </header>
+  <main class="legal" id="main">
+    <p class="eyebrow">BEST SOUND / ПРАВИЛА</p>
+    <h1>Правила сайта</h1>
+    <p>Правила объясняют, что можно ждать от сайта и чем он не является. Редакция от 22 декабря 2026 года.</p>
+    <h2>1. О компании</h2>
+    <p>{COMPANY.name} — концертное агентство BEST SOUND.</p>
+    <table>
+      {companyRows().map(([k, v]) => <tr><th scope="row">{k}</th><td>{v}</td></tr>)}
+      <tr><th scope="row">Почта</th><td><a href={`mailto:${CONTACT.email}`} data-contact="email">{CONTACT.email}</a></td></tr>
+      <tr><th scope="row">Телефон</th><td data-contact="phone">{CONTACT.phone}</td></tr>
+    </table>
+    <h2>2. Для чего этот сайт</h2>
+    <p>Сайт рассказывает об артистах и концертах агентства и помогает связаться с организаторами. Билеты на сайте не продаются и оплата не принимается.</p>
+    <h2>3. Афиша и заявка</h2>
+    <p>Афиша и описания не являются публичной офертой (ст. 437 Гражданского кодекса РФ), то есть обязательным предложением заключить договор. Даты, города и программа могут измениться, поэтому перед поездкой уточните их у организаторов.</p>
+    <p>Заявка ни к чему не обязывает ни вас, ни агентство. Условия концерта стороны согласуют отдельно и закрепляют договором.</p>
+    <h2>4. Что просим не делать</h2>
+    <p>Отправлять заявки от чужого имени или с чужими контактами, рассылать через форму рекламу, пытаться войти в кабинет организатора без приглашения и мешать работе сайта.</p>
+    <h2>5. Фотографии, тексты и видео</h2>
+    <p>Материалы сайта принадлежат агентству или другим правообладателям. Их копирование и публикация возможны с разрешения правообладателя или в случаях, разрешённых законом. Если вы нашли на сайте свой материал без разрешения, напишите нам.</p>
+    <h2>6. Ссылки на другие сайты</h2>
+    <p>За содержание и правила чужих сайтов, мессенджеров и соцсетей отвечают их владельцы.</p>
+    <h2>7. Персональные данные</h2>
+    <p>Их обработка описана в <a href={`${base}privacy.html`}>политике</a>, а согласие для формы дано <a href={`${base}consent.html`}>отдельным документом</a>.</p>
+    <h2>8. Споры и обращения</h2>
+    <p>К отношениям на сайте применяется право Российской Федерации. Вопросы и претензии присылайте на <a href={`mailto:${CONTACT.email}`} data-contact="email">{CONTACT.email}</a>: сначала постараемся решить их перепиской.</p>
+    <p class="legal-back"><a class="back" href={base}>← Вернуться на главную</a></p>
+  </main>
+  <Footer lang="ru" showMotion={false} />
+  <script>
+    import { initLiveContent } from "../scripts/live-content";
+    void initLiveContent("ru");
+  </script>
+</Layout>

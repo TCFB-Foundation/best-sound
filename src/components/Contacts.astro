@@ -1,15 +1,24 @@
 ---
-import { CONTACT, ui, whatsapp, type Lang } from "../i18n/ui";
+import { CONTACT, tel, telegram, ui, whatsapp, type Lang } from "../i18n/ui";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang];
 ---
-<!-- BS-R49: direct contacts live next to the request form. -->
+<!-- BS-R49, BS-R79: direct contacts live next to the request form, the same as on the agency's own site. -->
 <div class="contacts" id="contacts">
   <h3 data-text="contactTitle">{t.contactTitle}</h3>
   <p data-text="contactText">{t.contactText}</p>
   <div class="contact-links">
-    <a class="contact-tile" href={whatsapp(t.waText)} target="_blank" rel="noopener noreferrer"><small>{t.messengers}</small><strong><span data-contact="phone">{CONTACT.phone}</span> ↗</strong></a>
-    <a class="contact-tile" href={`mailto:${CONTACT.email}`}><small>{t.email}</small><strong><span data-contact="email">{CONTACT.email}</span> ↗</strong></a>
+    <a class="contact-tile" href={tel()}><small>{t.call}</small><strong><span data-contact="phone">{CONTACT.phone}</span></strong></a>
+    <a class="contact-tile" href={`mailto:${CONTACT.email}`}><small>{t.email}</small><strong><span data-contact="email">{CONTACT.email}</span></strong></a>
+    <div class="contact-row">
+      <a class="contact-tile" href={telegram()} target="_blank" rel="noopener noreferrer"><strong>Telegram ↗</strong></a>
+      <a class="contact-tile" href={whatsapp(t.waText)} target="_blank" rel="noopener noreferrer"><strong>WhatsApp* ↗</strong></a>
+    </div>
+    <div class="contact-row" role="group" aria-label={t.socials}>
+      <a class="contact-tile" href={CONTACT.vk} target="_blank" rel="noopener noreferrer"><strong>VK ↗</strong></a>
+      <a class="contact-tile" href={CONTACT.instagram} target="_blank" rel="noopener noreferrer"><strong>Instagram* ↗</strong></a>
+    </div>
   </div>
+  <small class="contact-note">{t.metaNote}</small>
 </div>

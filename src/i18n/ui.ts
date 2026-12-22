@@ -23,7 +23,7 @@ const ru = {
   source: "Официальный сайт агентства", statYears: "лет опыта", statEvents: "успешных событий", statAudience: "довольных зрителей",
   contactTitle: "Удобнее написать самим?",
   contactText: "Партнёрам, площадкам и прессе отвечаем по тем же адресам.",
-  email: "Электронная почта", messengers: "WhatsApp", rights: "Все права защищены", privacy: "Политика обработки данных", adminLink: "Кабинет организатора",
+  email: "Электронная почта", call: "Позвонить", socials: "Соцсети", metaNote: "* Принадлежит компании Meta, которая признана в России экстремистской и запрещена.", terms: "Правила сайта", rights: "Все права защищены", privacy: "Политика обработки данных", adminLink: "Кабинет организатора",
   modalArchive: "Архив выступлений", modalBio: "Биография", modalSource: "Источники", modalListen: "С чего начать слушать", modalRequest: "Запросить артиста", modalDates: "Даты и города", close: "Закрыть",
   search: "Поиск", searchPlaceholder: "Поиск артиста или города", searchEmpty: "Совпадений не найдено",
   seeDetails: "Подробнее", skip: "Перейти к содержанию", menu: "Меню", prev: "Назад", next: "Вперёд",
@@ -56,7 +56,7 @@ const en: Dict = {
   source: "Agency website", statYears: "years of experience", statEvents: "successful events", statAudience: "satisfied spectators",
   contactTitle: "Prefer to write yourself?",
   contactText: "Partners, venues and press can use the same addresses.",
-  email: "Email", messengers: "WhatsApp", rights: "All rights reserved", privacy: "Privacy policy", adminLink: "Organiser sign-in",
+  email: "Email", call: "Call", socials: "Social media", metaNote: "* Owned by Meta, which is designated extremist and banned in Russia.", terms: "Terms of use", rights: "All rights reserved", privacy: "Privacy policy", adminLink: "Organiser sign-in",
   modalArchive: "Performance archive", modalBio: "Biography", modalSource: "Sources", modalListen: "Where to start listening", modalRequest: "Request an artist", modalDates: "Dates and cities", close: "Close",
   search: "Search", searchPlaceholder: "Search artists or cities", searchEmpty: "No matching results",
   seeDetails: "View details", skip: "Skip to content", menu: "Menu", prev: "Previous", next: "Next",
@@ -88,7 +88,7 @@ const it: Dict = {
   source: "Sito ufficiale dell'agenzia", statYears: "anni di esperienza", statEvents: "eventi di successo", statAudience: "spettatori soddisfatti",
   contactTitle: "Preferite scriverci voi?",
   contactText: "Partner, sale e stampa possono usare gli stessi recapiti.",
-  email: "Email", messengers: "WhatsApp", rights: "Tutti i diritti riservati", privacy: "Informativa privacy", adminLink: "Accesso organizzatori",
+  email: "Email", call: "Chiamare", socials: "Social", metaNote: "* Appartiene a Meta, riconosciuta come estremista e vietata in Russia.", terms: "Condizioni d'uso", rights: "Tutti i diritti riservati", privacy: "Informativa privacy", adminLink: "Accesso organizzatori",
   modalArchive: "Archivio esibizioni", modalBio: "Biografia", modalSource: "Fonti", modalListen: "Da dove cominciare l'ascolto", modalRequest: "Richiedi un artista", modalDates: "Date e città", close: "Chiudi",
   search: "Cerca", searchPlaceholder: "Cerca artisti o città", searchEmpty: "Nessun risultato",
   seeDetails: "Dettagli", skip: "Vai al contenuto", menu: "Menu", prev: "Precedente", next: "Successivo",
@@ -125,7 +125,11 @@ export function formatDate(lang: Lang, iso: string, opts: Intl.DateTimeFormatOpt
   return new Intl.DateTimeFormat(localeOf[lang], { ...opts, timeZone: "UTC" }).format(new Date(iso + "T12:00:00Z"));
 }
 
-export const CONTACT = { email: "BESTJU@YANDEX.RU", whatsapp: "79269115740", phone: "+7 (926) 911-57-40", official: "https://sound-agency.ru/" };
+export const CONTACT = { email: "BESTJU@YANDEX.RU", whatsapp: "79269115740", phone: "+7 (926) 911-57-40", official: "https://sound-agency.ru/", vk: "https://vk.com/the.best.sound", instagram: "https://www.instagram.com/best.julia/" };
+
+/** Opens a chat by the phone number: the agency's site names Telegram on the same number and gives no user name. */
+export const telegram = (): string => `https://t.me/+${CONTACT.whatsapp}`;
+export const tel = (): string => `tel:+${CONTACT.whatsapp}`;
 
 export function mailto(subject: string): string {
   return `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}`;

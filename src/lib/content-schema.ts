@@ -74,7 +74,7 @@ export const blocks: Block[] = [
     id: "contacts", title: "Контакты", at: "#contacts",
     fields: [text("contactTitle", "Заголовок"), long("contactText", "Текст", 200),
       { key: "contactEmail", label: "Почта агентства", kind: "email", max: 80, hint: "На неё пишут посетители со всего сайта." },
-      { key: "contactPhone", label: "Телефон", kind: "phone", max: 24, hint: "По этому номеру открывается WhatsApp." }]
+      { key: "contactPhone", label: "Телефон", kind: "phone", max: 24, hint: "По этому номеру звонят и открываются WhatsApp и Telegram." }]
   }
 ];
 export const fields = blocks.flatMap(b => b.fields);

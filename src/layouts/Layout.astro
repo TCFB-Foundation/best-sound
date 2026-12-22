@@ -18,6 +18,8 @@ interface Props {
 }
 const { lang, title = ui[lang].metaTitle, description = ui[lang].metaDescription, path, preloadHero = false, noindex = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+/** The legal pages are in Russian only: no other language to point to. */
+const legal = ["privacy.html", "consent.html", "terms.html"].includes(path);
 const abs = (p: string) => new URL(base + p, Astro.site).href;
 const ogLocale = { ru: "ru_RU", en: "en_GB", it: "it_IT" }[lang];
 
@@ -34,8 +36,8 @@ const heroDesk = preloadHero ? await getImage({ src: photos.heroDesktop, format:
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={abs(path)} />
-    {!noindex && path !== "privacy.html" && languages.map(l => <link rel="alternate" hreflang={l} href={abs(pathOf[l])} />)}
-    {!noindex && path !== "privacy.html" && <link rel="alternate" hreflang="x-default" href={abs("")} />}
+    {!noindex && !legal && languages.map(l => <link rel="alternate" hreflang={l} href={abs(pathOf[l])} />)}
+    {!noindex && !legal && <link rel="alternate" hreflang="x-default" href={abs("")} />}
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />

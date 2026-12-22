@@ -190,7 +190,7 @@ test("TC-BS-68 delete asks first and keeps the card on failure", async ({ page }
 test("TC-BS-69 the policy describes what the site really does", async ({ page }) => {
   await page.goto("privacy.html");
   const text = page.locator("main");
-  for (const part of ["форме заявки", "Supabase", "Cloudflare Turnstile", "GitHub Pages", "удалить"]) await expect(text).toContainText(part);
+  for (const part of ["Заявка на концерт", "Supabase", "Cloudflare Turnstile", "GitHub Pages", "удалить", "Франкфурт", "152-ФЗ", "Роскомнадзор"]) await expect(text).toContainText(part);
   await expect(text).not.toContainText(/нет встроенной формы|не ведётся собственная база/);
 });
 

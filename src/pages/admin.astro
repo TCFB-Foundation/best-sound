@@ -120,7 +120,7 @@ const languages = [["ru", "По-русски"], ["en", "По-английски"
     </div>
     <form id="cabPassword" class="admin-login" hidden>
       <h2 id="cabPassTitle"></h2>
-      <p id="cabPassHint">Не короче 6 символов. С ним вы войдёте с любого устройства без письма.</p>
+      <p id="cabPassHint">Не короче 10 символов, лучше три-четыре случайных слова. С ним вы войдёте с любого устройства без письма.</p>
       <label for="cabPassUser">Почта</label>
       <input id="cabPassUser" type="email" name="username" autocomplete="username" readonly />
       <div id="cabOldBox" class="admin-field">
@@ -128,7 +128,7 @@ const languages = [["ru", "По-русски"], ["en", "По-английски"
         <input id="cabOldPass" type="password" name="password" autocomplete="current-password" required />
       </div>
       <label for="cabNewPass">Новый пароль</label>
-      <input id="cabNewPass" type="password" name="new-password" autocomplete="new-password" minlength="6" maxlength="72" aria-describedby="cabPassHint" required />
+      <input id="cabNewPass" type="password" name="new-password" autocomplete="new-password" minlength="10" maxlength="72" aria-describedby="cabPassHint" required />
       <label class="admin-check"><input type="checkbox" id="cabShowPass" /> Показать пароль</label>
       <button class="btn btn-red" type="submit">Сохранить пароль</button>
       <button class="btn btn-dark" type="button" id="cabPassClose">Не сейчас</button>

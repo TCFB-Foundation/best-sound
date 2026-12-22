@@ -26,7 +26,7 @@ test.describe("request form", () => {
       await page.locator("#rfSend").click();
       await expect(page.locator("#rfStatus.is-ok")).toBeVisible();
       expect(sent).toHaveLength(1);
-      expect(sent[0]).toMatchObject({ name: "Тест Тестов", email: "t@example.com", consent: true, phone: null });
+      expect(sent[0]).toMatchObject({ name: "Тест Тестов", email: "t@example.com", consent: true, consent_version: "2026-12-22", phone: null });
       expect(sent[0].lang).toBe(path === "./" ? "ru" : path.includes("en") ? "en" : "it");
     });
   }
@@ -57,7 +57,9 @@ test.describe("request form", () => {
     await page.locator("#rfSend").click();
     await expect(page.locator('[data-err="consent"]')).not.toBeEmpty();
     expect(calls).toBe(0);
-    await expect(page.locator("#requestForm .consent a")).toHaveAttribute("href", /privacy\.html$/);
+    await expect(page.locator("#requestForm .consent a").first()).toHaveAttribute("href", /consent\.html$/);
+    await expect(page.locator("#requestForm .consent a").last()).toHaveAttribute("href", /privacy\.html$/);
+    await expect(page.locator("#requestForm .consent input")).not.toBeChecked();
   });
 
   test("TC-BS-56 hidden trap gets a fake success and sends nothing", async ({ page }) => {
@@ -120,7 +122,8 @@ test.describe("request form", () => {
 /** TC-BS-62 · BS-NF10: no secret keys in the repository sources or in the built site. */
 test("TC-BS-62 no secret keys in source or dist", () => {
   const roots = ["src", "dist", "supabase", "docs", "tests", ".github"].filter(existsSync);
-  const bad = /service_role|sb_secret_|-----BEGIN [A-Z ]*PRIVATE KEY|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/;
+  // `set local role service_role;` in the SQL tests names a database role, it is not a key
+  const bad = /(?<!set local role )service_role|sb_secret_|-----BEGIN [A-Z ]*PRIVATE KEY|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/;
   const hits: string[] = [];
   const walk = (dir: string) => {
     for (const name of readdirSync(dir)) {

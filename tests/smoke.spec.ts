@@ -170,5 +170,5 @@ test.beforeEach(async ({ page }) => stubTurnstile(page));
 
 test("privacy page", async ({ page }) => {
   await page.goto("privacy.html");
-  await expect(page.locator("h1")).toHaveText("Политика конфиденциальности");
+  await expect(page.locator("h1")).toHaveText("Политика обработки персональных данных");
 });

@@ -2,7 +2,7 @@
 
 ## Supported project
 
-This repository contains the public static website files for BEST SOUND.
+This repository contains the BEST SOUND website, its organiser cabinet, and the database rules and functions they use (Supabase).
 
 The currently supported branch is:
 
@@ -41,6 +41,7 @@ In scope:
 
 - HTML, CSS, SVG, JavaScript and static assets in this repository;
 - public GitHub Pages deployment of this repository;
+- sign-in to the cabinet, database access rules and the request form function in `supabase/`;
 - obvious misconfigurations in static files, links, forms, metadata or privacy/security headers where applicable.
 
 Out of scope:
@@ -49,7 +50,7 @@ Out of scope:
 - attacks against third-party services not controlled by this repository;
 - spam, social engineering, phishing or physical attacks;
 - denial-of-service testing;
-- reports based only on missing backend protections when no backend exists.
+- reports produced only by an automated scanner, without a way to reproduce them.
 
 ## No permission to copy or reuse
 
