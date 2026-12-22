@@ -553,6 +553,8 @@ async function savePassword(password: string): Promise<string> {
 }
 
 export function initAdmin() {
+  // BS-R80: a foreign page must not show the cabinet inside itself and lure the organiser into pressing its buttons
+  if (window.top !== window) { document.body.textContent = "Кабинет открывается только в отдельной вкладке."; return; }
   const form = $<HTMLFormElement>("cabLogin");
   const base = $("main").dataset.base ?? "/";
   const back = encodeURIComponent(new URL(`${base}admin.html`, location.origin).href);

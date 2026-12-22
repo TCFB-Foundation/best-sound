@@ -1,7 +1,7 @@
 /** BS-R63, SC-BS-34, SC-BS-35: texts, photos, numbers and contacts of the page blocks as they are in the database now. */
 import { chronicle } from "../i18n/chronicle";
 import { requestText } from "../i18n/request";
-import { CONTACT, ui, type Lang } from "../i18n/ui";
+import { CONTACT, tel, telegram, ui, type Lang } from "../i18n/ui";
 import { isStored, type Localized } from "../lib/artists-view";
 import { blocks, fields, hiddenBlocks, photosOf, valueOf, type BlockPhoto, type Content } from "../lib/content-schema";
 import { setFrames, storedImage } from "./frames";
@@ -29,6 +29,8 @@ function setContacts(email: string, phone: string) {
   all('[data-contact="email"]').forEach(n => put(n, email));
   all('[data-contact="phone"]').forEach(n => put(n, phone));
   document.querySelectorAll<HTMLAnchorElement>('a[href^="mailto:"]').forEach(a => { a.href = a.href.replace(/^mailto:[^?]*/, `mailto:${email}`); });
+  document.querySelectorAll<HTMLAnchorElement>('a[href^="https://t.me/+"]').forEach(a => { a.href = telegram(); });
+  document.querySelectorAll<HTMLAnchorElement>('a[href^="tel:"]').forEach(a => { a.href = tel(); });
   document.querySelectorAll<HTMLAnchorElement>('a[href^="https://wa.me/"]').forEach(a => { a.href = a.href.replace(/wa\.me\/\d*/, `wa.me/${CONTACT.whatsapp}`); });
 }
 

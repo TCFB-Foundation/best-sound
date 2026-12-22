@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from "astro/config";
+import { csp } from "./scripts/csp.mjs";
 import { pwa } from "./pwa/integration.mjs";
 
 // GitHub Pages: https://tcfb-foundation.github.io/best-sound/
@@ -9,7 +10,7 @@ export default defineConfig({
   base: "/best-sound",
   build: { format: "file" },
   trailingSlash: "ignore",
-  integrations: [pwa()],
+  integrations: [csp(), pwa()], // csp first: sw.js counts its version from the finished pages
   image: {
     // AVIF/WebP are produced by <Picture> at build time with sharp
     responsiveStyles: false

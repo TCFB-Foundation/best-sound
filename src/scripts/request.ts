@@ -1,9 +1,10 @@
 /**
  * BS-R37 / BS-R38 / BS-R39 / BS-NF11 · UC-BS-17: the request form.
- * The browser posts one row to Supabase with the public key. RLS lets an anonymous visitor only insert.
+ * The browser sends the row to the verify-request function: an anonymous visitor cannot reach the table (BS-R77).
  * A filled hidden field (bot) gets a fake success and nothing is sent.
  */
 import { CONTACT } from "../i18n/ui";
+import { CONSENT_VERSION } from "../lib/company";
 import { SUPABASE_KEY, SUPABASE_URL } from "../lib/supabase";
 
 type Config = { lang: string; ok: string; errName: string; errContact: string; errPhone: string; errEmail: string; errConsent: string; errLimit: string; errDown: string; errCheck: string; errOffline: string; sending: string; send: string };
@@ -54,7 +55,7 @@ export function initRequestForm(): void {
     const row = {
       name: val("name"), phone: orNull("phone"), email: orNull("email"), artist: orNull("artist"), city: orNull("city"),
       event_date: orNull("event_date"), event_type: orNull("event_type"), budget: orNull("budget"), comment: orNull("comment"),
-      lang: cfg.lang, consent: true
+      lang: cfg.lang, consent: true, consent_version: CONSENT_VERSION
     };
     try {
       const res = await fetch(`${SUPABASE_URL}/functions/v1/verify-request`, {

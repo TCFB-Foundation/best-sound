@@ -4,7 +4,7 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 /** Pages that open offline (BS-R51). The admin page is left out on purpose. */
-const PAGES = ["index.html", "lang-en.html", "lang-it.html", "privacy.html"];
+const PAGES = ["index.html", "lang-en.html", "lang-it.html", "privacy.html", "consent.html", "terms.html"];
 
 /**
  * Writes dist/sw.js: the list of files for offline use and a version made from their content.

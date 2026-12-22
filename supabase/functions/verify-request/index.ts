@@ -1,6 +1,7 @@
-// BS-R39 · BS-R56 · UC-BS-17: проверка Cloudflare Turnstile, затем вставка заявки под правами анонима (RLS).
+// BS-R39 · BS-R56 · BS-R77 · UC-BS-17: проверка Cloudflare Turnstile, затем вставка заявки. Другого пути в таблицу нет.
 // Секрет TURNSTILE_SECRET задаётся в Supabase (Edge Functions → Secrets), в репозитории его нет.
-const ALLOWED = ["name", "phone", "email", "artist", "city", "event_date", "event_type", "budget", "comment", "lang", "consent"];
+// Служебный ключ SUPABASE_SERVICE_ROLE_KEY Supabase сам даёт функции; в браузер он не попадает.
+const ALLOWED = ["name", "phone", "email", "artist", "city", "event_date", "event_type", "budget", "comment", "lang", "consent", "consent_version"];
 
 // Сайт и функция живут на разных адресах. Браузер сначала спрашивает разрешение запросом OPTIONS (CORS)
 // и без этих заголовков не отправляет саму заявку.
@@ -19,12 +20,13 @@ Deno.serve(async req => {
   if (req.method !== "POST") return reply("method_not_allowed", 405);
   const secret = Deno.env.get("TURNSTILE_SECRET");
   const url = Deno.env.get("SUPABASE_URL");
-  const anon = Deno.env.get("SUPABASE_ANON_KEY");
-  if (!secret || !url || !anon) return reply("not_configured", 500);
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!secret || !url || !key) return reply("not_configured", 500);
 
   let body: { row?: Record<string, unknown>; token?: string };
   try { body = await req.json(); } catch { return reply("bad_json", 400); }
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
+  // Начало X-Forwarded-For посетитель может написать сам, поэтому сначала адрес, который видит Cloudflare.
+  const ip = req.headers.get("cf-connecting-ip")?.trim() || (req.headers.get("x-forwarded-for") ?? "").split(",").at(-1)!.trim() || "unknown";
 
   if (!body?.token) return reply("turnstile_failed", 403);
   try {
@@ -46,8 +48,8 @@ Deno.serve(async req => {
     const insert = await fetch(`${url}/rest/v1/requests`, {
       method: "POST",
       headers: {
-        apikey: anon,
-        Authorization: `Bearer ${anon}`,
+        apikey: key,
+        Authorization: `Bearer ${key}`,
         "Content-Type": "application/json",
         Prefer: "return=minimal",
         "x-forwarded-for": ip, // триггер requests_guard считает лимит по этому адресу

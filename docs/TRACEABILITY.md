@@ -94,5 +94,9 @@
 | BS-R74 | SC-BS-42 | UC-BS-35 | TC-BS-117, TC-BS-118 | `src/scripts/admin-autosave.ts`, `src/scripts/admin.ts` |
 | BS-R75 | SC-BS-43 | UC-BS-29 | TC-BS-119 | `src/pages/admin.astro`, `src/styles/cabinet.css`, `src/scripts/admin-people.ts` |
 | BS-R76 | SC-BS-44 | UC-BS-28, UC-BS-29 | TC-BS-121, TC-BS-122 | `src/scripts/admin-people.ts`, `src/scripts/admin.ts`, `supabase/migrations/20261222_011_access_letter.sql` |
+| BS-R77 | SC-BS-45 | UC-BS-17 | TC-BS-55, TC-BS-82, TC-BS-123 | `supabase/functions/verify-request/index.ts`, `supabase/migrations/20261222_012_requests_only_checked.sql` |
+| BS-R78 | SC-BS-46 | UC-BS-23, UC-BS-36 | TC-BS-54, TC-BS-69, TC-BS-126 | `src/lib/company.ts`, `src/pages/privacy.astro`, `src/pages/consent.astro`, `src/pages/terms.astro` |
+| BS-R79 | SC-BS-47 | UC-BS-24 | TC-BS-127 | `src/components/Contacts.astro`, `src/i18n/ui.ts`, `src/scripts/live-content.ts` |
+| BS-R80 | — | — | TC-BS-124, TC-BS-125 | `scripts/csp.mjs`, `src/scripts/admin.ts` |
 | BS-NF10 | SC-BS-20, SC-BS-21 | — | TC-BS-55, TC-BS-62 | все этапы |
 | BS-NF11 | SC-BS-20 | UC-BS-17 | TC-BS-63 | `src/scripts/request.ts` (сообщение и почта агентства), данные сайта из JSON при сборке |

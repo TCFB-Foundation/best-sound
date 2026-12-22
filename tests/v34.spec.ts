@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { stubTurnstile, TURNSTILE_HOST } from "./turnstile";
 
-type Call = { url: string; body: Record<string, unknown> };
+type Call = { url: string; body: Record<string, unknown>; headers: Record<string, string> };
 type Setup = { human?: boolean; insert?: () => Response };
 const SITE = "https://tcfb-foundation.github.io";
 const ts = await import("typescript");
@@ -11,16 +11,16 @@ const ts = await import("typescript");
 function load({ human = true, insert = () => new Response(null, { status: 201 }) }: Setup = {}) {
   const calls: Call[] = [], log: string[] = [];
   let handler!: (req: Request) => Promise<Response>;
-  const Deno = { env: { get: (name: string) => ({ TURNSTILE_SECRET: "s", SUPABASE_URL: "https://db.test", SUPABASE_ANON_KEY: "k" })[name] }, serve: (h: typeof handler) => { handler = h; } };
+  const Deno = { env: { get: (name: string) => ({ TURNSTILE_SECRET: "s", SUPABASE_URL: "https://db.test", SUPABASE_SERVICE_ROLE_KEY: "service" })[name] }, serve: (h: typeof handler) => { handler = h; } };
   const fakeFetch = async (url: string, init: RequestInit) => {
-    calls.push({ url, body: JSON.parse(String(init.body)) });
+    calls.push({ url, body: JSON.parse(String(init.body)), headers: init.headers as Record<string, string> });
     return url.includes("siteverify") ? Response.json({ success: human, "error-codes": human ? [] : ["invalid-input-response"] }) : insert();
   };
   const write = (...parts: unknown[]) => { log.push(parts.map(p => JSON.stringify(p)).join(" ")); };
   const source = readFileSync("supabase/functions/verify-request/index.ts", "utf8");
   const code = ts.default.transpileModule(source, { compilerOptions: { target: ts.default.ScriptTarget.ES2022 } }).outputText;
   new Function("Deno", "fetch", "console", code)(Deno, fakeFetch, { warn: write, error: write, log: write });
-  const post = (body: unknown) => handler(new Request("https://fn.test", { method: "POST", headers: { origin: SITE, "x-forwarded-for": "1.2.3.4" }, body: JSON.stringify(body) }));
+  const post = (body: unknown) => handler(new Request("https://fn.test", { method: "POST", headers: { origin: SITE, "x-forwarded-for": "6.6.6.6, 1.2.3.4" }, body: JSON.stringify(body) }));
   return { calls, log, post, options: () => handler(new Request("https://fn.test", { method: "OPTIONS", headers: { origin: SITE } })) };
 }
 const row = { name: "Анна Петрова", phone: "+79991234567", consent: true, lang: "ru" };
@@ -43,7 +43,8 @@ test.describe("TC-BS-82 the request function works from a browser", () => {
     const res = await fn.post({ row: { ...row, status: "closed", admin_note: "x" }, token: "t" });
     expect(res.status).toBe(201);
     expect(res.headers.get("access-control-allow-origin")).toBe(SITE);
-    expect(fn.calls.at(-1)).toEqual({ url: "https://db.test/rest/v1/requests", body: row });
+    expect(fn.calls.at(-1)).toMatchObject({ url: "https://db.test/rest/v1/requests", headers: { apikey: "service", "x-forwarded-for": "1.2.3.4" } }); // BS-R77: not the address the visitor made up
+    expect(fn.calls.at(-1)!.body).toEqual(row);
   });
 
   test("every failure is readable for the page and keeps the visitor out of the log", async () => {

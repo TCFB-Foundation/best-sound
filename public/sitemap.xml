@@ -16,4 +16,12 @@
     <loc>https://tcfb-foundation.github.io/best-sound/privacy.html</loc>
     <priority>0.4</priority>
   </url>
+  <url>
+    <loc>https://tcfb-foundation.github.io/best-sound/terms.html</loc>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://tcfb-foundation.github.io/best-sound/consent.html</loc>
+    <priority>0.2</priority>
+  </url>
 </urlset>

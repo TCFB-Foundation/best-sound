@@ -151,3 +151,11 @@ html:not([data-edit]) [data-block-off] { display: none !important; }
   .artist-card:not(.is-big):nth-child(n+4) { grid-column: span 6; }
   .artist-card:not(.is-big):nth-child(n+4):last-child:nth-child(even) { grid-column: span 12; }
 }
+
+/* BS-R79: every way to reach the agency. */
+.contact-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.contact-row .contact-tile { padding: 16px 18px; }
+.contact-note { display: block; margin-top: 12px; color: #a7a8b1; font-size: 12px; line-height: 1.45; max-width: 44ch; }
+.legal table { width: 100%; border-collapse: collapse; margin: 18px 0; }
+.legal :is(th, td) { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); color: #c8c9d0; line-height: 1.6; }
+.legal th { color: #fff; width: 34%; }
