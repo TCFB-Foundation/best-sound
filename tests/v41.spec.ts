@@ -51,7 +51,7 @@ test("TC-BS-101 add an artist: mistakes are explained, the card is seen before s
   await page.fill('[name="description-ru"]', "Новый голос");
   const card = site.locator(".artist-card").last();
   await expect(card.locator(".card-title")).toHaveText("Мария Тест");
-  if (await page.locator("#cabArtist [data-look]").isVisible()) await page.click("#cabArtist [data-look]"); // the site is above the form on a phone
+  if (await page.locator("#cabArtist [data-look]").isVisible()) await page.click("#cabArtist [data-look]"); // the site is under the form on a phone
   await expect(card).toBeInViewport();
   await save(page);
   await expect(result(page)).toContainText("хотя бы одно фото");

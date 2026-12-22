@@ -3,7 +3,6 @@
 .admin [hidden] { display: none; }
 .admin-top { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; justify-content: space-between; margin-bottom: 24px; }
 .admin h1 { margin: 4px 0 0; font-size: clamp(32px, 5vw, 48px); line-height: 1.05; letter-spacing: -.03em; }
-.admin-bar { display: flex; gap: 10px; }
 .admin .btn { min-height: 44px; }
 .admin-status { margin: 0 0 14px; color: #c3c5cc; }
 .admin-status:empty { display: none; }
@@ -28,7 +27,6 @@
 .admin-invite { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
 .admin-link { min-height: 44px; padding: 8px 0; border: 0; background: none; color: #c3c5cc; font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .admin-link:hover { color: #fff; }
-.admin-short { display: none; }
 .admin .admin-check { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
 .admin .admin-check input { width: 22px; min-height: 22px; accent-color: var(--red); }
 
@@ -37,9 +35,12 @@
 .admin-filters button[aria-pressed="true"] { background: #f8f8fa; border-color: #f8f8fa; color: #101010; }
 .admin-filters b { margin-left: 4px; font-variant-numeric: tabular-nums; }
 
-.admin-tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 240px) auto; gap: 12px; align-items: end; margin-bottom: 18px; }
+.admin-tools { display: grid; gap: 6px; margin-bottom: 14px; }
 .admin-tools label { display: grid; gap: 6px; }
-.admin-tools :is(input, select, .btn) { height: 46px; }
+.admin-tools summary { display: flex; align-items: center; min-height: 48px; color: #c3c5cc; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; list-style: none; }
+.admin-tools details { display: grid; }
+.admin-tools details[open] { padding-bottom: 12px; }
+.admin-tools details .btn { margin-top: 12px; }
 .admin .btn:disabled { opacity: .45; cursor: default; transform: none; }
 
 .admin-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); align-items: start; }
@@ -61,49 +62,28 @@
 .admin-reply a:hover { background: rgba(255, 255, 255, .06); }
 .admin-actions { display: flex; gap: 12px; }
 .admin-actions .btn { flex: 1; }
-.admin-more > * + * { margin-top: 12px; }
-.admin-brief p { margin: 0; line-height: 1.45; overflow-wrap: anywhere; }
 .admin-quote { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: #a7a8b1; }
 .admin-remove { min-height: 44px; padding: 8px 12px; border: 0; background: none; color: #a7a8b1; font: inherit; font-size: 14px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .admin-remove:hover { color: #ff6b72; }
 .admin-confirm { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .admin-confirm p { grid-column: 1 / -1; margin: 0; font-size: 14px; }
-@media (min-width: 721px) {
-  .admin-brief, .admin-more > summary { display: none; }
-}
 /* BS-R54: one hand, one screen. Contacts and status first, the rest opens on tap. */
 @media (max-width: 720px) {
   .admin { padding: 78px 0 calc(40px + env(safe-area-inset-bottom)); }
   .admin-top { flex-wrap: nowrap; align-items: center; margin-bottom: 14px; }
-  .admin-top .eyebrow { display: none; }
   .admin h1 { margin: 0; font-size: 24px; }
-  .admin-bar { gap: 6px; }
-  .admin-long { display: none; }
-  .admin-short { display: inline; font-size: 18px; line-height: 1; }
-  .admin-bar #cabReload { min-width: 44px; }
-  .admin-bar .btn { padding: 8px 9px; font-size: 13px; }
   .admin-filters { flex-wrap: nowrap; gap: 6px; margin: 0 -14px 12px; padding: 2px 14px; overflow-x: auto; scrollbar-width: none; }
   .admin-filters::-webkit-scrollbar { display: none; }
   .admin-filters button { flex: none; padding: 8px 11px; font-size: 13px; }
-  .admin-tools { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-bottom: 14px; }
-  .admin-tools label { gap: 0; font-size: 0; }
-  .admin-tools label:first-child { grid-column: 1 / -1; }
-  .admin-tools .btn { padding: 8px 16px; font-size: 13px; }
   .admin-list { gap: 12px; }
   .admin-card { gap: 10px; padding: 16px; border-left: 3px solid var(--tone); }
   .admin-reply { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
   .admin-reply a { justify-content: center; min-height: 48px; padding: 8px; border-radius: 12px; background: #1b1c21; font-weight: 700; }
   .admin-card > label { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; }
-  .admin-more > summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; color: #c3c5cc; font-size: 14px; cursor: pointer; list-style: none; }
-  .admin-more > summary::-webkit-details-marker { display: none; }
-  .admin-more > summary::after { content: "+"; font-size: 22px; }
-  .admin-more[open] > summary::after { content: "−"; }
-  .admin-actions:has(.btn:disabled) { display: none; }
   .admin-actions .btn { min-height: 48px; }
 }
 
 /* BS-R41: the tour editor. */
-.admin .admin-off { display: none; }
 #cabShows { display: grid; gap: 14px; justify-items: start; }
 #cabShows > ul { justify-self: stretch; }
 .admin-tour-form { width: 100%; max-width: 640px; margin: 0; }
@@ -152,7 +132,6 @@
 .admin-forms .admin-status:not(:empty) { position: sticky; top: 12px; z-index: 5; justify-self: start; margin: 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: #17181d; color: #f8f8fa; }
 
 /* BS-R63, BS-R64: the site beside the form. Big letters and buttons: the organiser may be an elderly person. */
-.admin.is-wide { max-width: 1720px; }
 .admin-work { display: grid; gap: 20px; }
 .admin-forms, .admin-preview-box { min-width: 0; }
 .admin-preview-box p, #cabSiteMenu p { margin: 0 0 12px; color: #c3c5cc; font-size: 16px; line-height: 1.45; }
@@ -167,14 +146,6 @@
   .admin-preview-box { order: 2; position: sticky; top: 16px; }
   .admin-screen { height: calc(100vh - 110px); }
 }
-#cabSiteMenu h2 { margin: 0 0 6px; font-size: 24px; }
-.admin-blocks { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: block; }
-.admin-block { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 58px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 14px; background: #101114; color: #f8f8fa; font: inherit; font-size: 18px; text-align: left; cursor: pointer; }
-.admin-block::before { counter-increment: block; content: counter(block); flex: none; min-width: 1.4em; color: #a7a8b1; font-variant-numeric: tabular-nums; }
-.admin-block::after { content: "›"; margin-left: auto; color: #a7a8b1; font-size: 26px; line-height: 1; }
-.admin-block:hover { background: #1b1c21; border-color: #55565f; }
-.admin-block strong { font-weight: 700; }
-.admin-block span { padding: 2px 10px; border: 1px solid #f0b64a; border-radius: 999px; color: #f0b64a; font-size: 14px; }
 .admin-forms label { font-size: 16px; }
 .admin-forms :is(p, .admin-tour span, .admin-photos span) { font-size: 16px; }
 .admin-forms :is(input:not([type="checkbox"], [type="file"]), select, textarea) { min-height: 52px; padding: 12px 14px; font-size: 18px; line-height: 1.4; }
@@ -187,7 +158,6 @@
 .admin-forms .admin-check input { width: 28px; min-height: 28px; }
 .admin-forms .admin-photos { grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); }
 .admin-forms .admin-photos .admin-tour-actions { justify-content: flex-start; gap: 0 14px; }
-#cabTabs button { min-height: 48px; font-size: 17px; }
 .admin-leave { width: min(440px, calc(100vw - 32px)); padding: 26px; border: 1px solid #44454f; border-radius: 20px; background: #17181d; color: #f8f8fa; }
 .admin-leave::backdrop { background: rgba(0, 0, 0, .7); }
 .admin-leave form { display: grid; gap: 12px; }
@@ -195,7 +165,6 @@
 .admin-leave p { margin: 0 0 6px; color: #c3c5cc; font-size: 17px; line-height: 1.45; }
 .admin-leave .btn { min-height: 54px; font-size: 18px; }
 .admin-leave .admin-link { font-size: 17px; }
-@media (max-width: 720px) { #cabTabs button { padding: 8px 12px; font-size: 16px; } }
 /* «Сохранить» is always at hand, however long the form is. */
 .admin-save { position: sticky; bottom: 0; z-index: 4; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; margin-inline: -8px; padding: 12px 8px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, #101114 14px); }
 .admin .admin-save .btn { min-height: 54px; font-size: 18px; }

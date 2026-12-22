@@ -31,13 +31,13 @@ test("TC-BS-86 sign in with a password, stay signed in", async ({ page }) => {
   await page.fill("#cabEmail", EMAIL);
   await page.fill("#cabPass", PASSWORD);
   await page.click('#cabLogin button[type="submit"]');
-  await expect(page.locator(".admin-card")).toHaveCount(1);
+  await expect(page.locator("#cabTabs")).toBeVisible();
   expect(calls[0]).toEqual({ method: "POST", path: "/auth/v1/token?grant_type=password", body: { email: EMAIL, password: PASSWORD } });
   await expect(page.locator("#cabPassword")).toBeHidden();
   expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).not.toContain(PASSWORD);
   await page.goto("about:blank");
   await page.goto("admin.html");
-  await expect(page.locator(".admin-card")).toHaveCount(1);
+  await expect(page.locator("#cabTabs")).toBeVisible();
   expect(calls.filter(c => c.path.includes("grant_type=password"))).toHaveLength(1);
 });
 
@@ -50,7 +50,7 @@ for (const [status, text] of [[400, "не подходят"], [429, "Слишк�
     await page.click('#cabLogin button[type="submit"]');
     await expect(page.locator("#cabStatus")).toContainText(text);
     await expect(page.locator("#cabLogin")).toBeVisible();
-    await expect(page.locator(".admin-card")).toHaveCount(0);
+    await expect(page.locator("#cabTabs")).toBeHidden();
   });
 }
 
@@ -78,8 +78,9 @@ test("TC-BS-86 the e-mail link opens the password form, the password is switched
 test("TC-BS-86 a refused password is not switched on", async ({ page }) => {
   const calls = await mock(page, { change: { status: 422, json: { error_code: "weak_password" } } });
   await page.goto(LINK);
-  await expect(page.locator("#cabLogout")).toBeInViewport({ ratio: 1 });
+  await expect(page.locator("#cabPassUser")).toHaveValue(EMAIL);
   await page.click("#cabPassClose");
+  await expect(page.locator("#cabHome")).toBeVisible();
   await expect(page.locator("#cabPassword")).toBeHidden();
   await page.click("#cabSetOpen");
   await page.click("#cabPassOpen");
@@ -121,7 +122,7 @@ async function signIn(page: Page) {
   await page.fill("#cabEmail", EMAIL);
   await page.fill("#cabPass", PASSWORD);
   await page.click('#cabLogin button[type="submit"]');
-  await expect(page.locator(".admin-card")).toHaveCount(1);
+  await expect(page.locator("#cabTabs")).toBeVisible();
   await page.click("#cabSetOpen");
   await page.click("#cabPassOpen");
   await expect(page.locator("#cabPassTitle")).toHaveText("Сменить пароль");
@@ -150,5 +151,5 @@ test("TC-BS-88 a wrong current password changes nothing", async ({ page }) => {
   await page.locator('#cabPassword button[type="submit"]').click();
   await expect(page.locator("#cabPassResult")).toContainText("Текущий пароль не подходит");
   expect(calls.some(c => c.method === "PUT")).toBe(false);
-  await expect(page.locator(".admin-card")).toHaveCount(1);
+  await expect(page.locator("#cabTabs")).toBeVisible(); // still signed in
 });

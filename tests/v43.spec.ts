@@ -79,6 +79,7 @@ test("TC-BS-108 closed access is named, and leaving ends one device only", async
   shut = false;
   await page.evaluate(() => sessionStorage.clear());
   await page.goto("admin.html");
+  await expect(page.locator("#cabHome")).toBeVisible();
   await page.click("#cabLogout");
   await expect(page.locator("#cabStatus")).toContainText("Вы вышли");
   await expect.poll(() => calls.filter(c => c.startsWith("POST logout"))).toEqual(["POST logout?scope=local"]);

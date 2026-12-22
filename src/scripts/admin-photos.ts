@@ -115,7 +115,7 @@ export function photoEditor({ list, picker, shots: built, tell, changed, empty, 
       if (typeof shot === "string") problems.push(shot);
       else { shots = max > 1 ? [...shots, shot] : [shot]; redraw(); }
     }
-    tell(problems.join(" ") || "Фото добавлено. Отметьте на нём лицо и нажмите «Сохранить».");
+    tell(problems.join(" ") || "Фото добавлено. Коснитесь лица на снимке, чтобы сайт его не обрезал.");
   });
 
   return {

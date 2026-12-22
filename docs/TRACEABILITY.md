@@ -86,5 +86,10 @@
 | BS-R66 | SC-BS-37 | UC-BS-30, UC-BS-31 | TC-BS-104 | `src/pages/admin.astro` |
 | BS-R67 | — | — | TC-BS-106 | `src/components/Footer.astro`, `src/styles/v21.css` |
 | BS-R68 | SC-BS-39 | UC-BS-27 | TC-BS-108 | `src/scripts/admin.ts` |
+| BS-R69 | SC-BS-40 | UC-BS-33 | TC-BS-112, TC-BS-113 | `src/pages/admin.astro`, `src/scripts/admin.ts`, `src/styles/cabinet.css` |
+| BS-R70 | SC-BS-40 | UC-BS-33 | TC-BS-112 | `src/pages/admin.astro`, `src/scripts/admin-site.ts`, `scripts/cabinet-shots.mjs` |
+| BS-R71 | SC-BS-40 | UC-BS-18, UC-BS-22 | TC-BS-114 | `src/scripts/admin.ts` |
+| BS-R72 | SC-BS-41 | UC-BS-34 | TC-BS-115 | `src/scripts/admin-tours.ts` |
+| BS-R73 | SC-BS-40 | UC-BS-33 | TC-BS-116 | `src/styles/global.css`, `src/styles/cabinet.css` |
 | BS-NF10 | SC-BS-20, SC-BS-21 | — | TC-BS-55, TC-BS-62 | все этапы |
 | BS-NF11 | SC-BS-20 | UC-BS-17 | TC-BS-63 | `src/scripts/request.ts` (сообщение и почта агентства), данные сайта из JSON при сборке |

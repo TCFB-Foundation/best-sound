@@ -1,9 +1,9 @@
 /** BS-R42, UC-BS-20: the «Артисты» section of the organiser's cabinet. The database checks every write (migration 007). */
 import built from "../content/artists.json";
 import { isNewArtist, photoUrl, usablePhotos, type ArtistPhoto, type ArtistRow, type Localized } from "../lib/artists-view";
-import { button, byId, DOWN, formState, make, SAVED, type Api } from "./admin-dom";
+import { button, byId, DOWN, formClosed, formOpened, formState, make, SAVED, type Api } from "./admin-dom";
 import { setNames } from "./admin-names";
-import { guard } from "./admin-guard";
+import { guard, leave } from "./admin-guard";
 import { photoEditor } from "./admin-photos";
 import type { Preview } from "./admin-preview";
 
@@ -62,6 +62,8 @@ export function initArtists(api: Api, preview: Preview) {
     result.textContent = "";
     form.hidden = false;
     add.hidden = list.hidden = true;
+    formOpened();
+    preview.look("beside");
     preview.update({ artists, at: placeOf(artist.id) });
     if (!artist.name) show();
     head.focus({ preventScroll: true });
@@ -73,11 +75,12 @@ export function initArtists(api: Api, preview: Preview) {
     photos.clear();
     form.hidden = true;
     add.hidden = list.hidden = false;
-    if (was) preview.update({ artists });
+    preview.look(null);
+    if (was) { preview.update({ artists }); formClosed(); }
   }
 
   function item(artist: Artist): HTMLLIElement {
-    const li = make("li", "", "admin-tour");
+    const li = make("li", "", "cab-row admin-tour");
     const own = photosOf(artist), img = make("img", "", "admin-artist-photo"), about = make("div");
     img.src = photoUrl(own[0]!.src, builtShots);
     img.style.objectPosition = own[0]!.focus;
@@ -98,7 +101,7 @@ export function initArtists(api: Api, preview: Preview) {
       li.classList.add("is-deleted");
       actions.append(button("Вернуть на сайт", "btn btn-dark", () => void toggle(artist, false)));
     } else actions.append(button("Изменить", "btn btn-dark", () => open(artist)), remove);
-    li.append(about, img, actions, confirm);
+    li.append(img, about, actions, confirm);
     return li;
   }
 
@@ -178,12 +181,13 @@ export function initArtists(api: Api, preview: Preview) {
   form.addEventListener("input", show);
   form.addEventListener("submit", event => { event.preventDefault(); void save(); });
   guard({ dirty: () => !!editing && state() !== before, save, discard: close });
-  add.addEventListener("click", () => {
+  function fresh() {
     const blank = () => ({ ru: "", en: "", it: "" });
     open({ id: `a-${crypto.randomUUID()}`, name: "", genre: blank(), description: blank(), bio: blank(), photos: null, hidden: false });
     name.focus({ preventScroll: true });
-  });
-  byId("cabArtistCancel").addEventListener("click", () => { close(); result.textContent = ""; });
+  }
+  add.addEventListener("click", fresh);
+  byId("cabArtistCancel").addEventListener("click", () => leave(() => { close(); result.textContent = ""; }));
   reset.addEventListener("click", () => {
     if (!editing) return;
     fill(originals.find(o => o.id === editing!.id)!);
@@ -197,6 +201,7 @@ export function initArtists(api: Api, preview: Preview) {
       result.textContent = "";
       try { await load(); } catch { result.textContent = DOWN; }
     },
+    add: fresh,
     /** UC-BS-31: an artist touched in the preview. */
     pick(id: string) {
       const artist = artists.find(a => a.id === id);

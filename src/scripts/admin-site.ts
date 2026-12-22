@@ -4,7 +4,7 @@ import {
   type Block, type BlockPhoto, type Content, type Field, type PhotoSet, type Value
 } from "../lib/content-schema";
 import type { Localized } from "../lib/artists-view";
-import { button, byId, DOWN, formState, make, SAVED, type Api } from "./admin-dom";
+import { button, byId, DOWN, formClosed, formOpened, formState, make, SAVED, type Api } from "./admin-dom";
 import { artistOptions, loadNames } from "./admin-names";
 import { guard, leave } from "./admin-guard";
 import { photoEditor } from "./admin-photos";
@@ -20,6 +20,8 @@ export function initSite(api: Api, preview: Preview, goTo: (tab: "tours" | "arti
   const menu = byId("cabSiteMenu"), list = byId<HTMLOListElement>("cabBlocks"), form = byId<HTMLFormElement>("cabBlock"), result = byId("cabSiteResult");
   const head = byId("cabBlockHead"), box = byId("cabBlockFields"), shown = byId<HTMLInputElement>("cabBlockShown"), more = byId<HTMLButtonElement>("cabBlockMore");
   const built = JSON.parse(form.dataset.photos ?? "{}") as Record<PhotoSet, BlockPhoto[]>;
+  const thumbs = JSON.parse(list.dataset.thumbs ?? "{}") as Record<string, string>, onSite = byId<HTMLButtonElement>("cabOnSite");
+  let photosOnly = false;
   let saved: Content = {};
   let editing: Block | null = null;
   let before = "";
@@ -128,7 +130,9 @@ export function initSite(api: Api, preview: Preview, goTo: (tab: "tours" | "arti
     result.textContent = "";
     form.hidden = false;
     menu.hidden = true;
+    formOpened();
     preview.update({ content: saved, at: block.at });
+    preview.look("beside");
     head.focus({ preventScroll: true });
     form.scrollIntoView({ block: "start" });
   }
@@ -139,15 +143,27 @@ export function initSite(api: Api, preview: Preview, goTo: (tab: "tours" | "arti
     box.replaceChildren();
     form.hidden = true;
     menu.hidden = false;
-    if (was) preview.update({ content: saved });
+    choose(false);
+    if (was) { preview.update({ content: saved }); formClosed(); }
+  }
+  /** The other way to find a part: a tap on the page itself. */
+  function choose(on: boolean) {
+    list.hidden = on;
+    onSite.textContent = on ? "← Вернуться к списку" : "Выбрать прямо на сайте";
+    preview.look(on ? "below" : null);
   }
 
   function draw() {
     const off = hiddenBlocks(saved);
-    list.replaceChildren(...blocks.map(block => {
-      const li = make("li"), b = button("", "admin-block", () => open(block));
+    const shownBlocks = blocks.filter(b => !photosOnly || b.photos || b.id === "artists" || b.id === "archive");
+    list.replaceChildren(...shownBlocks.map(block => {
+      const li = make("li"), b = button("", "cab-block", () => { if (photosOnly && !block.photos && block.more) goTo(block.more.tab); else open(block); }), img = make("img");
+      img.src = thumbs[block.id] ?? "";
+      img.alt = "";
+      img.loading = "lazy";
+      b.append(img);
       b.dataset.open = block.id;
-      b.append(make("strong", block.title));
+      b.append(make("strong", photosOnly && block.id === "archive" ? "Концерты" : block.title));
       if (off.includes(block.id)) b.append(make("span", "Скрыт"));
       li.append(b);
       return li;
@@ -206,7 +222,8 @@ export function initSite(api: Api, preview: Preview, goTo: (tab: "tours" | "arti
 
   form.addEventListener("input", show);
   form.addEventListener("submit", event => { event.preventDefault(); void save(); });
-  byId("cabBlockCancel").addEventListener("click", () => { close(); result.textContent = ""; });
+  byId("cabBlockCancel").addEventListener("click", () => leave(() => { close(); result.textContent = ""; }));
+  onSite.addEventListener("click", () => choose(!list.hidden));
   byId("cabBlockReset").addEventListener("click", () => {
     if (!editing) return;
     fill(editing, {});
@@ -220,8 +237,12 @@ export function initSite(api: Api, preview: Preview, goTo: (tab: "tours" | "arti
   return {
     async show() {
       result.textContent = "";
+      photosOnly = false;
+      choose(false);
       try { await load(); } catch { list.replaceChildren(); result.textContent = DOWN; }
     },
+    /** BS-R70: only the parts that have photos. */
+    only(kind: "photo") { photosOnly = kind === "photo"; draw(); },
     /** UC-BS-30: a block touched in the preview. */
     pick(id: string) {
       const block = blocks.find(b => b.id === id);

@@ -1,9 +1,10 @@
 /** BS-R41, UC-BS-19: the «Афиша» section of the organiser's cabinet. The database checks every write (migration 006). */
 import { cityNames } from "../i18n/cities";
 import type { Tour, TourDate } from "../lib/tours-view";
-import { button, DOWN, formState, make, SAVED, type Api } from "./admin-dom";
-import { artistOptions, isAway, loadNames, nameOf } from "./admin-names";
-import { guard } from "./admin-guard";
+import { button, byId, DOWN, formClosed, formOpened, formState, make, SAVED, today, type Api } from "./admin-dom";
+import { photoUrl } from "../lib/artists-view";
+import { artistFaces, artistOptions, isAway, loadNames, nameOf } from "./admin-names";
+import { guard, leave } from "./admin-guard";
 import { photoEditor } from "./admin-photos";
 import type { Preview } from "./admin-preview";
 
@@ -30,7 +31,11 @@ function text(value = "", max = 80): HTMLInputElement {
 }
 export function initTours(api: Api, preview: Preview) {
   const rest: Api = (path, init) => api(`rest/v1/${path}`, init);
-  const list = document.getElementById("cabTours") as HTMLUListElement;
+  const list = byId("cabTours"), who = byId("cabTourWho"), head = byId("cabTourHead"), next = byId("cabTourNext"), prev = byId("cabTourPrev");
+  const toStep = [...byId("cabTourSteps").querySelectorAll("button")];
+  /** BS-R72: one question on the screen. A new concert goes step by step, a saved one opens on any step. */
+  const QUESTIONS = ["Кто выступает?", "Когда и где?", "Какое фото поставить?", "Проверьте"];
+  let step = 1, reached = 1;
   const form = document.getElementById("cabTour") as HTMLFormElement;
   const add = document.getElementById("cabTourAdd") as HTMLButtonElement;
   const result = document.getElementById("cabTourResult") as HTMLElement;
@@ -124,12 +129,57 @@ export function initTours(api: Api, preview: Preview) {
     preview.update({ tours: [...visible().filter(r => r.id !== id), draft], files: photo.files(), ...(at ? { at } : {}) });
   }
 
+  function goStep(to: number, focus = true) {
+    step = to;
+    reached = Math.max(reached, to);
+    form.querySelectorAll<HTMLElement>("[data-step]").forEach(part => { part.hidden = part.dataset.step !== String(to); });
+    toStep.forEach((b, i) => {
+      b.disabled = !editing && i >= reached;
+      b.classList.toggle("is-done", i + 1 < to);
+      b.toggleAttribute("aria-current", i + 1 === to);
+    });
+    head.textContent = QUESTIONS[to - 1]!;
+    next.textContent = editing ? "Сохранить" : to < 4 ? "Дальше" : "Поставить на сайт";
+    prev.hidden = !!editing || to === 1;
+    preview.look(to === 4 ? "below" : null);
+    if (to === 4) show(editing ? placeOf(editing) : '[data-upcoming-tour="new"], [data-tour="new"]');
+    if (focus) { result.textContent = ""; head.focus({ preventScroll: true }); form.scrollIntoView({ block: "start" }); }
+  }
+  /** What is missing on a step, in plain words. */
+  function problem(at: number): string {
+    if (at === 1) return !artist.value ? "Нажмите на артиста." : !readTitle().ru ? "Напишите название тура." : "";
+    if (at === 2) { const days = collect(); return typeof days === "string" ? days : ""; }
+    return "";
+  }
+  function complain(at: number, words: string) {
+    if (at !== step) goStep(at);
+    result.textContent = words;
+    if (at === 1 && artist.value) titles.ru.focus();
+  }
+  function drawWho(chosen?: string) {
+    who.replaceChildren(...artistFaces(chosen).map(a => {
+      const pick = button("", "cab-face", () => {
+        artist.value = a.id;
+        who.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === pick)));
+        show();
+      }), img = make("img");
+      pick.setAttribute("aria-pressed", String(a.id === chosen));
+      if (a.url) img.src = a.url;
+      img.alt = "";
+      img.style.objectPosition = a.focus;
+      pick.append(img, a.name);
+      return pick;
+    }));
+  }
+
   function open(row?: Row) {
     editing = row?.id ?? null;
     form.reset();
-    document.getElementById("cabTourHead")!.textContent = row ? "Изменить тур" : "Новый тур";
+    byId("cabTourKind").textContent = row ? `${nameOf(row.artist)} · ${row.title.ru}` : "Новый концерт";
+    byId("cabTourSteps").classList.toggle("is-free", !!row);
     artist.replaceChildren(...artistOptions(row?.artist));
-    if (row) artist.value = row.artist;
+    artist.value = row?.artist ?? "";
+    drawWho(row?.artist);
     for (const lang of ["ru", "en", "it"] as const) titles[lang].value = row?.title[lang] ?? "";
     // a photo belongs to one card only (BS-R11)
     const taken = new Set(rows.filter(r => r.id !== editing && !r.deleted_at).map(r => r.photo));
@@ -148,16 +198,16 @@ export function initTours(api: Api, preview: Preview) {
     hint();
     dates.replaceChildren(...(row?.dates.length ? row.dates.map(dateRow) : [dateRow()]));
     before = state();
-    show(row ? placeOf(row.id) : "#upcoming");
-    result.textContent = "";
     form.hidden = false;
     add.hidden = list.hidden = true;
-    artist.focus({ preventScroll: true });
-    form.scrollIntoView({ block: "start" });
+    formOpened();
+    reached = 1;
+    goStep(1);
   }
   function close() {
-    if (!form.hidden) preview.update({ tours: visible() });
+    if (!form.hidden) { preview.update({ tours: visible() }); formClosed(); }
     form.hidden = true;
+    preview.look(null);
     photo.clear();
     add.hidden = list.hidden = false;
   }
@@ -174,29 +224,35 @@ export function initTours(api: Api, preview: Preview) {
   }
 
   function item(row: Row): HTMLLIElement {
-    const li = make("li", "", "admin-tour");
+    const li = make("li", "", "cab-row admin-tour");
     const first = row.dates[0]?.date, last = row.dates.at(-1)?.date;
     const state = row.deleted_at ? "Удалён" : row.hidden ? "Скрыт"
       : isAway(row.artist) ? "Артист убран с сайта: видны только прошедшие концерты" : "На сайте";
-    const about = make("div");
+    const about = make("div"), img = make(row.photo ? "img" : "i", "", "admin-artist-photo");
+    if (img instanceof HTMLImageElement) {
+      img.src = photoUrl(row.photo!, ready);
+      img.alt = "";
+      img.loading = "lazy";
+      img.style.objectPosition = row.focus ?? faces[row.photo!] ?? "50% 30%";
+    }
     about.append(make("strong", `${nameOf(row.artist)} · ${row.year}`), make("span", row.title.ru),
-      make("span", `${first ? `${day(first)} – ${day(last!)}` : "без дат"} · дат: ${row.dates.length} · ${state}`));
+      make("span", `${first ? `${day(first)} – ${day(last!)}` : "без дат"} · дат: ${row.dates.length}`), make("span", state, "admin-badge"));
     const actions = make("div", "", "admin-tour-actions");
-    if (row.deleted_at) actions.append(button("Вернуть", "btn btn-dark", () => void change(row, { deleted_at: null }, "Тур возвращён.")));
+    if (row.deleted_at) actions.append(button("Вернуть", "btn btn-dark", () => void change(row, { deleted_at: null }, "Концерт возвращён.")));
     else {
       const confirm = make("div", "", "admin-confirm");
       const no = button("Отмена", "btn btn-dark", () => { confirm.hidden = true; actions.hidden = false; remove.focus(); });
       confirm.hidden = true;
-      confirm.append(make("p", "Убрать тур с сайта? Его можно будет вернуть."),
-        button("Да, удалить", "btn btn-red", () => void change(row, { deleted_at: new Date().toISOString() }, "Тур удалён. Вернуть можно в этом же списке.")), no);
+      confirm.append(make("p", "Убрать концерт с сайта? Его можно будет вернуть."),
+        button("Да, удалить", "btn btn-red", () => void change(row, { deleted_at: new Date().toISOString() }, "Концерт удалён. Вернуть можно в этом же списке.")), no);
       const remove = button("Удалить", "admin-remove", () => { confirm.hidden = false; actions.hidden = true; no.focus(); });
       actions.append(button("Изменить", "btn btn-dark", () => open(row)),
-        button(row.hidden ? "Показать" : "Скрыть", "btn btn-dark", () => void change(row, { hidden: !row.hidden }, row.hidden ? "Тур снова на сайте." : "Тур скрыт с сайта.")), remove);
-      li.append(about, actions, confirm);
+        button(row.hidden ? "Показать" : "Скрыть", "btn btn-dark", () => void change(row, { hidden: !row.hidden }, row.hidden ? "Концерт снова на сайте." : "Концерт скрыт с сайта.")), remove);
+      li.append(img, about, actions, confirm);
       return li;
     }
     li.classList.add("is-deleted");
-    li.append(about, actions);
+    li.append(img, about, actions);
     return li;
   }
 
@@ -205,19 +261,30 @@ export function initTours(api: Api, preview: Preview) {
     const data = await answer.json() as Row[];
     const latest = (r: Row) => r.dates.at(-1)?.date ?? "";
     rows = data.sort((a, b) => Number(!!a.deleted_at) - Number(!!b.deleted_at) || latest(b).localeCompare(latest(a)));
-    list.replaceChildren(...rows.map(item));
+    // the nearest concert first, then the archive, then what was taken away
+    const last = (r: Row) => r.dates.at(-1)?.date ?? "9999", now = today();
+    const groups: [string, Row[]][] = [
+      ["Скоро", rows.filter(r => !r.deleted_at && last(r) >= now).reverse()], ["Прошли", rows.filter(r => !r.deleted_at && last(r) < now)], ["Удалённые", rows.filter(r => r.deleted_at)]
+    ];
+    list.replaceChildren(...groups.filter(([, group]) => group.length).flatMap(([name, group]) => {
+      const ul = make("ul", "", "cab-list");
+      ul.append(...group.map(item));
+      return [make("h2", name), ul];
+    }));
     cities.replaceChildren(...[...Object.values(cityNames).map(([ru]) => ru), ...[...used().values()].map(d => d.ru!)].map(ru => new Option(ru)));
     if (form.hidden) preview.update({ tours: visible() });
   }
 
   add.addEventListener("click", () => open());
   document.getElementById("cabTourDate")!.addEventListener("click", () => { const row = dateRow(); dates.append(row); row.querySelector("input")!.focus(); });
-  document.getElementById("cabTourCancel")!.addEventListener("click", () => { close(); result.textContent = ""; add.focus(); });
+  document.getElementById("cabTourCancel")!.addEventListener("click", () => leave(() => { close(); result.textContent = ""; add.focus(); }));
+  prev.addEventListener("click", () => goStep(step - 1));
+  toStep.forEach((b, i) => b.addEventListener("click", () => goStep(i + 1)));
   async function save(): Promise<boolean> {
     if (busy) return false;
     const title = readTitle(), days = collect();
-    if (!title.ru) { result.textContent = "Напишите название тура по-русски."; titles.ru.focus(); return false; }
-    if (typeof days === "string") { result.textContent = days; return false; }
+    const wrong = [1, 2].find(at => problem(at));
+    if (wrong || typeof days === "string") { complain(wrong ?? 2, problem(wrong ?? 2)); return false; }
     busy = true;
     form.inert = true;
     result.textContent = "Сохраняю…";
@@ -227,6 +294,7 @@ export function initTours(api: Api, preview: Preview) {
       if (editing) await patch(editing, body);
       else await rest("tours", { method: "POST", body: JSON.stringify(body) });
       form.hidden = true; // the page keeps the new version while the list is loading
+      formClosed();
       close();
       await load();
       result.textContent = SAVED;
@@ -241,7 +309,12 @@ export function initTours(api: Api, preview: Preview) {
   }
   form.addEventListener("input", () => show());
   form.addEventListener("change", () => show(placeOf(editing ?? "new")));
-  form.addEventListener("submit", event => { event.preventDefault(); void save(); });
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    if (editing || step === 4) { void save(); return; }
+    const words = problem(step);
+    if (words) complain(step, words); else goStep(step + 1);
+  });
   guard({ dirty: () => !form.hidden && state() !== before, save, discard: close });
 
   return {
@@ -249,6 +322,7 @@ export function initTours(api: Api, preview: Preview) {
       result.textContent = "";
       try { await load(); } catch { result.textContent = DOWN; }
     },
+    add: () => open(),
     /** UC-BS-31: a tour touched in the preview. */
     pick(id: string) {
       const row = rows.find(r => r.id === id);

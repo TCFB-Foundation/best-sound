@@ -41,6 +41,7 @@ const result = (page: Page) => page.locator("#cabSiteResult");
 
 test("TC-BS-100 a touch on the page opens its form and typing changes the page at once", async ({ page }) => {
   const { writes, site } = await cabinet(page);
+  await page.click("#cabOnSite");
   await site.locator('[data-text="heroDesc"]').click();
   await expect(page.locator("#cabBlockHead")).toHaveText("Первый экран");
   await expect(ru(page, "heroDesc")).toHaveValue(ui.ru.heroDesc);
@@ -59,7 +60,7 @@ test("TC-BS-100 a touch on the page opens its form and typing changes the page a
   await site.locator('.artist-card[data-artist="turner"]').click();
   await page.click('#cabLeave button[value=""]');
   await expect(ru(page, "heroDesc")).toHaveValue("Новое описание");
-  await page.click('#cabTabs [data-tab="requests"]');
+  await page.locator('#cabTabs [data-tab="requests"]').click();
   await page.click('#cabLeave button[value="drop"]');
   await expect(page.locator("#cabWork")).toBeHidden();
   await page.click('#cabTabs [data-tab="site"]');
@@ -69,18 +70,23 @@ test("TC-BS-100 a touch on the page opens its form and typing changes the page a
 
 test("TC-BS-100 a touch on an artist or a tour opens that artist or tour, with a live card", async ({ page }) => {
   const { site } = await cabinet(page);
+  await page.click("#cabOnSite");
   await site.locator('.artist-card[data-artist="turner"]').click();
   await expect(page.locator("#cabArtistHead")).toHaveText("Joe Lynn Turner");
   await page.fill('[name="genre-ru"]', "Проба жанра");
   await expect(site.locator('.artist-card[data-artist="turner"] .card-overline')).toHaveText("Проба жанра");
   await page.click("#cabArtistCancel");
+  await page.click('#cabLeave button[value="drop"]');
   await expect(site.locator('.artist-card[data-artist="turner"] .card-overline')).not.toHaveText("Проба жанра");
+  await page.click('#cabTabs [data-tab="site"]');
+  await page.click("#cabOnSite");
   const tour = tours.find(t => t.id === "safina24") ?? tours.at(-1)!;
   await site.locator(`.tour-card[data-tour="${tour.id}"]`).click();
   await expect(page.locator("#cabTourRu")).toHaveValue(tour.title.ru);
   await page.fill("#cabTourRu", "Проба тура");
   await expect(site.locator(`.tour-card[data-tour="${tour.id}"] .tour-artist`)).toHaveText("Проба тура");
   await page.click("#cabTourCancel");
+  await page.click('#cabLeave button[value="drop"]');
   await expect(site.locator(`.tour-card[data-tour="${tour.id}"] .tour-artist`)).toHaveText(tour.title.ru);
   expect(await fits(page)).toBe(true);
 });

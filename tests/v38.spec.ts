@@ -31,32 +31,43 @@ test("TC-BS-58 add a tour with a new city; nothing is sent while a field is miss
   const writes = await cabinet(page);
   await expect(page.locator("#cabList")).toBeHidden();
   await page.click("#cabTourAdd");
-  await page.click('#cabTour button[type="submit"]');
-  await expect(page.locator("#cabTourResult")).toContainText("по-русски");
+  const go = () => page.click("#cabTourNext"), result = page.locator("#cabTourResult"), head = page.locator("#cabTourHead");
+  await go();
+  await expect(result).toContainText("Нажмите на артиста");
+  await page.getByRole("button", { name: "Alessandro Safina" }).click();
+  await go();
+  await expect(result).toContainText("название тура");
   await page.fill("#cabTourRu", "Летний тур");
-  await page.click('#cabTour button[type="submit"]');
-  await expect(page.locator("#cabTourResult")).toContainText("хотя бы одну дату");
+  await go();
+  await expect(head).toHaveText("Когда и где?");
+  await go();
+  await expect(result).toContainText("хотя бы одну дату");
   await page.fill('[data-part="date"]', `${next}-07-10`);
-  await page.click('#cabTour button[type="submit"]');
-  await expect(page.locator("#cabTourResult")).toContainText("и дату, и город");
+  await go();
+  await expect(result).toContainText("и дату, и город");
   await page.fill('[data-part="city"]', "Тула");
   await page.fill('[data-part="en"]', "Tula");
-  await page.click('#cabTour button[type="submit"]');
-  await expect(page.locator("#cabTourResult")).toContainText("Выберите страну для города «Тула»");
+  await go();
+  await expect(result).toContainText("Выберите страну для города «Тула»");
   await page.selectOption('[data-part="cc"]', { label: "Россия" });
-  expect(writes).toHaveLength(0);
   expect(await fits(page)).toBe(true);
   for (const button of await page.locator("#cabTour button:visible").all()) expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  await page.click('#cabTour button[type="submit"]');
+  await go();
+  await go(); // no photo: the site draws a cover
+  await expect(head).toHaveText("Проверьте");
+  expect(writes).toHaveLength(0);
+  await go();
   await expect(page.locator(".admin-tour")).toHaveCount(2);
   expect(writes[0]).toEqual({ method: "POST", body: { artist: "safina", year: next, title: { ru: "Летний тур", en: "Летний тур", it: "Летний тур" }, photo: null, focus: null, dates: [{ date: `${next}-07-10`, city: "Tula", ru: "Тула", it: "Tula", cc: "RU" }] } });
   // the city is described once: the next tour already knows it
   await page.click("#cabTourAdd");
+  await page.getByRole("button", { name: "Alessandro Safina" }).click();
   await page.fill("#cabTourRu", "Ещё тур");
+  await go();
   await page.fill('[data-part="date"]', `${next}-08-10`);
   await page.fill('[data-part="city"]', "тула");
   await expect(page.locator(".admin-city-new")).toBeHidden();
-  await page.click('#cabTour button[type="submit"]');
+  for (let i = 0; i < 3; i++) await go();
   await expect.poll(() => writes.length).toBe(2);
   expect(writes[1]!.body.dates).toEqual([{ date: `${next}-08-10`, city: "Tula", ru: "Тула", it: "Tula", cc: "RU" }]);
 });
@@ -65,6 +76,7 @@ test("TC-BS-58 change, hide, delete with a confirmation, restore", async ({ page
   const writes = await cabinet(page);
   const row = page.locator(".admin-tour");
   await row.getByRole("button", { name: "Изменить" }).click();
+  await page.click('#cabTourSteps [data-to="2"]');
   await expect(page.locator('[data-part="city"]')).toHaveValue("Москва");
   await page.fill('[data-part="city"]', "Казань");
   await page.click('#cabTour button[type="submit"]');
@@ -85,7 +97,7 @@ test("TC-BS-58 change, hide, delete with a confirmation, restore", async ({ page
   expect(await fits(page)).toBe(true);
   await page.click('#cabTabs [data-tab="requests"]');
   await expect(page.locator("#cabShows")).toBeHidden();
-  await expect(page.locator("#cabStatus")).toBeVisible();
+  await expect(page.locator("#cabTools")).toBeVisible();
 });
 
 /** The tours of the build with one new tour at a city the site does not know. */
