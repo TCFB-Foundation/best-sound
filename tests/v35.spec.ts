@@ -91,29 +91,26 @@ test("TC-BS-86 a refused password is not switched on", async ({ page }) => {
 });
 
 /** TC-BS-88 · BS-R60 · SC-BS-32 · UC-BS-28 */
-for (const [button, title] of [["#adFirst", "Первый вход"], ["#adForgot", "Восстановить пароль"]] as const) {
-  test(`TC-BS-88 «${title}» sends the e-mail link`, async ({ page }) => {
-    const calls = await mock(page);
-    await page.goto("admin.html");
-    await page.fill("#adEmail", EMAIL);
-    await page.click(button);
-    await expect(page.locator("#adMailTitle")).toHaveText(title);
-    await expect(page.locator("#adLogin")).toBeHidden();
-    await expect(page.locator("#adMailTo")).toHaveValue(EMAIL);
-    await page.click('#adMail button[type="submit"]');
-    await expect(page.locator("#adStatus")).toContainText("Письмо отправлено");
-    expect(calls.at(-1)).toMatchObject({ method: "POST", body: { email: EMAIL } });
-    expect(decodeURIComponent(calls.at(-1)!.path)).toMatch(/^\/auth\/v1\/otp\?redirect_to=.*\/admin\.html$/);
-    await page.click("#adMailBack");
-    await expect(page.locator("#adLogin")).toBeVisible();
-    await expect(page.locator("#adMail")).toBeHidden();
-  });
-}
+test("TC-BS-88 one link sends the e-mail for a first or a forgotten password", async ({ page }) => {
+  const calls = await mock(page);
+  await page.goto("admin.html");
+  await page.fill("#adEmail", EMAIL);
+  await page.getByRole("button", { name: "Нет пароля или забыли его?" }).click();
+  await expect(page.locator("#adLogin")).toBeHidden();
+  await expect(page.locator("#adMailTo")).toHaveValue(EMAIL);
+  await page.click('#adMail button[type="submit"]');
+  await expect(page.locator("#adStatus")).toContainText("Письмо отправлено");
+  expect(calls.at(-1)).toMatchObject({ method: "POST", body: { email: EMAIL } });
+  expect(decodeURIComponent(calls.at(-1)!.path)).toMatch(/^\/auth\/v1\/otp\?redirect_to=.*\/admin\.html$/);
+  await page.click("#adMailBack");
+  await expect(page.locator("#adLogin")).toBeVisible();
+  await expect(page.locator("#adMail")).toBeHidden();
+});
 
 test("TC-BS-88 an address the mail service refuses is explained", async ({ page }) => {
   await mock(page, { mail: { status: 400, json: { error_code: "email_address_not_authorized" } } });
   await page.goto("admin.html");
-  await page.click("#adFirst");
+  await page.click("#adForgot");
   await page.fill("#adMailTo", "second@example.com");
   await page.click('#adMail button[type="submit"]');
   await expect(page.locator("#adStatus")).toContainText("не может отправлять письма");

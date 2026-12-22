@@ -45,7 +45,7 @@ test("TC-BS-89 add an administrator", async ({ page }) => {
   const calls = await open(page, [owner]);
   await page.fill("#adInviteEmail", "new@example.com");
   await page.click('#adInvite button[type="submit"]');
-  await expect(page.locator("#adPeopleResult")).toContainText("Первый вход");
+  await expect(page.locator("#adPeopleResult")).toContainText("Нет пароля или забыли его?");
   await expect(page.locator(".admin-person")).toHaveCount(2);
   await expect(page.locator("#adInviteEmail")).toHaveValue("");
   expect(calls.find(c => c.name === "admin_add")!.body).toEqual({ new_email: "new@example.com" });

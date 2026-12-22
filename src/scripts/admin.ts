@@ -354,14 +354,8 @@ async function showList() {
   }
 }
 
-/** BS-R60: the first sign-in and a forgotten password take the same way: an e-mail link, then a new password. */
-const MAIL = {
-  first: ["Первый вход", "Введите почту, которую вам добавили как администратору. Придёт письмо со ссылкой: откройте её и задайте пароль."],
-  forgot: ["Восстановить пароль", "Введите почту администратора. Придёт письмо со ссылкой: откройте её и задайте новый пароль."]
-} as const;
-
-function openMail(kind: keyof typeof MAIL) {
-  [$("adMailTitle").textContent, $("adMailHint").textContent] = MAIL[kind];
+/** BS-R60: the first sign-in and a forgotten password are one way: an e-mail link, then a new password. */
+function openMail() {
   $<HTMLInputElement>("adMailTo").value = $<HTMLInputElement>("adEmail").value;
   $("adLogin").hidden = true;
   $("adMail").hidden = false;
@@ -409,7 +403,7 @@ async function savePassword(password: string): Promise<string> {
     const check = await auth("token?grant_type=password", { email: claims().email, password: $<HTMLInputElement>("adOldPass").value });
     if (check.status === 429) return "Слишком много попыток. Подождите немного и попробуйте снова.";
     if (check.status >= 500) return `Пароль не сохранён. ${DOWN}`;
-    if (!check.ok) return "Текущий пароль не подходит. Если забыли его, нажмите «Выйти», затем «Забыли пароль?».";
+    if (!check.ok) return "Текущий пароль не подходит. Если забыли его, нажмите «Выйти», затем «Нет пароля или забыли его?».";
     const d = await check.json() as Tokens;
     save(session(d.access_token, d.refresh_token, d.expires_in));
   }
@@ -419,7 +413,7 @@ async function savePassword(password: string): Promise<string> {
   if (!res.ok) {
     const code = await errorCode(res);
     if (code === "weak_password") return "Этот пароль слишком простой. Придумайте другой.";
-    if (code === "reauthentication_needed") return "Для смены пароля выйдите, нажмите «Забыли пароль?» и задайте новый по ссылке из письма.";
+    if (code === "reauthentication_needed") return "Для смены пароля выйдите, нажмите «Нет пароля или забыли его?» и задайте новый по ссылке из письма.";
     // the same password again is fine: only the permission below may be missing
     if (code !== "same_password") return `Пароль не сохранён. ${DOWN}`;
   }
@@ -450,14 +444,13 @@ export function initAdmin() {
       } else {
         say(res.status === 429 ? "Слишком много попыток. Подождите немного и попробуйте снова."
           : res.status >= 500 ? DOWN
-          : "Почта или пароль не подходят. Забыли пароль или ещё не задали его? Кнопки под формой помогут.");
+          : "Почта или пароль не подходят. Нажмите «Нет пароля или забыли его?» под формой.");
       }
     } catch {
       say(DOWN);
     }
   });
-  $("adFirst").addEventListener("click", () => openMail("first"));
-  $("adForgot").addEventListener("click", () => openMail("forgot"));
+  $("adForgot").addEventListener("click", openMail);
   $("adMailBack").addEventListener("click", () => { showLogin(""); $("adEmail").focus({ preventScroll: true }); });
   $("adMail").addEventListener("submit", async event => {
     event.preventDefault();

@@ -31,14 +31,11 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
       <label for="adPass">Пароль</label>
       <input id="adPass" type="password" name="password" autocomplete="current-password" required />
       <button class="btn btn-red" type="submit">Войти</button>
-      <div class="admin-links">
-        <button type="button" id="adForgot">Забыли пароль?</button>
-        <button type="button" id="adFirst">Первый вход</button>
-      </div>
+      <button class="admin-link" type="button" id="adForgot">Нет пароля или забыли его?</button>
     </form>
     <form id="adMail" class="admin-login" hidden>
-      <h2 id="adMailTitle"></h2>
-      <p id="adMailHint"></p>
+      <h2>Пароль по письму</h2>
+      <p id="adMailHint">Введите почту администратора. Придёт письмо со ссылкой: откройте её и задайте пароль. Так же входят в первый раз.</p>
       <label for="adMailTo">Почта</label>
       <input id="adMailTo" type="email" name="email" autocomplete="username" aria-describedby="adMailHint" required />
       <button class="btn btn-red" type="submit">Прислать письмо</button>
