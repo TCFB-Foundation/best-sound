@@ -10,30 +10,30 @@ const year = new Date().getFullYear();
 <footer class="footer">
   <div class="container">
     <Brand href={base + pathOf[lang]} />
+    {showMotion && (
+      <div class="footer-controls">
+        <button type="button" class="view-btn" id="installBtn" hidden>{t.install}<span aria-hidden="true">↓</span></button>
+        <div class="install-help" id="installHelp" popover="auto">{t.installHelp}</div>
+        <button type="button" class="switch" id="motionToggle" role="switch" aria-checked="true">
+          <span class="switch-label">{t.motion}</span>
+          <span class="switch-track" aria-hidden="true"><i></i></span>
+        </button>
+        <button type="button" class="view-btn" id="viewBtn" popovertarget="viewPanel" aria-haspopup="dialog">{t.view}<span aria-hidden="true">◐</span></button>
+        <div id="viewPanel" class="view-panel" popover="auto" role="dialog" aria-label={t.viewTitle}>
+          <p class="view-title">{t.accent}</p>
+          <div class="swatches" role="radiogroup" aria-label={t.accent}>
+            <button type="button" role="radio" aria-checked="true" data-accent-set="red"><i></i>{t.accentRed}</button>
+            <button type="button" role="radio" aria-checked="false" data-accent-set="gold"><i></i>{t.accentGold}</button>
+            <button type="button" role="radio" aria-checked="false" data-accent-set="teal"><i></i>{t.accentTeal}</button>
+          </div>
+        </div>
+      </div>
+    )}
     <div class="footer-meta">
       <span>© {year} BEST SOUND · {t.rights}</span>
       <a href={`${base}privacy.html`}>{t.privacy}</a>
       <a href={CONTACT.official} target="_blank" rel="noopener noreferrer">{t.source} ↗</a>
       <a class="footer-admin" href={`${base}admin.html`} rel="nofollow">{t.adminLink}</a>
-      {showMotion && (
-        <div class="footer-controls">
-          <button type="button" class="view-btn" id="installBtn" hidden>{t.install}<span aria-hidden="true">↓</span></button>
-          <div class="install-help" id="installHelp" popover="auto">{t.installHelp}</div>
-          <button type="button" class="switch" id="motionToggle" role="switch" aria-checked="true">
-            <span class="switch-label">{t.motion}</span>
-            <span class="switch-track" aria-hidden="true"><i></i></span>
-          </button>
-          <button type="button" class="view-btn" id="viewBtn" popovertarget="viewPanel" aria-haspopup="dialog">{t.view}<span aria-hidden="true">◐</span></button>
-          <div id="viewPanel" class="view-panel" popover="auto" role="dialog" aria-label={t.viewTitle}>
-            <p class="view-title">{t.accent}</p>
-            <div class="swatches" role="radiogroup" aria-label={t.accent}>
-              <button type="button" role="radio" aria-checked="true" data-accent-set="red"><i></i>{t.accentRed}</button>
-              <button type="button" role="radio" aria-checked="false" data-accent-set="gold"><i></i>{t.accentGold}</button>
-              <button type="button" role="radio" aria-checked="false" data-accent-set="teal"><i></i>{t.accentTeal}</button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   </div>
 </footer>

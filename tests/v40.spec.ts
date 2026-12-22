@@ -29,40 +29,40 @@ async function cabinet(page: Page, start: Row[] = []) {
   await stubTurnstile(page);
   await page.addInitScript(() => localStorage.setItem("bs-admin", JSON.stringify({ access: "a", refresh: "r", expires: Date.now() + 3e6 })));
   await page.goto("admin.html");
-  await page.click('#adTabs [data-tab="site"]');
-  await expect(page.locator("#adBlocks li")).toHaveCount(14);
-  await expect(page.locator("#adPreview")).toHaveClass(/is-ready/);
-  return { rows, writes, uploads, state, site: page.frameLocator("#adFrame") };
+  await page.click('#cabTabs [data-tab="site"]');
+  await expect(page.locator("#cabBlocks li")).toHaveCount(14);
+  await expect(page.locator("#cabPreview")).toHaveClass(/is-ready/);
+  return { rows, writes, uploads, state, site: page.frameLocator("#cabFrame") };
 }
 const fits = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 const ru = (page: Page, key: string) => page.locator(`[name="${key}|ru"]`);
-const save = (page: Page) => page.click('#adBlock button[type="submit"]');
-const result = (page: Page) => page.locator("#adSiteResult");
+const save = (page: Page) => page.click('#cabBlock button[type="submit"]');
+const result = (page: Page) => page.locator("#cabSiteResult");
 
 test("TC-BS-100 a touch on the page opens its form and typing changes the page at once", async ({ page }) => {
   const { writes, site } = await cabinet(page);
   await site.locator('[data-text="heroDesc"]').click();
-  await expect(page.locator("#adBlockHead")).toHaveText("Первый экран");
+  await expect(page.locator("#cabBlockHead")).toHaveText("Первый экран");
   await expect(ru(page, "heroDesc")).toHaveValue(ui.ru.heroDesc);
   await ru(page, "heroDesc").fill("Новое описание");
   await expect(site.locator('[data-text="heroDesc"]')).toHaveText("Новое описание");
   await ru(page, "heroName").fill("Мария де Санта");
   await expect(site.locator("[data-hero-title] span").last()).toHaveText("САНТА");
-  await expect(page.locator("#adBlock .admin-save button").first()).toBeInViewport({ ratio: 1 });
+  await expect(page.locator("#cabBlock .admin-save button").first()).toBeInViewport({ ratio: 1 });
   expect(await fits(page)).toBe(true);
-  for (const f of await page.locator("#adBlock :is(input:not([type=checkbox], [type=file]), textarea):visible").all())
+  for (const f of await page.locator("#cabBlock :is(input:not([type=checkbox], [type=file]), textarea):visible").all())
     expect(parseFloat(await f.evaluate(n => getComputedStyle(n).fontSize))).toBeGreaterThanOrEqual(18);
-  for (const b of await page.locator("#adBlock :is(button:not(.admin-face), summary, .admin-file):visible").all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+  for (const b of await page.locator("#cabBlock :is(button:not(.admin-face), summary, .admin-file):visible").all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(48);
   expect(writes).toHaveLength(0);
 
   // leaving with an unsaved edit asks; staying keeps it, dropping brings the page back
   await site.locator('.artist-card[data-artist="turner"]').click();
-  await page.click('#adLeave button[value=""]');
+  await page.click('#cabLeave button[value=""]');
   await expect(ru(page, "heroDesc")).toHaveValue("Новое описание");
-  await page.click('#adTabs [data-tab="requests"]');
-  await page.click('#adLeave button[value="drop"]');
-  await expect(page.locator("#adWork")).toBeHidden();
-  await page.click('#adTabs [data-tab="site"]');
+  await page.click('#cabTabs [data-tab="requests"]');
+  await page.click('#cabLeave button[value="drop"]');
+  await expect(page.locator("#cabWork")).toBeHidden();
+  await page.click('#cabTabs [data-tab="site"]');
   await expect(site.locator('[data-text="heroDesc"]')).toHaveText(ui.ru.heroDesc);
   expect(writes).toHaveLength(0);
 });
@@ -70,17 +70,17 @@ test("TC-BS-100 a touch on the page opens its form and typing changes the page a
 test("TC-BS-100 a touch on an artist or a tour opens that artist or tour, with a live card", async ({ page }) => {
   const { site } = await cabinet(page);
   await site.locator('.artist-card[data-artist="turner"]').click();
-  await expect(page.locator("#adArtistHead")).toHaveText("Joe Lynn Turner");
+  await expect(page.locator("#cabArtistHead")).toHaveText("Joe Lynn Turner");
   await page.fill('[name="genre-ru"]', "Проба жанра");
   await expect(site.locator('.artist-card[data-artist="turner"] .card-overline')).toHaveText("Проба жанра");
-  await page.click("#adArtistCancel");
+  await page.click("#cabArtistCancel");
   await expect(site.locator('.artist-card[data-artist="turner"] .card-overline')).not.toHaveText("Проба жанра");
   const tour = tours.find(t => t.id === "safina24") ?? tours.at(-1)!;
   await site.locator(`.tour-card[data-tour="${tour.id}"]`).click();
-  await expect(page.locator("#adTourRu")).toHaveValue(tour.title.ru);
-  await page.fill("#adTourRu", "Проба тура");
+  await expect(page.locator("#cabTourRu")).toHaveValue(tour.title.ru);
+  await page.fill("#cabTourRu", "Проба тура");
   await expect(site.locator(`.tour-card[data-tour="${tour.id}"] .tour-artist`)).toHaveText("Проба тура");
-  await page.click("#adTourCancel");
+  await page.click("#cabTourCancel");
   await expect(site.locator(`.tour-card[data-tour="${tour.id}"] .tour-artist`)).toHaveText(tour.title.ru);
   expect(await fits(page)).toBe(true);
 });
@@ -132,16 +132,16 @@ test("TC-BS-97 texts, numbers and contacts: mistakes are explained, a refusal ke
   await ru(page, "numYears").fill("25");
   await expect(site.locator('[data-number="numYears"]')).toHaveText("25+");
   await save(page);
-  await expect(page.locator("#adBlock")).toBeHidden();
+  await expect(page.locator("#cabBlock")).toBeHidden();
   expect(writes[1]!.map(r => [r.key, r.value])).toEqual([["numYears", 25]]);
 });
 
 test("TC-BS-97 photos, hiding a section and going back to the original", async ({ page }) => {
   const { writes, uploads, site } = await cabinet(page);
   await page.click('[data-open="gallery"]');
-  const frames = page.locator("#adBlockPhotos li"), tiles = site.locator(".gallery-grid .gallery-item");
+  const frames = page.locator("#cabBlockPhotos li"), tiles = site.locator(".gallery-grid .gallery-item");
   await expect(frames).toHaveCount(11);
-  await page.setInputFiles("#adBlockFile", { name: "new.jpg", mimeType: "image/jpeg", buffer: photo });
+  await page.setInputFiles("#cabBlockFile", { name: "new.jpg", mimeType: "image/jpeg", buffer: photo });
   await expect(frames).toHaveCount(12);
   await frames.nth(11).locator("select").selectOption("turner");
   await frames.nth(11).getByRole("button", { name: "Сделать главным" }).click();
@@ -149,7 +149,7 @@ test("TC-BS-97 photos, hiding a section and going back to the original", async (
   await expect(tiles.first()).toHaveAttribute("data-artist", "turner");
   await expect.poll(() => tiles.first().locator("img").evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
   expect(uploads).toHaveLength(0);
-  await page.uncheck("#adBlockShown");
+  await page.uncheck("#cabBlockShown");
   await expect(site.locator("#gallery .edit-chip")).toBeVisible();
   await expect(site.locator("#gallery")).toHaveAttribute("data-block-off", "");
   await save(page);
@@ -162,14 +162,14 @@ test("TC-BS-97 photos, hiding a section and going back to the original", async (
   await expect(page.locator('[data-open="gallery"]')).toContainText("Скрыт");
 
   await page.click('[data-open="gallery"]');
-  await page.click("#adBlockReset");
+  await page.click("#cabBlockReset");
   await expect(tiles).toHaveCount(11);
   await save(page);
   await expect(result(page)).toContainText("Сохранено");
   expect(Object.fromEntries(writes[1]!.map(r => [r.key, r.value]))).toEqual({ hidden: null, "photos-gallery": null });
 
   await page.click('[data-open="about"]');
-  await page.setInputFiles("#adBlockFile", { name: "new.jpg", mimeType: "image/jpeg", buffer: photo });
+  await page.setInputFiles("#cabBlockFile", { name: "new.jpg", mimeType: "image/jpeg", buffer: photo });
   await expect(result(page)).toContainText("Фото добавлено");
   await expect(frames).toHaveCount(1); // the only photo is replaced
   expect(await fits(page)).toBe(true);

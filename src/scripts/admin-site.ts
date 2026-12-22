@@ -17,8 +17,8 @@ const many = (f: Field) => f.kind === "text" || f.kind === "long";
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 export function initSite(api: Api, preview: Preview, goTo: (tab: "tours" | "artists") => void) {
-  const menu = byId("adSiteMenu"), list = byId<HTMLOListElement>("adBlocks"), form = byId<HTMLFormElement>("adBlock"), result = byId("adSiteResult");
-  const head = byId("adBlockHead"), box = byId("adBlockFields"), shown = byId<HTMLInputElement>("adBlockShown"), more = byId<HTMLButtonElement>("adBlockMore");
+  const menu = byId("cabSiteMenu"), list = byId<HTMLOListElement>("cabBlocks"), form = byId<HTMLFormElement>("cabBlock"), result = byId("cabSiteResult");
+  const head = byId("cabBlockHead"), box = byId("cabBlockFields"), shown = byId<HTMLInputElement>("cabBlockShown"), more = byId<HTMLButtonElement>("cabBlockMore");
   const built = JSON.parse(form.dataset.photos ?? "{}") as Record<PhotoSet, BlockPhoto[]>;
   let saved: Content = {};
   let editing: Block | null = null;
@@ -26,7 +26,7 @@ export function initSite(api: Api, preview: Preview, goTo: (tab: "tours" | "arti
   let busy = false;
 
   const photos = photoEditor({
-    list: byId<HTMLUListElement>("adBlockPhotos"), picker: byId<HTMLInputElement>("adBlockFile"),
+    list: byId<HTMLUListElement>("cabBlockPhotos"), picker: byId<HTMLInputElement>("cabBlockFile"),
     shots: JSON.parse(form.dataset.shots ?? "{}") as Record<string, string>,
     tell: text => { result.textContent = text; }, changed: () => show(),
     extra: shot => {
@@ -118,9 +118,9 @@ export function initSite(api: Api, preview: Preview, goTo: (tab: "tours" | "arti
         ...texts.flatMap(f => OTHER.map(([lang, name]) => control(f, lang, `${f.label}, ${name}`))));
       box.append(details);
     }
-    byId("adBlockShownBox").hidden = !block.hideable;
-    byId("adBlockPhotoBox").hidden = !block.photos;
-    byId("adBlockPhotoHint").textContent = `${block.photos?.hint ?? ""} Коснитесь лица на снимке, чтобы сайт его не обрезал.`;
+    byId("cabBlockShownBox").hidden = !block.hideable;
+    byId("cabBlockPhotoBox").hidden = !block.photos;
+    byId("cabBlockPhotoHint").textContent = `${block.photos?.hint ?? ""} Коснитесь лица на снимке, чтобы сайт его не обрезал.`;
     more.hidden = !block.more;
     more.textContent = block.more?.label ?? "";
     fill(block, saved);
@@ -206,8 +206,8 @@ export function initSite(api: Api, preview: Preview, goTo: (tab: "tours" | "arti
 
   form.addEventListener("input", show);
   form.addEventListener("submit", event => { event.preventDefault(); void save(); });
-  byId("adBlockCancel").addEventListener("click", () => { close(); result.textContent = ""; });
-  byId("adBlockReset").addEventListener("click", () => {
+  byId("cabBlockCancel").addEventListener("click", () => { close(); result.textContent = ""; });
+  byId("cabBlockReset").addEventListener("click", () => {
     if (!editing) return;
     fill(editing, {});
     show();

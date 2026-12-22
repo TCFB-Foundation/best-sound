@@ -107,7 +107,9 @@ export async function loadSite(lang: Lang) {
       tours: Object.fromEntries(tours.filter(t => t.photo).map(t => [t.id, focusOf(t.photo!)]))
     },
     artists: artists.map(a => ({ id: a.id, name: a.name, genre: a.genre[lang], description: a.description[lang], bio: a.bio[lang], listen: a.listen.map(l => ({ title: l.title, note: l.note[lang] })), sources: a.sources })),
-    tours: clientTours(lang, [...upcoming, ...archive])
+    tours: clientTours(lang, [...upcoming, ...archive]),
+    tourRows: source,
+    archived: archive.length
   };
   return { artists, upcoming, archive, clientData, stats, places, tours };
 }

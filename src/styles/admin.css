@@ -24,7 +24,7 @@
 .admin-person strong { overflow-wrap: anywhere; }
 .admin-person span { color: #a7a8b1; font-size: 13px; }
 .admin-person .admin-confirm { grid-column: 1 / -1; }
-#adInvite { display: grid; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+#cabInvite { display: grid; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
 .admin-invite { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
 .admin-link { min-height: 44px; padding: 8px 0; border: 0; background: none; color: #c3c5cc; font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .admin-link:hover { color: #fff; }
@@ -80,7 +80,7 @@
   .admin-bar { gap: 6px; }
   .admin-long { display: none; }
   .admin-short { display: inline; font-size: 18px; line-height: 1; }
-  .admin-bar #adReload { min-width: 44px; }
+  .admin-bar #cabReload { min-width: 44px; }
   .admin-bar .btn { padding: 8px 9px; font-size: 13px; }
   .admin-filters { flex-wrap: nowrap; gap: 6px; margin: 0 -14px 12px; padding: 2px 14px; overflow-x: auto; scrollbar-width: none; }
   .admin-filters::-webkit-scrollbar { display: none; }
@@ -104,11 +104,14 @@
 
 /* BS-R41: the tour editor. */
 .admin .admin-off { display: none; }
-#adShows { display: grid; gap: 14px; justify-items: start; }
-#adShows > ul { justify-self: stretch; }
+#cabShows { display: grid; gap: 14px; justify-items: start; }
+#cabShows > ul { justify-self: stretch; }
 .admin-tour-form { width: 100%; max-width: 640px; margin: 0; }
 .admin-tour-form label { display: grid; gap: 6px; }
-.admin-preview { width: 160px; height: 110px; object-fit: cover; border-radius: 10px; }
+.admin-ready { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+.admin-ready-shot { padding: 0; border: 2px solid transparent; border-radius: 12px; background: #17181d; overflow: hidden; cursor: pointer; }
+.admin-ready-shot:is(:hover, :focus-visible) { border-color: var(--red); }
+.admin-ready-shot img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .admin-date-list { display: grid; gap: 12px; }
 .admin-date-row { display: grid; grid-template-columns: minmax(0, 170px) minmax(0, 1fr); gap: 10px; min-width: 0; margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
 .admin-date-row .admin-remove { grid-column: 1 / -1; justify-self: start; }
@@ -123,8 +126,8 @@
 @media (max-width: 480px) { .admin-date-row { grid-template-columns: minmax(0, 1fr); } }
 
 /* BS-R42: the artist editor. */
-#adArtists { display: grid; gap: 14px; justify-items: start; }
-#adArtists > :is(ul, form) { justify-self: stretch; }
+#cabArtists { display: grid; gap: 14px; justify-items: start; }
+#cabArtists > :is(ul, form) { justify-self: stretch; }
 .admin-tour-form h3 { margin: 6px 0 0; font-size: 17px; }
 .admin-tour-form details { border-top: 1px solid var(--line); }
 .admin-tour-form details > label { margin-bottom: 12px; }
@@ -152,7 +155,7 @@
 .admin.is-wide { max-width: 1720px; }
 .admin-work { display: grid; gap: 20px; }
 .admin-forms, .admin-preview-box { min-width: 0; }
-.admin-preview-box p, #adSiteMenu p { margin: 0 0 12px; color: #c3c5cc; font-size: 16px; line-height: 1.45; }
+.admin-preview-box p, #cabSiteMenu p { margin: 0 0 12px; color: #c3c5cc; font-size: 16px; line-height: 1.45; }
 .admin-preview-box strong { color: #f8f8fa; }
 .admin-screen { position: relative; height: min(56vh, 560px); border: 2px solid #44454f; border-radius: 16px; overflow: hidden; background: #08090b; }
 .admin-screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; }
@@ -164,7 +167,7 @@
   .admin-preview-box { order: 2; position: sticky; top: 16px; }
   .admin-screen { height: calc(100vh - 110px); }
 }
-#adSiteMenu h2 { margin: 0 0 6px; font-size: 24px; }
+#cabSiteMenu h2 { margin: 0 0 6px; font-size: 24px; }
 .admin-blocks { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: block; }
 .admin-block { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 58px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 14px; background: #101114; color: #f8f8fa; font: inherit; font-size: 18px; text-align: left; cursor: pointer; }
 .admin-block::before { counter-increment: block; content: counter(block); flex: none; min-width: 1.4em; color: #a7a8b1; font-variant-numeric: tabular-nums; }
@@ -184,7 +187,7 @@
 .admin-forms .admin-check input { width: 28px; min-height: 28px; }
 .admin-forms .admin-photos { grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); }
 .admin-forms .admin-photos .admin-tour-actions { justify-content: flex-start; gap: 0 14px; }
-#adTabs button { min-height: 48px; font-size: 17px; }
+#cabTabs button { min-height: 48px; font-size: 17px; }
 .admin-leave { width: min(440px, calc(100vw - 32px)); padding: 26px; border: 1px solid #44454f; border-radius: 20px; background: #17181d; color: #f8f8fa; }
 .admin-leave::backdrop { background: rgba(0, 0, 0, .7); }
 .admin-leave form { display: grid; gap: 12px; }
@@ -192,10 +195,10 @@
 .admin-leave p { margin: 0 0 6px; color: #c3c5cc; font-size: 17px; line-height: 1.45; }
 .admin-leave .btn { min-height: 54px; font-size: 18px; }
 .admin-leave .admin-link { font-size: 17px; }
-@media (max-width: 720px) { #adTabs button { padding: 8px 12px; font-size: 16px; } }
+@media (max-width: 720px) { #cabTabs button { padding: 8px 12px; font-size: 16px; } }
 /* «Сохранить» is always at hand, however long the form is. */
 .admin-save { position: sticky; bottom: 0; z-index: 4; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; margin-inline: -8px; padding: 12px 8px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, #101114 14px); }
 .admin .admin-save .btn { min-height: 54px; font-size: 18px; }
-#adBack { display: none; width: 100%; min-height: 54px; margin-top: 12px; font-size: 18px; }
+#cabBack { display: none; width: 100%; min-height: 54px; margin-top: 12px; font-size: 18px; }
 @media (min-width: 1000px) { [data-look] { display: none; } }
-@media (max-width: 999px) { .admin-work:has(form:not([hidden])) #adBack { display: inline-flex; } }
+@media (max-width: 999px) { .admin-work:has(form:not([hidden])) #cabBack { display: inline-flex; } }

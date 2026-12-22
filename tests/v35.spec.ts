@@ -28,12 +28,12 @@ async function mock(page: Page, { login = 200, mail = { status: 200, json: {} as
 test("TC-BS-86 sign in with a password, stay signed in", async ({ page }) => {
   const calls = await mock(page);
   await page.goto("admin.html");
-  await page.fill("#adEmail", EMAIL);
-  await page.fill("#adPass", PASSWORD);
-  await page.click('#adLogin button[type="submit"]');
+  await page.fill("#cabEmail", EMAIL);
+  await page.fill("#cabPass", PASSWORD);
+  await page.click('#cabLogin button[type="submit"]');
   await expect(page.locator(".admin-card")).toHaveCount(1);
   expect(calls[0]).toEqual({ method: "POST", path: "/auth/v1/token?grant_type=password", body: { email: EMAIL, password: PASSWORD } });
-  await expect(page.locator("#adPassword")).toBeHidden();
+  await expect(page.locator("#cabPassword")).toBeHidden();
   expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).not.toContain(PASSWORD);
   await page.goto("about:blank");
   await page.goto("admin.html");
@@ -45,11 +45,11 @@ for (const [status, text] of [[400, "не подходят"], [429, "Слишк�
   test(`TC-BS-86 refused sign-in explains itself (${status})`, async ({ page }) => {
     await mock(page, { login: status });
     await page.goto("admin.html");
-    await page.fill("#adEmail", EMAIL);
-    await page.fill("#adPass", "wrong");
-    await page.click('#adLogin button[type="submit"]');
-    await expect(page.locator("#adStatus")).toContainText(text);
-    await expect(page.locator("#adLogin")).toBeVisible();
+    await page.fill("#cabEmail", EMAIL);
+    await page.fill("#cabPass", "wrong");
+    await page.click('#cabLogin button[type="submit"]');
+    await expect(page.locator("#cabStatus")).toContainText(text);
+    await expect(page.locator("#cabLogin")).toBeVisible();
     await expect(page.locator(".admin-card")).toHaveCount(0);
   });
 }
@@ -57,19 +57,19 @@ for (const [status, text] of [[400, "не подходят"], [429, "Слишк�
 test("TC-BS-86 the e-mail link opens the password form, the password is switched on", async ({ page }) => {
   const calls = await mock(page);
   await page.goto(LINK);
-  await expect(page.locator("#adPassword")).toBeVisible();
-  await expect(page.locator("#adPassUser")).toHaveValue(EMAIL);
-  await page.fill("#adNewPass", "short");
-  await page.locator('#adPassword button[type="submit"]').click();
+  await expect(page.locator("#cabPassword")).toBeVisible();
+  await expect(page.locator("#cabPassUser")).toHaveValue(EMAIL);
+  await page.fill("#cabNewPass", "short");
+  await page.locator('#cabPassword button[type="submit"]').click();
   expect(calls.some(c => c.method === "PUT")).toBe(false);
-  await page.fill("#adNewPass", "");
-  await page.locator("#adNewPass").pressSequentially(PASSWORD);
-  await page.locator("#adShowPass").check();
-  await expect(page.locator("#adNewPass")).toHaveAttribute("type", "text");
-  await page.locator('#adPassword button[type="submit"]').click();
-  await expect(page.locator("#adStatus")).toContainText("Пароль сохранён");
-  await expect(page.locator("#adPassword")).toBeHidden();
-  await expect(page.locator("#adNewPass")).toHaveValue("");
+  await page.fill("#cabNewPass", "");
+  await page.locator("#cabNewPass").pressSequentially(PASSWORD);
+  await page.locator("#cabShowPass").check();
+  await expect(page.locator("#cabNewPass")).toHaveAttribute("type", "text");
+  await page.locator('#cabPassword button[type="submit"]').click();
+  await expect(page.locator("#cabStatus")).toContainText("Пароль сохранён");
+  await expect(page.locator("#cabPassword")).toBeHidden();
+  await expect(page.locator("#cabNewPass")).toHaveValue("");
   const put = calls.findIndex(c => c.method === "PUT"), on = calls.findIndex(c => c.path.includes("admin_password_ready"));
   expect(calls[put]).toEqual({ method: "PUT", path: "/auth/v1/user", body: { password: PASSWORD } });
   expect(on).toBeGreaterThan(put);
@@ -78,14 +78,14 @@ test("TC-BS-86 the e-mail link opens the password form, the password is switched
 test("TC-BS-86 a refused password is not switched on", async ({ page }) => {
   const calls = await mock(page, { change: { status: 422, json: { error_code: "weak_password" } } });
   await page.goto(LINK);
-  await expect(page.locator("#adLogout")).toBeInViewport({ ratio: 1 });
-  await page.click("#adPassClose");
-  await expect(page.locator("#adPassword")).toBeHidden();
-  await page.click("#adSetOpen");
-  await page.click("#adPassOpen");
-  await page.fill("#adNewPass", "aaaaaa");
-  await page.locator('#adPassword button[type="submit"]').click();
-  await expect(page.locator("#adPassResult")).toContainText("слишком простой");
+  await expect(page.locator("#cabLogout")).toBeInViewport({ ratio: 1 });
+  await page.click("#cabPassClose");
+  await expect(page.locator("#cabPassword")).toBeHidden();
+  await page.click("#cabSetOpen");
+  await page.click("#cabPassOpen");
+  await page.fill("#cabNewPass", "aaaaaa");
+  await page.locator('#cabPassword button[type="submit"]').click();
+  await expect(page.locator("#cabPassResult")).toContainText("слишком простой");
   expect(calls.some(c => c.path.includes("admin_password_ready"))).toBe(false);
   expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
 });
@@ -94,48 +94,48 @@ test("TC-BS-86 a refused password is not switched on", async ({ page }) => {
 test("TC-BS-88 one link sends the e-mail for a first or a forgotten password", async ({ page }) => {
   const calls = await mock(page);
   await page.goto("admin.html");
-  await page.fill("#adEmail", EMAIL);
+  await page.fill("#cabEmail", EMAIL);
   await page.getByRole("button", { name: "Нет пароля или забыли его?" }).click();
-  await expect(page.locator("#adLogin")).toBeHidden();
-  await expect(page.locator("#adMailTo")).toHaveValue(EMAIL);
-  await page.click('#adMail button[type="submit"]');
-  await expect(page.locator("#adStatus")).toContainText("Письмо отправлено");
+  await expect(page.locator("#cabLogin")).toBeHidden();
+  await expect(page.locator("#cabMailTo")).toHaveValue(EMAIL);
+  await page.click('#cabMail button[type="submit"]');
+  await expect(page.locator("#cabStatus")).toContainText("Письмо отправлено");
   expect(calls.at(-1)).toMatchObject({ method: "POST", body: { email: EMAIL } });
   expect(decodeURIComponent(calls.at(-1)!.path)).toMatch(/^\/auth\/v1\/otp\?redirect_to=.*\/admin\.html$/);
-  await page.click("#adMailBack");
-  await expect(page.locator("#adLogin")).toBeVisible();
-  await expect(page.locator("#adMail")).toBeHidden();
+  await page.click("#cabMailBack");
+  await expect(page.locator("#cabLogin")).toBeVisible();
+  await expect(page.locator("#cabMail")).toBeHidden();
 });
 
 test("TC-BS-88 an address the mail service refuses is explained", async ({ page }) => {
   await mock(page, { mail: { status: 400, json: { error_code: "email_address_not_authorized" } } });
   await page.goto("admin.html");
-  await page.click("#adForgot");
-  await page.fill("#adMailTo", "second@example.com");
-  await page.click('#adMail button[type="submit"]');
-  await expect(page.locator("#adStatus")).toContainText("не может отправлять письма");
+  await page.click("#cabForgot");
+  await page.fill("#cabMailTo", "second@example.com");
+  await page.click('#cabMail button[type="submit"]');
+  await expect(page.locator("#cabStatus")).toContainText("не может отправлять письма");
 });
 
 async function signIn(page: Page) {
   await page.goto("admin.html");
-  await page.fill("#adEmail", EMAIL);
-  await page.fill("#adPass", PASSWORD);
-  await page.click('#adLogin button[type="submit"]');
+  await page.fill("#cabEmail", EMAIL);
+  await page.fill("#cabPass", PASSWORD);
+  await page.click('#cabLogin button[type="submit"]');
   await expect(page.locator(".admin-card")).toHaveCount(1);
-  await page.click("#adSetOpen");
-  await page.click("#adPassOpen");
-  await expect(page.locator("#adPassTitle")).toHaveText("Сменить пароль");
+  await page.click("#cabSetOpen");
+  await page.click("#cabPassOpen");
+  await expect(page.locator("#cabPassTitle")).toHaveText("Сменить пароль");
 }
 
 test("TC-BS-88 changing the password asks for the current one first", async ({ page }) => {
   const calls = await mock(page);
   await signIn(page);
-  await page.fill("#adNewPass", "another long password");
-  await page.locator('#adPassword button[type="submit"]').click();
+  await page.fill("#cabNewPass", "another long password");
+  await page.locator('#cabPassword button[type="submit"]').click();
   expect(calls.some(c => c.method === "PUT"), "the current password is required").toBe(false);
-  await page.fill("#adOldPass", PASSWORD);
-  await page.locator('#adPassword button[type="submit"]').click();
-  await expect(page.locator("#adStatus")).toContainText("Пароль сохранён");
+  await page.fill("#cabOldPass", PASSWORD);
+  await page.locator('#cabPassword button[type="submit"]').click();
+  await expect(page.locator("#cabStatus")).toContainText("Пароль сохранён");
   const put = calls.findIndex(c => c.method === "PUT");
   expect(calls[put]!.body).toEqual({ password: "another long password" });
   expect(calls[put - 1]).toEqual({ method: "POST", path: "/auth/v1/token?grant_type=password", body: { email: EMAIL, password: PASSWORD } });
@@ -145,10 +145,10 @@ test("TC-BS-88 a wrong current password changes nothing", async ({ page }) => {
   const calls = await mock(page);
   await signIn(page);
   await page.route(/grant_type=password/, route => route.fulfill({ status: 400, json: { error_code: "invalid_credentials" } }));
-  await page.fill("#adOldPass", "wrong");
-  await page.fill("#adNewPass", "another long password");
-  await page.locator('#adPassword button[type="submit"]').click();
-  await expect(page.locator("#adPassResult")).toContainText("Текущий пароль не подходит");
+  await page.fill("#cabOldPass", "wrong");
+  await page.fill("#cabNewPass", "another long password");
+  await page.locator('#cabPassword button[type="submit"]').click();
+  await expect(page.locator("#cabPassResult")).toContainText("Текущий пароль не подходит");
   expect(calls.some(c => c.method === "PUT")).toBe(false);
   await expect(page.locator(".admin-card")).toHaveCount(1);
 });

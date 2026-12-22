@@ -13,19 +13,19 @@ type Texts = Record<(typeof FIELDS)[number][0], Localized>;
 const MAX_PHOTOS = 6;
 
 export function initArtists(api: Api, preview: Preview) {
-  const list = byId<HTMLUListElement>("adArtistList"), form = byId<HTMLFormElement>("adArtist"), result = byId("adArtistResult");
-  const head = byId("adArtistHead");
+  const list = byId<HTMLUListElement>("cabArtistList"), form = byId<HTMLFormElement>("cabArtist"), result = byId("cabArtistResult");
+  const head = byId("cabArtistHead");
   const builtPhotos = JSON.parse(form.dataset.photos ?? "{}") as Record<string, ArtistPhoto[]>;
   const builtShots = JSON.parse(form.dataset.shots ?? "{}") as Record<string, string>;
   type Artist = Texts & { id: string; name: string; hidden: boolean; photos: ArtistPhoto[] | null };
   const originals: Artist[] = built.map(a => ({ id: a.id, name: a.name, genre: a.genre, description: a.description, bio: a.bio, photos: null, hidden: false }));
-  const add = byId<HTMLButtonElement>("adArtistAdd"), name = byId<HTMLInputElement>("adArtistName"), reset = byId("adArtistReset");
+  const add = byId<HTMLButtonElement>("cabArtistAdd"), name = byId<HTMLInputElement>("cabArtistName"), reset = byId("cabArtistReset");
   let artists: Artist[] = originals;
   let editing: Artist | null = null;
   let before = "";
   let busy = false;
   const photos = photoEditor({
-    list: byId<HTMLUListElement>("adPhotos"), picker: byId<HTMLInputElement>("adPhotoFile"), shots: builtShots,
+    list: byId<HTMLUListElement>("cabPhotos"), picker: byId<HTMLInputElement>("cabPhotoFile"), shots: builtShots,
     tell: text => { result.textContent = text; }, changed: () => show()
   });
   const state = () => formState(form) + JSON.stringify(photos.photos());
@@ -92,7 +92,7 @@ export function initArtists(api: Api, preview: Preview) {
       no.focus();
     });
     confirm.hidden = true;
-    confirm.append(make("p", "Убрать артиста с сайта? Прошедшие туры останутся, а артиста можно будет вернуть."), button("Да, убрать", "btn btn-red", () => void toggle(artist, true)), no);
+    confirm.append(make("p", "Убрать артиста с сайта? Будущие концерты тоже уйдут, прошедшие останутся. Артиста можно будет вернуть."), button("Да, убрать", "btn btn-red", () => void toggle(artist, true)), no);
     if (artist.hidden) {
       about.append(make("span", "Скрыт"));
       li.classList.add("is-deleted");
@@ -154,7 +154,7 @@ export function initArtists(api: Api, preview: Preview) {
       input(empty[0], "ru").focus();
       return false;
     }
-    if (!photos.photos().length) { result.textContent = "Добавьте хотя бы одно фото."; byId("adPhotoFile").focus(); return false; }
+    if (!photos.photos().length) { result.textContent = "Добавьте хотя бы одно фото."; byId("cabPhotoFile").focus(); return false; }
     busy = true;
     form.inert = true;
     result.textContent = "Сохраняю…";
@@ -183,7 +183,7 @@ export function initArtists(api: Api, preview: Preview) {
     open({ id: `a-${crypto.randomUUID()}`, name: "", genre: blank(), description: blank(), bio: blank(), photos: null, hidden: false });
     name.focus({ preventScroll: true });
   });
-  byId("adArtistCancel").addEventListener("click", () => { close(); result.textContent = ""; });
+  byId("cabArtistCancel").addEventListener("click", () => { close(); result.textContent = ""; });
   reset.addEventListener("click", () => {
     if (!editing) return;
     fill(originals.find(o => o.id === editing!.id)!);

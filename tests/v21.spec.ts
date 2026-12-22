@@ -68,14 +68,19 @@ test("TC-BS-18 view panel: accent colour is applied, remembered and the panel st
   await expect(page.locator("html")).toHaveAttribute("data-accent", "teal");
 });
 
-test("TC-BS-19 hovering a card dims its neighbours (:has)", async ({ page }) => {
+test("TC-BS-19 hovering a card changes that card only", async ({ page }) => {
   test.skip(isPhone(page), "no hover on phones");
   await open(page);
   const cards = page.locator("#tourScroller .tour-card");
   await cards.first().scrollIntoViewIfNeeded();
   await cards.first().hover();
-  await expect.poll(async () => Number(await cards.nth(1).evaluate(e => getComputedStyle(e).opacity))).toBeLessThan(1);
-  expect(Number(await cards.first().evaluate(e => getComputedStyle(e).opacity))).toBe(1);
+  await expect.poll(() => cards.first().evaluate(e => getComputedStyle(e).boxShadow)).not.toBe("none");
+  const box = (await cards.first().boundingBox())!, away = cards.nth(2);
+  await page.waitForTimeout(400); // the card has settled
+  const before = await away.screenshot();
+  await page.mouse.move(box.x + box.width + 6, box.y + box.height / 2); // the gap between two cards
+  await page.waitForTimeout(400);
+  expect((await away.screenshot()).equals(before)).toBe(true);
 });
 
 test("TC-BS-20 bento: asymmetric on desktop, one column on phone, no sideways scroll", async ({ page }) => {

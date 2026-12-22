@@ -34,11 +34,12 @@ const narrow = matchMedia("(max-width: 720px)");
 const opened = new Set<string>();
 const COLUMNS = "id,created_at,name,phone,email,artist,city,event_date,event_type,budget,comment,lang,status,admin_note";
 const SUBJECT: Record<string, string> = { ru: "Ваша заявка в BEST SOUND", en: "Your request to BEST SOUND", it: "La vostra richiesta a BEST SOUND" };
+const CLOSED = "Доступ к кабинету закрыт. Попросите другого организатора вернуть вашу почту в список.";
 const DOWN = "База сейчас не отвечает. Попробуйте ещё раз.";
 
 const TITLE = document.title;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const say = (text: string) => { $("adStatus").textContent = text; };
+const say = (text: string) => { $("cabStatus").textContent = text; };
 
 function save(s: Session | null) {
   if (s) localStorage.setItem(STORE, JSON.stringify(s));
@@ -76,11 +77,19 @@ async function token(): Promise<string | null> {
   if (!s) return null;
   if (s.expires - Date.now() > 60_000) return s.access;
   const res = await auth("token?grant_type=refresh_token", { refresh_token: s.refresh });
-  if (res.status >= 500) throw new Error("down");
+  if (res.status >= 500 || res.status === 429) throw new Error("down"); // a passing refusal: the sign-in stays
   if (!res.ok) { save(null); return null; }
   const d = await res.json() as Tokens;
   save(session(d.access_token, d.refresh_token, d.expires_in));
   return d.access_token;
+}
+
+/** BS-R68: a refused call may mean that this person is no longer an organiser. */
+async function shutOut(t: string): Promise<boolean> {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/is_admin`, { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${t}`, "Content-Type": "application/json" }, body: "{}" }).catch(() => undefined);
+  if (!res?.ok || await res.json() !== false) return false;
+  save(null);
+  return true;
 }
 
 /** A call to the database or the photo storage as the signed-in organiser. */
@@ -91,6 +100,7 @@ async function api(path: string, init: RequestInit = {}): Promise<Response> {
     ...init,
     headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${t}`, "Content-Type": "application/json", ...init.headers }
   });
+  if (res.status === 403 && await shutOut(t)) { showLogin(CLOSED); throw new Error("signed-out"); }
   if (!res.ok) throw new Error("down");
   return res;
 }
@@ -104,15 +114,15 @@ let current: Tab = "requests";
 function openTab(tab: Tab) {
   const other = tab !== "requests";
   current = tab;
-  $("adWork").hidden = !other;
+  $("cabWork").hidden = !other;
   $("main").classList.toggle("is-wide", other);
   preview.open(other);
-  $("adSite").hidden = tab !== "site";
-  $("adShows").hidden = tab !== "tours";
-  $("adArtists").hidden = tab !== "artists";
-  for (const id of ["adFilters", "adTools", "adList", "adStatus"]) $(id).classList.toggle("admin-off", other);
-  $("adHead").textContent = TABS[tab];
-  $("adTabs").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === tab)));
+  $("cabSite").hidden = tab !== "site";
+  $("cabShows").hidden = tab !== "tours";
+  $("cabArtists").hidden = tab !== "artists";
+  for (const id of ["cabFilters", "cabTools", "cabList", "cabStatus"]) $(id).classList.toggle("admin-off", other);
+  $("cabHead").textContent = TABS[tab];
+  $("cabTabs").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === tab)));
 }
 
 /** Opens a section with fresh data. */
@@ -128,10 +138,10 @@ function showLogin(message: string) {
   isAdmin = false;
   drafts.clear();
   document.title = TITLE;
-  $("adFilters").hidden = true;
-  $("adTools").hidden = true;
-  $("adList").replaceChildren();
-  $("adBar").hidden = true;
+  $("cabFilters").hidden = true;
+  $("cabTools").hidden = true;
+  $("cabList").replaceChildren();
+  $("cabBar").hidden = true;
   closePassword();
   openSettings(false);
   people.clear();
@@ -139,9 +149,9 @@ function showLogin(message: string) {
   cards.clear();
   site.clear();
   openTab("requests");
-  $("adTabs").hidden = true;
-  $("adMail").hidden = true;
-  $("adLogin").hidden = false;
+  $("cabTabs").hidden = true;
+  $("cabMail").hidden = true;
+  $("cabLogin").hidden = false;
   say(message);
 }
 
@@ -281,7 +291,7 @@ function card(row: Row): HTMLLIElement {
       drafts.delete(row.id);
       renderList();
       say("Заявка удалена.");
-      $("adStatus").focus();
+      $("cabStatus").focus();
     } catch {
       ask(false);
       result.textContent = "Не удалено. " + DOWN;
@@ -301,7 +311,7 @@ function card(row: Row): HTMLLIElement {
 const matches = (row: Row, value: string) => value === "all" || row.status === value;
 
 function renderFilters() {
-  for (const button of $("adFilters").querySelectorAll<HTMLButtonElement>("button")) {
+  for (const button of $("cabFilters").querySelectorAll<HTMLButtonElement>("button")) {
     const value = button.dataset.filter ?? "all";
     button.setAttribute("aria-pressed", String(value === filter));
     button.querySelector("b")!.textContent = String(rows.filter(r => matches(r, value)).length);
@@ -319,8 +329,8 @@ function found(row: Row, query: string): boolean {
 
 /** What is on the screen now: status, search and order together. The CSV uses the same list. */
 function shownRows(): Row[] {
-  const query = $<HTMLInputElement>("adSearch").value.trim().toLowerCase();
-  const sort = $<HTMLSelectElement>("adSort").value;
+  const query = $<HTMLInputElement>("cabSearch").value.trim().toLowerCase();
+  const sort = $<HTMLSelectElement>("cabSort").value;
   const list = rows.filter(r => matches(r, filter) && found(r, query));
   const newest = (a: Row, b: Row) => b.created_at.localeCompare(a.created_at);
   if (sort === "old") return list.sort((a, b) => -newest(a, b));
@@ -350,8 +360,8 @@ function downloadCsv() {
 function renderList() {
   renderFilters();
   const shown = shownRows();
-  $<HTMLButtonElement>("adCsv").disabled = !shown.length;
-  $("adList").replaceChildren(...shown.map(card));
+  $<HTMLButtonElement>("cabCsv").disabled = !shown.length;
+  $("cabList").replaceChildren(...shown.map(card));
   say(!rows.length ? "Заявок пока нет. Новые появятся здесь после отправки формы на сайте."
     : !shown.length ? "Ничего не найдено. Измените поиск или статус."
     : rows.length === 200 ? "Показаны последние 200 заявок." : "");
@@ -361,37 +371,37 @@ const fetchRows = async () => await (await rest(`requests?select=${COLUMNS}&orde
 
 /** Quiet refresh once a minute. It never redraws cards while the admin works inside the list. */
 async function refresh() {
-  if (!isAdmin || document.hidden || $("adList").contains(document.activeElement)) return;
+  if (!isAdmin || document.hidden || $("cabList").contains(document.activeElement)) return;
   try {
     const next = await fetchRows();
-    if (!isAdmin || $("adList").contains(document.activeElement) || JSON.stringify(next) === JSON.stringify(rows)) return;
+    if (!isAdmin || $("cabList").contains(document.activeElement) || JSON.stringify(next) === JSON.stringify(rows)) return;
     rows = next;
     renderList();
   } catch { /* the next minute tries again; the list on the screen stays */ }
 }
 
 async function showList() {
-  $("adLogin").hidden = true;
-  $("adBar").hidden = false;
-  $("adFilters").hidden = true;
-  $("adTools").hidden = true;
+  $("cabLogin").hidden = true;
+  $("cabBar").hidden = false;
+  $("cabFilters").hidden = true;
+  $("cabTools").hidden = true;
   say("Загрузка…");
   try {
     isAdmin = await (await rest("rpc/is_admin", { method: "POST", body: "{}" })).json() as boolean;
     if (!isAdmin) {
-      $("adList").replaceChildren();
-      $("adReload").hidden = true;
-      $("adSetOpen").hidden = true;
+      $("cabList").replaceChildren();
+      $("cabReload").hidden = true;
+      $("cabSetOpen").hidden = true;
       say("Нет доступа: эта почта не в списке администраторов.");
       return;
     }
     // the list works without the new names too
     [rows] = await Promise.all([fetchRows(), loadNames(api).catch(() => undefined)]);
-    $("adReload").hidden = false;
-    $("adSetOpen").hidden = false;
-    $("adTabs").hidden = false;
-    $("adFilters").hidden = false;
-    $("adTools").hidden = false;
+    $("cabReload").hidden = false;
+    $("cabSetOpen").hidden = false;
+    $("cabTabs").hidden = false;
+    $("cabFilters").hidden = false;
+    $("cabTools").hidden = false;
     renderList();
   } catch (error) {
     if (!(error instanceof Error && error.message === "signed-out")) say(DOWN);
@@ -400,11 +410,11 @@ async function showList() {
 
 /** BS-R60: the first sign-in and a forgotten password are one way: an e-mail link, then a new password. */
 function openMail() {
-  $<HTMLInputElement>("adMailTo").value = $<HTMLInputElement>("adEmail").value;
-  $("adLogin").hidden = true;
-  $("adMail").hidden = false;
+  $<HTMLInputElement>("cabMailTo").value = $<HTMLInputElement>("cabEmail").value;
+  $("cabLogin").hidden = true;
+  $("cabMail").hidden = false;
   say("");
-  $("adMailTo").focus({ preventScroll: true });
+  $("cabMailTo").focus({ preventScroll: true });
 }
 
 /** Who is signed in and how. It only decides which fields to show: the database checks the rights itself. */
@@ -419,32 +429,32 @@ function claims(): { email: string; byPassword: boolean } {
 /** BS-R59, BS-R60: a new password after the e-mail link, or a change that asks for the current one. */
 function openPassword() {
   const { email, byPassword } = claims();
-  $("adPassTitle").textContent = byPassword ? "Сменить пароль" : "Задайте пароль";
-  $("adOldBox").hidden = !byPassword;
-  $<HTMLInputElement>("adOldPass").disabled = !byPassword; // a disabled field is not required
-  $("adPassResult").textContent = "";
-  $<HTMLInputElement>("adPassUser").value = email;
-  $("adPassword").hidden = false;
-  $(byPassword ? "adOldPass" : "adNewPass").focus({ preventScroll: true }); // the fixed header would cover the buttons
+  $("cabPassTitle").textContent = byPassword ? "Сменить пароль" : "Задайте пароль";
+  $("cabOldBox").hidden = !byPassword;
+  $<HTMLInputElement>("cabOldPass").disabled = !byPassword; // a disabled field is not required
+  $("cabPassResult").textContent = "";
+  $<HTMLInputElement>("cabPassUser").value = email;
+  $("cabPassword").hidden = false;
+  $(byPassword ? "cabOldPass" : "cabNewPass").focus({ preventScroll: true }); // the fixed header would cover the buttons
 }
 
 function openSettings(open: boolean) {
-  $("adSettings").hidden = !open;
-  $("adSetOpen").setAttribute("aria-expanded", String(open));
+  $("cabSettings").hidden = !open;
+  $("cabSetOpen").setAttribute("aria-expanded", String(open));
 }
 
 function closePassword() {
-  $<HTMLFormElement>("adPassword").reset();
-  $<HTMLInputElement>("adNewPass").type = "password";
-  $("adPassword").hidden = true;
+  $<HTMLFormElement>("cabPassword").reset();
+  $<HTMLInputElement>("cabNewPass").type = "password";
+  $("cabPassword").hidden = true;
 }
 
 const errorCode = async (res: Response) =>
   (await res.json().catch(() => ({})) as { error_code?: string }).error_code ?? "";
 
 async function savePassword(password: string): Promise<string> {
-  if (!$("adOldBox").hidden) {
-    const check = await auth("token?grant_type=password", { email: claims().email, password: $<HTMLInputElement>("adOldPass").value });
+  if (!$("cabOldBox").hidden) {
+    const check = await auth("token?grant_type=password", { email: claims().email, password: $<HTMLInputElement>("cabOldPass").value });
     if (check.status === 429) return "Слишком много попыток. Подождите немного и попробуйте снова.";
     if (check.status >= 500) return `Пароль не сохранён. ${DOWN}`;
     if (!check.ok) return "Текущий пароль не подходит. Если забыли его, нажмите «Выйти», затем «Нет пароля или забыли его?».";
@@ -465,12 +475,12 @@ async function savePassword(password: string): Promise<string> {
   if (!ready) return "Пароль не включён: у этой почты нет доступа к кабинету.";
   closePassword();
   say("Пароль сохранён. Теперь можно входить с любого устройства.");
-  $("adSetOpen").focus();
+  $("cabSetOpen").focus();
   return "";
 }
 
 export function initAdmin() {
-  const form = $<HTMLFormElement>("adLogin");
+  const form = $<HTMLFormElement>("cabLogin");
   const base = $("main").dataset.base ?? "/";
   people = initPeople(rest);
   preview = initPreview(({ block, tour, artist }) => leave(() => {
@@ -481,16 +491,16 @@ export function initAdmin() {
   tours = initTours(api, preview);
   cards = initArtists(api, preview);
   site = initSite(api, preview, tab => void goTab(tab));
-  $("adTabs").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+  $("cabTabs").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
     leave(() => void goTab(b.dataset.tab as Tab));
   }));
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
-    const pass = $<HTMLInputElement>("adPass");
+    const pass = $<HTMLInputElement>("cabPass");
     say("Вхожу…");
     try {
-      const res = await auth("token?grant_type=password", { email: $<HTMLInputElement>("adEmail").value.trim(), password: pass.value });
+      const res = await auth("token?grant_type=password", { email: $<HTMLInputElement>("cabEmail").value.trim(), password: pass.value });
       if (res.ok) {
         const d = await res.json() as Tokens;
         pass.value = "";
@@ -505,11 +515,11 @@ export function initAdmin() {
       say(DOWN);
     }
   });
-  $("adForgot").addEventListener("click", openMail);
-  $("adMailBack").addEventListener("click", () => { showLogin(""); $("adEmail").focus({ preventScroll: true }); });
-  $("adMail").addEventListener("submit", async event => {
+  $("cabForgot").addEventListener("click", openMail);
+  $("cabMailBack").addEventListener("click", () => { showLogin(""); $("cabEmail").focus({ preventScroll: true }); });
+  $("cabMail").addEventListener("submit", async event => {
     event.preventDefault();
-    const email = $<HTMLInputElement>("adMailTo").value.trim();
+    const email = $<HTMLInputElement>("cabMailTo").value.trim();
     const back = encodeURIComponent(new URL(`${base}admin.html`, location.origin).href);
     say("Отправляю…");
     try {
@@ -522,7 +532,7 @@ export function initAdmin() {
       say("Не удалось отправить письмо. " + DOWN);
     }
   });
-  $("adFilters").append(...FILTERS.map(([value, label]) => {
+  $("cabFilters").append(...FILTERS.map(([value, label]) => {
     const button = el("button", `${label} `);
     button.type = "button";
     button.dataset.filter = value;
@@ -530,41 +540,41 @@ export function initAdmin() {
     button.addEventListener("click", () => { filter = value; renderList(); });
     return button;
   }));
-  $("adSearch").addEventListener("input", renderList);
-  $("adSort").addEventListener("change", renderList);
-  $("adCsv").addEventListener("click", downloadCsv);
-  narrow.addEventListener("change", () => { if (isAdmin && !$("adList").contains(document.activeElement)) renderList(); });
+  $("cabSearch").addEventListener("input", renderList);
+  $("cabSort").addEventListener("change", renderList);
+  $("cabCsv").addEventListener("click", downloadCsv);
+  narrow.addEventListener("change", () => { if (isAdmin && !$("cabList").contains(document.activeElement)) renderList(); });
   setInterval(() => void refresh(), 60_000);
   window.addEventListener("beforeunload", event => { if (drafts.size || unsaved()) event.preventDefault(); });
-  $("adSetOpen").addEventListener("click", () => {
-    const open = $("adSettings").hidden === true;
+  $("cabSetOpen").addEventListener("click", () => {
+    const open = $("cabSettings").hidden === true;
     closePassword();
     openSettings(open);
     if (open) void people.show();
   });
-  $("adPassOpen").addEventListener("click", () => { openSettings(false); openPassword(); });
-  $("adPassClose").addEventListener("click", () => { closePassword(); $("adSetOpen").focus(); });
-  $("adShowPass").addEventListener("change", () => {
-    $<HTMLInputElement>("adNewPass").type = $<HTMLInputElement>("adShowPass").checked ? "text" : "password";
+  $("cabPassOpen").addEventListener("click", () => { openSettings(false); openPassword(); });
+  $("cabPassClose").addEventListener("click", () => { closePassword(); $("cabSetOpen").focus(); });
+  $("cabShowPass").addEventListener("change", () => {
+    $<HTMLInputElement>("cabNewPass").type = $<HTMLInputElement>("cabShowPass").checked ? "text" : "password";
   });
-  $("adPassword").addEventListener("submit", async event => {
+  $("cabPassword").addEventListener("submit", async event => {
     event.preventDefault();
-    const result = $("adPassResult");
+    const result = $("cabPassResult");
     result.textContent = "Сохраняю…";
-    try { result.textContent = await savePassword($<HTMLInputElement>("adNewPass").value); }
+    try { result.textContent = await savePassword($<HTMLInputElement>("cabNewPass").value); }
     catch { result.textContent = `Пароль не сохранён. ${DOWN}`; }
   });
-  $("adReload").addEventListener("click", () => leave(() => { void showList(); void goTab(current); }));
-  $("adLogout").addEventListener("click", () => leave(async () => {
+  $("cabReload").addEventListener("click", () => leave(() => { void showList(); void goTab(current); }));
+  $("cabLogout").addEventListener("click", () => leave(async () => {
     const s = load();
     save(null);
     showLogin("Вы вышли.");
-    if (s) await auth("logout", {}, s.access).catch(() => undefined);
+    if (s) await auth("logout?scope=local", {}, s.access).catch(() => undefined);
   }));
 
   // On a phone the site is above the form: two buttons lead there and back.
-  $("adWork").querySelectorAll("[data-look]").forEach(b => b.addEventListener("click", () => $("adPreview").scrollIntoView({ block: "start" })));
-  $("adBack").addEventListener("click", () => $("adWork").querySelector("section:not([hidden]) > form")?.scrollIntoView({ block: "start" }));
+  $("cabWork").querySelectorAll("[data-look]").forEach(b => b.addEventListener("click", () => $("cabPreview").scrollIntoView({ block: "start" })));
+  $("cabBack").addEventListener("click", () => $("cabWork").querySelector("section:not([hidden]) > form")?.scrollIntoView({ block: "start" }));
 
   const link = fromLink();
   if (link === "expired") { save(null); showLogin("Ссылка устарела или уже использована. Запросите новую."); }

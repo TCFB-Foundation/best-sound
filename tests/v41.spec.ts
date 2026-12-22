@@ -32,31 +32,31 @@ async function cabinet(page: Page, rows: Record<string, any>[] = []) {
   await mock(page, rows, { tours: tours.map(t => ({ hidden: false, deleted_at: null, ...t })) });
   await page.addInitScript(() => localStorage.setItem("bs-admin", JSON.stringify({ access: "a", refresh: "r", expires: Date.now() + 3e6 })));
   await page.goto("admin.html");
-  await page.click('#adTabs [data-tab="artists"]');
-  await expect(page.locator("#adArtistList li")).toHaveCount(artists.length + rows.filter(r => r.id === ID).length);
-  await expect(page.locator("#adPreview")).toHaveClass(/is-ready/);
-  return page.frameLocator("#adFrame");
+  await page.click('#cabTabs [data-tab="artists"]');
+  await expect(page.locator("#cabArtistList li")).toHaveCount(artists.length + rows.filter(r => r.id === ID).length);
+  await expect(page.locator("#cabPreview")).toHaveClass(/is-ready/);
+  return page.frameLocator("#cabFrame");
 }
-const result = (page: Page) => page.locator("#adArtistResult");
-const save = (page: Page) => page.click('#adArtist button[type="submit"]');
-const item = (page: Page, name: string) => page.locator("#adArtistList li", { hasText: name });
+const result = (page: Page) => page.locator("#cabArtistResult");
+const save = (page: Page) => page.click('#cabArtist button[type="submit"]');
+const item = (page: Page, name: string) => page.locator("#cabArtistList li", { hasText: name });
 
 test("TC-BS-101 add an artist: mistakes are explained, the card is seen before saving", async ({ page }) => {
   const rows: Record<string, any>[] = [], site = await cabinet(page, rows);
-  await page.click("#adArtistAdd");
+  await page.click("#cabArtistAdd");
   await save(page);
   await expect(result(page)).toContainText("Напишите имя");
-  await page.fill("#adArtistName", "Мария  Тест");
+  await page.fill("#cabArtistName", "Мария  Тест");
   await page.fill('[name="genre-ru"]', "Сопрано");
   await page.fill('[name="description-ru"]', "Новый голос");
   const card = site.locator(".artist-card").last();
   await expect(card.locator(".card-title")).toHaveText("Мария Тест");
-  if (await page.locator("#adArtist [data-look]").isVisible()) await page.click("#adArtist [data-look]"); // the site is above the form on a phone
+  if (await page.locator("#cabArtist [data-look]").isVisible()) await page.click("#cabArtist [data-look]"); // the site is above the form on a phone
   await expect(card).toBeInViewport();
   await save(page);
   await expect(result(page)).toContainText("хотя бы одно фото");
-  await page.setInputFiles("#adPhotoFile", { name: "new.jpg", mimeType: "image/jpeg", buffer: photo });
-  await expect(page.locator("#adPhotos li")).toHaveCount(1);
+  await page.setInputFiles("#cabPhotoFile", { name: "new.jpg", mimeType: "image/jpeg", buffer: photo });
+  await expect(page.locator("#cabPhotos li")).toHaveCount(1);
   await expect.poll(() => card.locator("img").evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
   expect(rows).toHaveLength(0);
   expect(await fits(page)).toBe(true);
@@ -65,21 +65,21 @@ test("TC-BS-101 add an artist: mistakes are explained, the card is seen before s
   expect(rows[0]).toMatchObject({ name: "Мария Тест", genre: words("Сопрано"), bio: words(""), hidden: false });
   expect(rows[0]!.id).toMatch(/^a-[0-9a-f-]{36}$/);
   expect(rows[0]!.photos[0].src.startsWith(`${rows[0]!.id}/`)).toBe(true);
-  await expect(page.locator("#adArtistList li")).toHaveCount(4);
+  await expect(page.locator("#cabArtistList li")).toHaveCount(4);
 
-  await page.click('#adTabs [data-tab="tours"]');
-  await expect(page.locator("#adTours li")).toHaveCount(tours.length);
-  await page.click("#adTourAdd");
-  await expect(page.locator("#adTourArtist option")).toHaveText([...artists.map(a => a.name), "Мария Тест"]);
-  await page.click('#adTabs [data-tab="site"]');
+  await page.click('#cabTabs [data-tab="tours"]');
+  await expect(page.locator("#cabTours li")).toHaveCount(tours.length);
+  await page.click("#cabTourAdd");
+  await expect(page.locator("#cabTourArtist option")).toHaveText([...artists.map(a => a.name), "Мария Тест"]);
+  await page.click('#cabTabs [data-tab="site"]');
   await page.click('[data-open="gallery"]');
-  await expect(page.locator("#adBlockPhotos select").first().locator("option")).toHaveCount(4);
+  await expect(page.locator("#cabBlockPhotos select").first().locator("option")).toHaveCount(4);
 });
 
 test("TC-BS-101 rename, take off the page, bring back; the last one stays", async ({ page }) => {
   const rows: Record<string, any>[] = [{ ...fresh }], site = await cabinet(page, rows);
   await item(page, "Turner").getByRole("button", { name: "Изменить" }).click();
-  await page.fill("#adArtistName", "Джо Линн Тёрнер");
+  await page.fill("#cabArtistName", "Джо Линн Тёрнер");
   await expect(site.locator('.artist-card[data-artist="turner"] .card-title')).toHaveText("Джо Линн Тёрнер");
   await expect(site.locator('.tour-card[data-tour="turner24"] .tour-name')).toHaveText("Джо Линн Тёрнер");
   await save(page);
