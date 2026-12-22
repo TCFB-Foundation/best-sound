@@ -1,41 +1,65 @@
-// BS-R39 · UC-BS-17: проверка Cloudflare Turnstile, затем вставка заявки под правами анонима (RLS).
+// BS-R39 · BS-R56 · UC-BS-17: проверка Cloudflare Turnstile, затем вставка заявки под правами анонима (RLS).
 // Секрет TURNSTILE_SECRET задаётся в Supabase (Edge Functions → Secrets), в репозитории его нет.
 const ALLOWED = ["name", "phone", "email", "artist", "city", "event_date", "event_type", "budget", "comment", "lang", "consent"];
 
+// Сайт и функция живут на разных адресах. Браузер сначала спрашивает разрешение запросом OPTIONS (CORS)
+// и без этих заголовков не отправляет саму заявку.
+const SITE = "https://tcfb-foundation.github.io";
+const CORS = {
+  "Access-Control-Allow-Origin": SITE,
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+  "Access-Control-Max-Age": "86400",
+  Vary: "Origin",
+};
+const reply = (message: string, status: number) => Response.json({ message }, { status, headers: CORS });
+
 Deno.serve(async req => {
-  if (req.method !== "POST") return new Response("method not allowed", { status: 405 });
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+  if (req.method !== "POST") return reply("method_not_allowed", 405);
   const secret = Deno.env.get("TURNSTILE_SECRET");
   const url = Deno.env.get("SUPABASE_URL");
   const anon = Deno.env.get("SUPABASE_ANON_KEY");
-  if (!secret || !url || !anon) return Response.json({ message: "not_configured" }, { status: 500 });
+  if (!secret || !url || !anon) return reply("not_configured", 500);
 
   let body: { row?: Record<string, unknown>; token?: string };
-  try { body = await req.json(); } catch { return Response.json({ message: "bad_json" }, { status: 400 }); }
+  try { body = await req.json(); } catch { return reply("bad_json", 400); }
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
 
-  if (!body.token) return Response.json({ message: "turnstile_failed" }, { status: 403 });
-  const verify = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ secret, response: body.token, remoteip: ip }),
-  });
-  const result = (await verify.json()) as { success?: boolean };
-  if (!result.success) return Response.json({ message: "turnstile_failed" }, { status: 403 });
+  if (!body?.token) return reply("turnstile_failed", 403);
+  try {
+    const verify = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ secret, response: body.token, remoteip: ip }),
+    });
+    const result = (await verify.json()) as { success?: boolean; "error-codes"?: string[] };
+    if (!result.success) {
+      console.warn("turnstile", result["error-codes"]); // только коды ошибок, без данных посетителя
+      return reply("turnstile_failed", 403);
+    }
 
-  // Пропускаем только поля формы: остальное (статус, заметка, адрес) задать нельзя.
-  const row: Record<string, unknown> = {};
-  for (const key of ALLOWED) if (body.row && body.row[key] !== undefined) row[key] = body.row[key];
+    // Пропускаем только поля формы: остальное (статус, заметка, адрес) задать нельзя.
+    const row: Record<string, unknown> = {};
+    for (const key of ALLOWED) if (body.row && body.row[key] !== undefined) row[key] = body.row[key];
 
-  const insert = await fetch(`${url}/rest/v1/requests`, {
-    method: "POST",
-    headers: {
-      apikey: anon,
-      Authorization: `Bearer ${anon}`,
-      "Content-Type": "application/json",
-      Prefer: "return=minimal",
-      "x-forwarded-for": ip, // триггер requests_guard считает лимит по этому адресу
-    },
-    body: JSON.stringify(row),
-  });
-  return new Response(await insert.text(), { status: insert.status, headers: { "Content-Type": "application/json" } });
+    const insert = await fetch(`${url}/rest/v1/requests`, {
+      method: "POST",
+      headers: {
+        apikey: anon,
+        Authorization: `Bearer ${anon}`,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal",
+        "x-forwarded-for": ip, // триггер requests_guard считает лимит по этому адресу
+      },
+      body: JSON.stringify(row),
+    });
+    if (insert.ok) return reply("ok", 201);
+    const problem = (await insert.json().catch(() => ({}))) as { code?: string; message?: string };
+    console.error("insert", insert.status, problem.code, problem.message); // без поля details: в нём данные посетителя
+    return reply(problem.message?.includes("rate_limit") ? "rate_limit" : "insert_failed", insert.status);
+  } catch (error) {
+    console.error("upstream", error instanceof Error ? error.message : "unknown");
+    return reply("upstream_failed", 502);
+  }
 });

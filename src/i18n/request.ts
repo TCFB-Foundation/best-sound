@@ -5,13 +5,13 @@ export const requestText = {
   ru: {
     eyebrow: "Связь с организаторами", title: "Расскажите, какой концерт вы хотите", steps: ["Заполните форму: хватит имени и телефона или почты.", "Организаторы прочитают заявку и напишут или позвонят вам.", "Вместе обсудите артиста, дату и условия."], errOffline: "Нет сети. Всё, что вы ввели, осталось на странице: отправьте заявку, когда появится связь.", text: "Чем точнее дата, город и бюджет, тем предметнее будет ответ агентства.",
     name: "Имя", phone: "Телефон", email: "Почта", contactHint: "Нужен телефон или почта",
-    artist: "Артист", anyArtist: "Пока не выбрал", city: "Город", date: "Желаемая дата", type: "Тип события",
+    artist: "Артист", anyArtist: "Пока не выбрал", city: "Город", date: "Желаемая дата", type: "Тип события", anyType: "Пока не решил",
     types: ["Корпоратив", "Свадьба", "Фестиваль", "Городской праздник", "Частное мероприятие", "Другое"],
     budget: "Бюджет", comment: "Комментарий",
     consent: "Согласен(на) на обработку персональных данных", policy: "Политика обработки данных",
     send: "Отправить заявку", sending: "Отправляю…",
     ok: "Спасибо! Заявка отправлена, агентство свяжется с вами.",
-    errName: "Укажите имя", errContact: "Укажите телефон или почту", errEmail: "Проверьте адрес почты", errConsent: "Нужно согласие на обработку данных",
+    errName: "Укажите имя", errContact: "Укажите телефон или почту", errPhone: "Проверьте номер телефона", errEmail: "Проверьте адрес почты", errConsent: "Нужно согласие на обработку данных",
     errLimit: "Слишком много заявок с вашего адреса. Попробуйте позже или напишите на почту.",
     errDown: "Сейчас заявку отправить не удалось. Напишите нам на почту:",
     errCheck: "Не удалось проверить, что вы человек. Попробуйте ещё раз."
@@ -19,13 +19,13 @@ export const requestText = {
   en: {
     eyebrow: "Talk to the organisers", title: "Tell us what concert you have in mind", steps: ["Fill in the form: a name and a phone or email are enough.", "The organisers read your request and write or call you.", "Together you discuss the artist, the date and the terms."], errOffline: "You are offline. Everything you typed is still on the page: send it once you are back online.", text: "The clearer the date, city and budget, the more specific our answer.",
     name: "Name", phone: "Phone", email: "Email", contactHint: "Phone or email is required",
-    artist: "Artist", anyArtist: "Not chosen yet", city: "City", date: "Preferred date", type: "Event type",
+    artist: "Artist", anyArtist: "Not chosen yet", city: "City", date: "Preferred date", type: "Event type", anyType: "Not decided yet",
     types: ["Corporate event", "Wedding", "Festival", "City celebration", "Private event", "Other"],
     budget: "Budget", comment: "Comment",
     consent: "I agree to the processing of my personal data", policy: "Data processing policy",
     send: "Send request", sending: "Sending…",
     ok: "Thank you! Your request has been sent and the agency will contact you.",
-    errName: "Please enter your name", errContact: "Please enter a phone or email", errEmail: "Please check the email address", errConsent: "Consent to data processing is required",
+    errName: "Please enter your name", errContact: "Please enter a phone or email", errPhone: "Please check the phone number", errEmail: "Please check the email address", errConsent: "Consent to data processing is required",
     errLimit: "Too many requests from your address. Try again later or send an email.",
     errDown: "We could not send the request right now. Please write to us:",
     errCheck: "We could not confirm you are a human. Please try again."
@@ -33,13 +33,13 @@ export const requestText = {
   it: {
     eyebrow: "Parlate con gli organizzatori", title: "Raccontateci il concerto che desiderate", steps: ["Compilate il modulo: bastano il nome e un telefono o un'email.", "Gli organizzatori leggono la richiesta e vi scrivono o vi chiamano.", "Insieme parlate dell'artista, della data e delle condizioni."], errOffline: "Siete offline. Quello che avete scritto resta nella pagina: inviatelo quando torna la rete.", text: "Più precisi sono data, città e budget, più concreta sarà la risposta.",
     name: "Nome", phone: "Telefono", email: "Email", contactHint: "Servono telefono o email",
-    artist: "Artista", anyArtist: "Non ancora scelto", city: "Città", date: "Data desiderata", type: "Tipo di evento",
+    artist: "Artista", anyArtist: "Non ancora scelto", city: "Città", date: "Data desiderata", type: "Tipo di evento", anyType: "Non ancora deciso",
     types: ["Evento aziendale", "Matrimonio", "Festival", "Festa cittadina", "Evento privato", "Altro"],
     budget: "Budget", comment: "Commento",
     consent: "Acconsento al trattamento dei dati personali", policy: "Informativa sul trattamento dei dati",
     send: "Invia la richiesta", sending: "Invio…",
     ok: "Grazie! La richiesta è stata inviata e l'agenzia vi contatterà.",
-    errName: "Inserite il nome", errContact: "Inserite telefono o email", errEmail: "Controllate l'indirizzo email", errConsent: "Serve il consenso al trattamento dei dati",
+    errName: "Inserite il nome", errContact: "Inserite telefono o email", errPhone: "Controllate il numero di telefono", errEmail: "Controllate l'indirizzo email", errConsent: "Serve il consenso al trattamento dei dati",
     errLimit: "Troppe richieste dal vostro indirizzo. Riprovate più tardi o scrivete via email.",
     errDown: "Non è stato possibile inviare la richiesta. Scriveteci all'indirizzo:",
     errCheck: "Non è stato possibile verificare che siete una persona. Riprovate."

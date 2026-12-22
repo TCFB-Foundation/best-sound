@@ -7,7 +7,7 @@ interface Props { lang: Lang; artists: { id: string; name: string }[] }
 const { lang, artists } = Astro.props;
 const r = requestText[lang];
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
-const payload = JSON.stringify({ lang, ok: r.ok, errName: r.errName, errContact: r.errContact, errEmail: r.errEmail, errConsent: r.errConsent, errLimit: r.errLimit, errDown: r.errDown, errCheck: r.errCheck, errOffline: r.errOffline, sending: r.sending, send: r.send, email: CONTACT.email });
+const payload = JSON.stringify({ lang, ok: r.ok, errName: r.errName, errContact: r.errContact, errPhone: r.errPhone, errEmail: r.errEmail, errConsent: r.errConsent, errLimit: r.errLimit, errDown: r.errDown, errCheck: r.errCheck, errOffline: r.errOffline, sending: r.sending, send: r.send, email: CONTACT.email });
 ---
 <section class="request" id="request" aria-labelledby="requestTitle">
   <div class="container request-inner" data-reveal>
@@ -28,7 +28,7 @@ const payload = JSON.stringify({ lang, ok: r.ok, errName: r.errName, errContact:
         <div class="field"><label for="rfArtist">{r.artist}</label>
           <select id="rfArtist" name="artist"><option value="">{r.anyArtist}</option>{artists.map(a => <option value={a.id}>{a.name}</option>)}</select></div>
         <div class="field"><label for="rfType">{r.type}</label>
-          <select id="rfType" name="event_type"><option value=""></option>{r.types.map(x => <option value={x}>{x}</option>)}</select></div>
+          <select id="rfType" name="event_type"><option value="">{r.anyType}</option>{r.types.map(x => <option value={x}>{x}</option>)}</select></div>
       </div>
       <div class="field-row">
         <div class="field"><label for="rfCity">{r.city}</label><input id="rfCity" name="city" maxlength="80" /></div>

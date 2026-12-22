@@ -17,6 +17,7 @@ import CtaBar from "./CtaBar.astro";
 import AppMessages from "./AppMessages.astro";
 import RequestForm from "./RequestForm.astro";
 import Footer from "./Footer.astro";
+import ConcertDialog from "./ConcertDialog.astro";
 import DetailsDialog from "./DetailsDialog.astro";
 import { pathOf, ui, type Lang } from "../i18n/ui";
 import { artistPhoto, loadSite } from "../lib/site";
@@ -66,6 +67,7 @@ const data = JSON.stringify({ ...clientData, images: dialogImages, tourImages, u
   <Footer lang={lang} />
   <CtaBar lang={lang} />
   <AppMessages lang={lang} />
+  <ConcertDialog lang={lang} />
   <DetailsDialog lang={lang} />
   <script type="application/json" id="siteData" set:html={data} />
   <script>

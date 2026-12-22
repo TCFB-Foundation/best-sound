@@ -1,7 +1,7 @@
 import artists from "../content/artists.json";
 import { SUPABASE_KEY, SUPABASE_URL } from "../lib/supabase";
 
-/** BS-R40, BS-R45, UC-BS-18, UC-BS-22: request admin. Sign-in by e-mail link; the database decides who may read (RLS). */
+/** BS-R40, BS-R45, BS-R59, UC-BS-18, UC-BS-22, UC-BS-27: request admin. Sign-in by password or e-mail link; the database decides who may read (RLS). */
 interface Session { access: string; refresh: string; expires: number }
 interface Row {
   id: string; created_at: string; name: string; phone: string | null; email: string | null; artist: string | null;
@@ -52,9 +52,9 @@ function fromLink(): "ok" | "expired" | null {
   return "ok";
 }
 
-const auth = (path: string, body: unknown, token?: string) =>
+const auth = (path: string, body: unknown, token?: string, method = "POST") =>
   fetch(`${SUPABASE_URL}/auth/v1/${path}`, {
-    method: "POST",
+    method,
     headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     body: JSON.stringify(body)
   });
@@ -74,7 +74,7 @@ async function token(): Promise<string | null> {
 
 async function rest(path: string, init: RequestInit = {}): Promise<Response> {
   const t = await token();
-  if (!t) { showLogin("Вход истёк. Запросите новую ссылку."); throw new Error("signed-out"); }
+  if (!t) { showLogin("Вход истёк. Войдите снова."); throw new Error("signed-out"); }
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
     ...init,
     headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${t}`, "Content-Type": "application/json", ...init.headers }
@@ -92,6 +92,7 @@ function showLogin(message: string) {
   $("adTools").hidden = true;
   $("adList").replaceChildren();
   $("adBar").hidden = true;
+  closePassword();
   $("adLogin").hidden = false;
   say(message);
 }
@@ -332,11 +333,13 @@ async function showList() {
     if (!isAdmin) {
       $("adList").replaceChildren();
       $("adReload").hidden = true;
+      $("adPassOpen").hidden = true;
       say("Нет доступа: эта почта не в списке администраторов.");
       return;
     }
     rows = await fetchRows();
     $("adReload").hidden = false;
+    $("adPassOpen").hidden = false;
     $("adFilters").hidden = false;
     $("adTools").hidden = false;
     renderList();
@@ -345,13 +348,78 @@ async function showList() {
   }
 }
 
+/** The address comes from the access token, so a password manager saves it together with the password. */
+function signedInEmail(): string {
+  try {
+    const part = (load()?.access.split(".")[1] ?? "").replace(/-/g, "+").replace(/_/g, "/");
+    return (JSON.parse(atob(part)) as { email?: string }).email ?? "";
+  } catch { return ""; }
+}
+
+/** BS-R59: the admin sets a password once and then signs in on any device without an e-mail. */
+function openPassword() {
+  $("adPassResult").textContent = "";
+  $<HTMLInputElement>("adPassUser").value = signedInEmail();
+  $("adPassword").hidden = false;
+  $("adNewPass").focus({ preventScroll: true }); // the fixed header would cover the buttons
+}
+
+function closePassword() {
+  $<HTMLFormElement>("adPassword").reset();
+  $<HTMLInputElement>("adNewPass").type = "password";
+  $("adPassword").hidden = true;
+}
+
+const errorCode = async (res: Response) =>
+  (await res.json().catch(() => ({})) as { error_code?: string }).error_code ?? "";
+
+async function savePassword(password: string): Promise<string> {
+  const t = await token();
+  if (!t) { showLogin("Вход истёк. Войдите снова."); return ""; }
+  const res = await auth("user", { password }, t, "PUT");
+  if (!res.ok) {
+    const code = await errorCode(res);
+    if (code === "weak_password") return "Этот пароль слишком простой. Придумайте другой.";
+    if (code === "reauthentication_needed") return "Для смены пароля выйдите, войдите по ссылке из письма и задайте пароль сразу.";
+    // the same password again is fine: only the permission below may be missing
+    if (code !== "same_password") return `Пароль не сохранён. ${DOWN}`;
+  }
+  const ready = await (await rest("rpc/admin_password_ready", { method: "POST", body: "{}" })).json() as boolean;
+  if (!ready) return "Пароль не включён: у этой почты нет доступа к админке.";
+  closePassword();
+  say("Пароль сохранён. Теперь можно входить с любого устройства.");
+  $("adPassOpen").focus();
+  return "";
+}
+
 export function initAdmin() {
   const form = $<HTMLFormElement>("adLogin");
   const base = $("main").dataset.base ?? "/";
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
-    const email = $<HTMLInputElement>("adEmail").value.trim();
+    const pass = $<HTMLInputElement>("adPass");
+    say("Вхожу…");
+    try {
+      const res = await auth("token?grant_type=password", { email: $<HTMLInputElement>("adEmail").value.trim(), password: pass.value });
+      if (res.ok) {
+        const d = await res.json() as { access_token: string; refresh_token: string; expires_in: number };
+        pass.value = "";
+        save(session(d.access_token, d.refresh_token, d.expires_in));
+        await showList();
+      } else {
+        say(res.status === 429 ? "Слишком много попыток. Подождите немного и попробуйте снова."
+          : res.status >= 500 ? DOWN
+          : "Почта или пароль не подходят. Если пароль ещё не задан или забыт, войдите по ссылке из письма.");
+      }
+    } catch {
+      say(DOWN);
+    }
+  });
+  $("adLink").addEventListener("click", async () => {
+    const field = $<HTMLInputElement>("adEmail");
+    if (!field.reportValidity()) return;
+    const email = field.value.trim();
     const back = encodeURIComponent(new URL(`${base}admin.html`, location.origin).href);
     say("Отправляю…");
     try {
@@ -377,6 +445,18 @@ export function initAdmin() {
   narrow.addEventListener("change", () => { if (isAdmin && !$("adList").contains(document.activeElement)) renderList(); });
   setInterval(() => void refresh(), 60_000);
   window.addEventListener("beforeunload", event => { if (drafts.size) event.preventDefault(); });
+  $("adPassOpen").addEventListener("click", openPassword);
+  $("adPassClose").addEventListener("click", () => { closePassword(); $("adPassOpen").focus(); });
+  $("adShowPass").addEventListener("change", () => {
+    $<HTMLInputElement>("adNewPass").type = $<HTMLInputElement>("adShowPass").checked ? "text" : "password";
+  });
+  $("adPassword").addEventListener("submit", async event => {
+    event.preventDefault();
+    const result = $("adPassResult");
+    result.textContent = "Сохраняю…";
+    try { result.textContent = await savePassword($<HTMLInputElement>("adNewPass").value); }
+    catch { result.textContent = `Пароль не сохранён. ${DOWN}`; }
+  });
   $("adReload").addEventListener("click", () => void showList());
   $("adLogout").addEventListener("click", async () => {
     const s = load();
@@ -387,6 +467,7 @@ export function initAdmin() {
 
   const link = fromLink();
   if (link === "expired") { save(null); showLogin("Ссылка устарела или уже использована. Запросите новую."); }
+  else if (link === "ok") void showList().then(() => { if (isAdmin) openPassword(); });
   else if (load()) void showList();
   else showLogin("");
 }

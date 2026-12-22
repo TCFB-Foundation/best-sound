@@ -5,7 +5,7 @@
  */
 import { SUPABASE_KEY, SUPABASE_URL } from "../lib/supabase";
 
-type Config = { lang: string; ok: string; errName: string; errContact: string; errEmail: string; errConsent: string; errLimit: string; errDown: string; errCheck: string; errOffline: string; sending: string; send: string; email: string };
+type Config = { lang: string; ok: string; errName: string; errContact: string; errPhone: string; errEmail: string; errConsent: string; errLimit: string; errDown: string; errCheck: string; errOffline: string; sending: string; send: string; email: string };
 
 export function initRequestForm(): void {
   const form = document.getElementById("requestForm") as HTMLFormElement | null;
@@ -36,6 +36,7 @@ export function initRequestForm(): void {
     let bad = false;
     if (!val("name")) { setErr("name", cfg.errName); bad = true; }
     if (!phone && !email) { setErr("contact", cfg.errContact); bad = true; }
+    else if (phone && phone.replace(/\D/g, "").length < 5) { setErr("contact", cfg.errPhone); bad = true; }
     else if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { setErr("contact", cfg.errEmail); bad = true; }
     if (!(form.elements.namedItem("consent") as HTMLInputElement).checked) { setErr("consent", cfg.errConsent); bad = true; }
     if (bad) { form.querySelector<HTMLElement>("[data-err]:not(:empty)")?.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
@@ -71,6 +72,7 @@ export function initRequestForm(): void {
       status.textContent = `${cfg.errDown} ${cfg.email}`;
       status.classList.add("is-err");
     } finally {
+      (window as unknown as { turnstile?: { reset(): void } }).turnstile?.reset?.(); // a token works once: get a new one for the next try
       button.disabled = false;
       button.textContent = cfg.send;
     }

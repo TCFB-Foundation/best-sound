@@ -1,5 +1,5 @@
 ---
-interface Props { name: "search" | "menu" | "info" | "calendar" | "arrow" }
+interface Props { name: "search" | "menu" | "info" | "calendar" | "arrow" | "play" }
 const { name } = Astro.props;
 ---
 <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
@@ -7,5 +7,6 @@ const { name } = Astro.props;
   {name === "menu" && <path d="M3 6h18M3 12h18M3 18h18" />}
   {name === "info" && <><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7v2" /></>}
   {name === "calendar" && <><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></>}
+  {name === "play" && <path d="M7 4.5v15l12.5-7.5z" fill="currentColor" />}
   {name === "arrow" && <path d="M7 17 17 7M8 7h9v9" />}
 </svg>

@@ -1,0 +1,18 @@
+---
+import { ui, type Lang } from "../i18n/ui";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+<!-- BS-R57 · UC-BS-26: a concert clip over the page. The file is requested only after the button is pressed. -->
+<dialog class="dialog concert" id="concertDialog" aria-labelledby="concertTitle">
+  <video id="concertVideo" controls playsinline preload="none" poster={`${base}assets/video/yerevan.jpg`} src={`${base}assets/video/yerevan.mp4`} aria-labelledby="concertTitle"></video>
+  <div class="concert-foot">
+    <div><div class="eyebrow">Alessandro Safina</div><h2 id="concertTitle">{t.watchTitle}</h2></div>
+    <div class="concert-actions">
+      <a class="btn btn-red" id="concertRequest" href="#request">{t.ctaTalk}</a>
+      <button class="btn btn-dark" id="concertClose" type="button">{t.close}</button>
+    </div>
+  </div>
+</dialog>
