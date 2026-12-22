@@ -4,13 +4,16 @@ import { SUPABASE_URL } from "./supabase";
 export interface Localized { ru: string; en: string; it: string }
 /** `src` is a file of the repository ("safina-card.jpg") or of the storage ("safina/<uuid>.webp"); `focus` is the face. */
 export interface ArtistPhoto { src: string; focus: string }
-export interface ArtistRow { id: string; genre: Localized; description: Localized; bio: Localized; photos: ArtistPhoto[] | null }
+/** BS-R65: `name` is null when the name of the build is kept; a hidden artist is off the page. */
+export interface ArtistRow { id: string; name: string | null; hidden: boolean; genre: Localized; description: Localized; bio: Localized; photos: ArtistPhoto[] | null }
 
 /** Longer side of the two stored sizes. */
 export const PHOTO_SIZES = { large: 1600, small: 800 };
-const STORED = /^(safina|turner|paciotti|site)\/[0-9a-f-]{36}\.(webp|jpg)$/;
+const STORED = /^(safina|turner|paciotti|site|a-[0-9a-f-]{36})\/[0-9a-f-]{36}\.(webp|jpg)$/;
 const FOCUS = /^(\d{1,2}|100)% (\d{1,2}|100)%$/;
 
+/** BS-R65: artists added in the cabinet. */
+export const isNewArtist = (id: unknown): id is string => typeof id === "string" && /^a-[0-9a-f-]{36}$/.test(id);
 export const isStored = (src: string) => STORED.test(src);
 export const smallName = (src: string) => src.replace(/\.(\w+)$/, "-s.$1");
 /** BS-R64: photos chosen in the cabinet and not sent yet, so that the preview can show them. */

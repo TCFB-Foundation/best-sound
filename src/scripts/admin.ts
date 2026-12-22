@@ -1,7 +1,7 @@
-import artists from "../content/artists.json";
 import { initTours } from "./admin-tours";
 import { initArtists } from "./admin-artists";
 import { leave, unsaved } from "./admin-guard";
+import { loadNames, nameOf } from "./admin-names";
 import { initPeople } from "./admin-people";
 import { initPreview } from "./admin-preview";
 import { initSite } from "./admin-site";
@@ -19,7 +19,6 @@ interface Row {
 const STORE = "bs-admin";
 const STATUSES: [string, string][] = [["new", "Новая"], ["in_progress", "В работе"], ["closed", "Закрыта"]];
 const FILTERS: [string, string][] = [["all", "Все"], ["new", "Новые"], ["in_progress", "В работе"], ["closed", "Закрытые"]];
-const artistName = new Map(artists.map(a => [a.id as string, a.name as string]));
 let rows: Row[] = [];
 let filter = "all";
 let isAdmin = false;
@@ -185,14 +184,14 @@ function card(row: Row): HTMLLIElement {
   const created = new Date(row.created_at).toLocaleString("ru-RU", { dateStyle: "medium", timeStyle: "short" });
   item.append(head, el("p", `Получена ${created}`, "admin-date"));
   const brief = el("div", "", "admin-brief");
-  brief.append(el("p", [row.city, row.event_date && day(row.event_date), row.artist && (artistName.get(row.artist) ?? row.artist)].filter(Boolean).join(" · ")));
+  brief.append(el("p", [row.city, row.event_date && day(row.event_date), row.artist && nameOf(row.artist)].filter(Boolean).join(" · ")));
   if (row.comment) brief.append(el("p", row.comment, "admin-quote"));
   item.append(brief);
   const facts = el("dl");
   const fields: [string, string | HTMLElement | null][] = [
     ["Телефон", row.phone && link(`tel:${row.phone.replace(/[^\d+]/g, "")}`, row.phone)],
     ["Почта", row.email && link(`mailto:${encodeURIComponent(row.email)}`, row.email)],
-    ["Артист", row.artist && (artistName.get(row.artist) ?? row.artist)], ["Город", row.city],
+    ["Артист", row.artist && nameOf(row.artist)], ["Город", row.city],
     ["Дата", row.event_date && day(row.event_date)], ["Событие", row.event_type], ["Бюджет", row.budget],
     ["Комментарий", row.comment], ["Язык", row.lang.toUpperCase()]
   ];
@@ -313,7 +312,7 @@ function renderFilters() {
 
 function found(row: Row, query: string): boolean {
   if (!query) return true;
-  const text = [row.name, row.email, row.phone, row.city, row.comment, row.admin_note, row.event_type, row.artist && artistName.get(row.artist)].join(" ").toLowerCase();
+  const text = [row.name, row.email, row.phone, row.city, row.comment, row.admin_note, row.event_type, row.artist && nameOf(row.artist)].join(" ").toLowerCase();
   const digits = query.replace(/[\s()+-]/g, "");
   return text.includes(query) || (/^\d{3,}$/.test(digits) && (row.phone ?? "").replace(/\D/g, "").includes(digits));
 }
@@ -338,7 +337,7 @@ function cell(value: string | null): string {
 function downloadCsv() {
   const head = ["Получена", "Имя", "Телефон", "Почта", "Артист", "Город", "Дата", "Событие", "Бюджет", "Комментарий", "Язык", "Статус", "Заметка"];
   const lines = shownRows().map(r => [
-    new Date(r.created_at).toLocaleString("ru-RU"), r.name, r.phone, r.email, r.artist && (artistName.get(r.artist) ?? r.artist), r.city,
+    new Date(r.created_at).toLocaleString("ru-RU"), r.name, r.phone, r.email, r.artist && nameOf(r.artist), r.city,
     r.event_date && day(r.event_date), r.event_type, r.budget, r.comment, r.lang, STATUSES.find(([v]) => v === r.status)?.[1] ?? r.status, r.admin_note
   ].map(cell).join(";"));
   const url = URL.createObjectURL(new Blob(["\ufeff" + [head.map(cell).join(";"), ...lines].join("\r\n")], { type: "text/csv;charset=utf-8" }));
@@ -386,7 +385,8 @@ async function showList() {
       say("Нет доступа: эта почта не в списке администраторов.");
       return;
     }
-    rows = await fetchRows();
+    // the list works without the new names too
+    [rows] = await Promise.all([fetchRows(), loadNames(api).catch(() => undefined)]);
     $("adReload").hidden = false;
     $("adSetOpen").hidden = false;
     $("adTabs").hidden = false;
@@ -478,7 +478,7 @@ export function initAdmin() {
     else if (artist) void goTab("artists").then(() => cards.pick(artist));
     else void goTab("site").then(() => site.pick(block));
   }));
-  tours = initTours(rest, preview);
+  tours = initTours(api, preview);
   cards = initArtists(api, preview);
   site = initSite(api, preview, tab => void goTab(tab));
   $("adTabs").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {

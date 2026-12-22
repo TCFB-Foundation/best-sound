@@ -1,6 +1,6 @@
 export interface SiteData {
   lang: "ru" | "en" | "it";
-  artists: { id: string; name: string; genre: string; description: string; bio: string; listen: { title: string; note: string }[]; sources: { name: string; url: string }[] }[];
+  artists: { id: string; name: string; genre: string; description: string; bio: string; listen: { title: string; note: string }[]; sources: { name: string; url: string }[]; hidden?: boolean }[];
   tours: { id: string; artist: string; year: number; title: string; count: string; dates: { date: string; label: string; city: string; cityAll: string }[] }[];
   focus: { artists: Record<string, string>; tours: Record<string, string> };
   images: Record<string, string>;

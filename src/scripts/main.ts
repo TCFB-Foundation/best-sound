@@ -10,9 +10,11 @@ import { initConcertDialog } from "./concert";
 import { goToRequest, initCtaBar } from "./cta";
 import { initPwa } from "./pwa";
 import { initRequestForm } from "./request";
-import { applyTours, initLiveTours } from "./live-tours";
-import { applyArtists, initLiveArtists } from "./live-artists";
-import { applyContent, initLiveContent } from "./live-content";
+import { applyTours, initLiveTours, refreshTours } from "./live-tours";
+import { type ArtistRow } from "../lib/artists-view";
+import { applyArtists } from "./live-artists";
+import { readTable } from "./live";
+import { applyContent, initLiveContent, refreshGallery } from "./live-content";
 
 const data = JSON.parse($("siteData").textContent ?? "{}") as SiteData;
 const nav = $("siteNav");
@@ -52,7 +54,7 @@ function escapeHtml(s: string) {
 function renderSearch() {
   const q = norm(search.value.trim());
   if (!q) { results.innerHTML = ""; return; }
-  const aa = data.artists.filter(a => norm(`${a.name} ${a.description}`).includes(q));
+  const aa = data.artists.filter(a => !a.hidden && norm(`${a.name} ${a.description}`).includes(q));
   const tt = data.tours.filter(x => norm(`${artistName(x.artist)} ${x.year} ${x.title} ${x.dates.map(d => d.cityAll).join(" ")}`).includes(q)).slice(0, 7);
   results.innerHTML =
     aa.map(a => `<button type="button" data-artist="${a.id}">${escapeHtml(a.name)}<small>${escapeHtml(a.description)}</small></button>`).join("") +
@@ -72,7 +74,10 @@ function renderBio(artist?: SiteData["artists"][number]) {
   const paragraphs = artist.bio.split("\n\n").map(p => `<p>${escapeHtml(p)}</p>`).join("");
   const listen = artist.listen.map(l => `<li><strong>${escapeHtml(l.title)}</strong> <span>${escapeHtml(l.note)}</span></li>`).join("");
   const sources = artist.sources.map(s => `<a class="modal-source" href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.name)} ↗</a>`).join("");
-  box.innerHTML = `${label(data.ui.modalBio)}${paragraphs}${label(data.ui.modalListen)}<ul class="modal-listen">${listen}</ul><p class="modal-sources">${escapeHtml(data.ui.modalSource)}: ${sources}</p>`;
+  // BS-R65: an artist added in the cabinet may have no biography, recordings or sources
+  box.innerHTML = (artist.bio ? label(data.ui.modalBio) + paragraphs : "") +
+    (listen ? `${label(data.ui.modalListen)}<ul class="modal-listen">${listen}</ul>` : "") +
+    (sources ? `<p class="modal-sources">${escapeHtml(data.ui.modalSource)}: ${sources}</p>` : "");
 }
 function openDetail(kind: "tour" | "artist", id: string, trigger: HTMLElement) {
   setSearch(false);
@@ -95,7 +100,8 @@ function openDetail(kind: "tour" | "artist", id: string, trigger: HTMLElement) {
     title.textContent = artist.name;
     desc.textContent = artist.description;
     renderBio(artist);
-    dates.innerHTML = `<div class="section-label">${escapeHtml(data.ui.modalArchive)}</div><ul class="modal-list">${data.tours.filter(x => x.artist === id).map(x => `<li>${x.year} · ${escapeHtml(x.title)} · ${escapeHtml(x.count)}</li>`).join("")}</ul>`;
+    const list = data.tours.filter(x => x.artist === id).map(x => `<li>${x.year} · ${escapeHtml(x.title)} · ${escapeHtml(x.count)}</li>`).join("");
+    dates.innerHTML = list && `<div class="section-label">${escapeHtml(data.ui.modalArchive)}</div><ul class="modal-list">${list}</ul>`;
   }
   const name = artistName(artistId);
   image.src = (kind === "tour" ? data.tourImages[id] : undefined) ?? data.images[artistId] ?? "";
@@ -184,11 +190,12 @@ initCtaBar();
 initPwa();
 const refresh = (fresh: HTMLElement) => { initTilt(fresh); initGenerative(fresh); initUpcoming(); updateRowControls(); };
 void initLiveContent(data.lang, data);
-void initLiveArtists(data);
+const showArtists = (rows: Partial<ArtistRow>[]) => { if (applyArtists(data, rows)) { refreshGallery(data); refreshTours(data, refresh); } };
+void readTable<ArtistRow>("artists?select=*&order=created_at", "artists").then(rows => { if (rows) showArtists(rows); });
 void initLiveTours(data, refresh);
 // BS-R64: inside the organiser's cabinet the page shows edits that are not saved yet.
 if (document.documentElement.dataset.edit !== undefined) void import("./edit-mode").then(m => m.initEditMode({
   content: content => applyContent(content, data.lang, data),
-  artists: rows => applyArtists(data, rows),
+  artists: showArtists,
   tours: rows => applyTours(data, rows, refresh)
 }));

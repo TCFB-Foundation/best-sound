@@ -37,6 +37,6 @@ export function setFrames(host: HTMLElement, photos: ArtistPhoto[], original: Ar
   });
   host.querySelectorAll(":scope > picture").forEach(p => p.remove());
   host.prepend(...frames);
-  host.classList.remove("no-photo");
+  host.classList.toggle("no-photo", !frames.length);
   resetSlideshow(host);
 }

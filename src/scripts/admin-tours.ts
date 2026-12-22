@@ -2,12 +2,12 @@
 import { cityNames } from "../i18n/cities";
 import type { Tour, TourDate } from "../lib/tours-view";
 import { button, DOWN, formState, make, SAVED, type Api } from "./admin-dom";
+import { artistOptions, loadNames, nameOf } from "./admin-names";
 import { guard } from "./admin-guard";
 import type { Preview } from "./admin-preview";
 
 type Row = Tour & { hidden: boolean; deleted_at: string | null };
 
-const ARTISTS: Record<string, string> = { safina: "Alessandro Safina", turner: "Joe Lynn Turner", paciotti: "Federico Paciotti" };
 const byRussian = new Map(Object.entries(cityNames).flatMap(([key, [ru]]) => [[ru.toLowerCase(), key], [key.toLowerCase(), key]] as [string, string][]));
 const day = (iso: string) => iso.split("-").reverse().join(".");
 
@@ -23,7 +23,8 @@ function text(value = "", max = 80): HTMLInputElement {
   input.autocomplete = "off";
   return input;
 }
-export function initTours(rest: Api, preview: Preview) {
+export function initTours(api: Api, preview: Preview) {
+  const rest: Api = (path, init) => api(`rest/v1/${path}`, init);
   const list = document.getElementById("adTours") as HTMLUListElement;
   const form = document.getElementById("adTour") as HTMLFormElement;
   const add = document.getElementById("adTourAdd") as HTMLButtonElement;
@@ -39,7 +40,6 @@ export function initTours(rest: Api, preview: Preview) {
   let before = "";
   let busy = false;
 
-  artist.replaceChildren(...Object.entries(ARTISTS).map(([id, name]) => new Option(name, id)));
   const cities = document.getElementById("adCities") as HTMLDataListElement;
   cities.replaceChildren(...Object.values(cityNames).map(([ru]) => new Option(ru)));
 
@@ -107,7 +107,8 @@ export function initTours(rest: Api, preview: Preview) {
     editing = row?.id ?? null;
     form.reset();
     document.getElementById("adTourHead")!.textContent = row ? "Изменить тур" : "Новый тур";
-    artist.value = row?.artist ?? "safina";
+    artist.replaceChildren(...artistOptions(row?.artist));
+    if (row) artist.value = row.artist;
     for (const lang of ["ru", "en", "it"] as const) titles[lang].value = row?.title[lang] ?? "";
     // a photo belongs to one card only (BS-R11)
     const taken = new Set(rows.filter(r => r.id !== editing && !r.deleted_at).map(r => r.photo));
@@ -146,7 +147,7 @@ export function initTours(rest: Api, preview: Preview) {
     const first = row.dates[0]?.date, last = row.dates.at(-1)?.date;
     const state = row.deleted_at ? "Удалён" : row.hidden ? "Скрыт" : "На сайте";
     const about = make("div");
-    about.append(make("strong", `${ARTISTS[row.artist] ?? row.artist} · ${row.year}`), make("span", row.title.ru),
+    about.append(make("strong", `${nameOf(row.artist)} · ${row.year}`), make("span", row.title.ru),
       make("span", `${first ? `${day(first)} – ${day(last!)}` : "без дат"} · дат: ${row.dates.length} · ${state}`));
     const actions = make("div", "", "admin-tour-actions");
     if (row.deleted_at) actions.append(button("Вернуть", "btn btn-dark", () => void change(row, { deleted_at: null }, "Тур возвращён.")));
@@ -168,7 +169,8 @@ export function initTours(rest: Api, preview: Preview) {
   }
 
   async function load() {
-    const data = await (await rest("tours?select=id,artist,year,title,photo,dates,hidden,deleted_at")).json() as Row[];
+    const [answer] = await Promise.all([rest("tours?select=id,artist,year,title,photo,dates,hidden,deleted_at"), loadNames(api)]);
+    const data = await answer.json() as Row[];
     const latest = (r: Row) => r.dates.at(-1)?.date ?? "";
     rows = data.sort((a, b) => Number(!!a.deleted_at) - Number(!!b.deleted_at) || latest(b).localeCompare(latest(a)));
     list.replaceChildren(...rows.map(item));

@@ -142,3 +142,12 @@ html[data-motion="off"] .cta-bar { transition: none; }
 /* BS-R63: a block taken off the page in the cabinet. */
 html:not([data-edit]) [data-block-off] { display: none !important; }
 .slide-dots:has(button:only-child) { display: none; }
+/* BS-R65: any number of artist cards without empty places. */
+/* On phones the big card must not open extra columns: they made the other cards narrower. */
+@media (max-width: 720px) { .artist-card.is-big { grid-column: 1; } }
+@media (min-width: 721px) {
+  .artist-card.is-big:only-child { grid-column: span 12; }
+  .artist-card:nth-child(2):last-child { grid-row: span 2; }
+  .artist-card:not(.is-big):nth-child(n+4) { grid-column: span 6; }
+  .artist-card:not(.is-big):nth-child(n+4):last-child:nth-child(even) { grid-column: span 12; }
+}

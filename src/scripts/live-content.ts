@@ -54,9 +54,17 @@ function changed(set: string, photos: BlockPhoto[], built: BlockPhoto[]): boolea
   return true;
 }
 
+let galleryNow: BlockPhoto[] | undefined;
+/** BS-R65: an artist got another name or has just arrived. */
+export function refreshGallery(data: SiteData): void {
+  const grid = document.querySelector<HTMLElement>(".gallery-grid");
+  if (grid) setGallery(grid, galleryNow ?? data.sitePhotos.gallery, data);
+}
+
 let tiles: { byFile: Map<string, HTMLElement>; shapes: string[] } | undefined;
 function setGallery(grid: HTMLElement, photos: BlockPhoto[], data: SiteData) {
   const names = data.names;
+  galleryNow = photos;
   tiles ??= {
     byFile: new Map([...grid.children].map(n => [n.querySelector<HTMLElement>("picture")!.dataset.file!, n as HTMLElement])),
     shapes: [...grid.children].map(n => n.className)
