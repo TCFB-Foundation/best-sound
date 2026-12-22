@@ -23,13 +23,13 @@ const ogLocale = { ru: "ru_RU", en: "en_GB", it: "it_IT" }[lang];
 
 // Preload the LCP image in the same format/width <Picture> will pick first (AVIF).
 const heroDesk = preloadHero ? await getImage({ src: photos.heroDesktop, format: "avif", widths: [1280, 1920, 2400], quality: 60 }) : null;
-const heroMob = preloadHero ? await getImage({ src: photos.heroMobile, format: "avif", widths: [480, 800], quality: 60 }) : null;
+const heroMob = preloadHero ? await getImage({ src: photos.heroDesktop, format: "avif", widths: [800, 1280, 1600], quality: 60 }) : null;
 ---
 <!doctype html>
 <html lang={lang} data-motion="on">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#090a0c" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -53,10 +53,13 @@ const heroMob = preloadHero ? await getImage({ src: photos.heroMobile, format: "
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={abs("assets/og-preview.jpg")} />
     <link rel="icon" href={`${base}assets/favicon.svg?v=3`} type="image/svg+xml" />
+    {!noindex && <link rel="manifest" href={`${base}manifest-${lang}.webmanifest`} />}
+    <link rel="apple-touch-icon" href={`${base}assets/pwa/apple-touch-icon.png`} />
+    <meta name="apple-mobile-web-app-title" content="BEST SOUND" />
     <link rel="preload" href={`${base}assets/fonts/inter-latin-wght-normal.woff2`} as="font" type="font/woff2" crossorigin />
     {lang === "ru" && <link rel="preload" href={`${base}assets/fonts/inter-cyrillic-wght-normal.woff2`} as="font" type="font/woff2" crossorigin />}
     {heroDesk && <link rel="preload" as="image" imagesrcset={heroDesk.srcSet.attribute} imagesizes="100vw" type="image/avif" media="(min-width: 721px)" fetchpriority="high" />}
-    {heroMob && <link rel="preload" as="image" imagesrcset={heroMob.srcSet.attribute} imagesizes="100vw" type="image/avif" media="(max-width: 720px)" fetchpriority="high" />}
+    {heroMob && <link rel="preload" as="image" imagesrcset={heroMob.srcSet.attribute} imagesizes="711px" type="image/avif" media="(max-width: 720px)" fetchpriority="high" />}
     <script is:inline>
       // BS-R10 / BS-NF03: decide motion before first paint. Stored choice wins over the system setting.
       (function () {

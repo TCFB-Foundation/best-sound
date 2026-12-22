@@ -16,3 +16,10 @@ export const cityNames: Record<string, readonly [string, string, string]> = {
   Yaroslavl: ["Ярославль", "Yaroslavl", "Jaroslavl'"], Kaluga: ["Калуга", "Kaluga", "Kaluga"], Penza: ["Пенза", "Penza", "Penza"],
   Voronezh: ["Воронеж", "Voronezh", "Voronež"], "Rostov-on-Don": ["Ростов-на-Дону", "Rostov-on-Don", "Rostov sul Don"], Stavropol: ["Ставрополь", "Stavropol", "Stavropol'"]
 };
+
+/** BS-R28: the country of a tour city. Every city that is not listed here is in Russia: add foreign cities to both maps. */
+const abroad: Record<string, string> = {
+  Tashkent: "UZ", Bishkek: "KG", Minsk: "BY", Yerevan: "AM", Astana: "KZ", Almaty: "KZ", Baku: "AZ", Tbilisi: "GE",
+  Istanbul: "TR", Ankara: "TR", Athens: "GR", Vienna: "AT"
+};
+export const countryOf = (city: string): string => abroad[city] ?? "RU";

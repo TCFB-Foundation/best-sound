@@ -1,7 +1,7 @@
 import artists from "../content/artists.json";
 import { SUPABASE_KEY, SUPABASE_URL } from "../lib/supabase";
 
-/** BS-R40, UC-BS-18: request admin. Sign-in by e-mail link; the database decides who may read (RLS). */
+/** BS-R40, BS-R45, UC-BS-18, UC-BS-22: request admin. Sign-in by e-mail link; the database decides who may read (RLS). */
 interface Session { access: string; refresh: string; expires: number }
 interface Row {
   id: string; created_at: string; name: string; phone: string | null; email: string | null; artist: string | null;
@@ -15,8 +15,17 @@ const FILTERS: [string, string][] = [["all", "Все"], ["new", "Новые"], [
 const artistName = new Map(artists.map(a => [a.id as string, a.name as string]));
 let rows: Row[] = [];
 let filter = "all";
+let isAdmin = false;
+/** Unsaved edits by request id: they survive filtering, search and automatic refresh. */
+const drafts = new Map<string, { status: string; note: string }>();
+/** BS-R54: on a phone the card is short and opens on tap; wide screens show everything at once. */
+const narrow = matchMedia("(max-width: 720px)");
+const opened = new Set<string>();
+const COLUMNS = "id,created_at,name,phone,email,artist,city,event_date,event_type,budget,comment,lang,status,admin_note";
+const SUBJECT: Record<string, string> = { ru: "Ваша заявка в BEST SOUND", en: "Your request to BEST SOUND", it: "La vostra richiesta a BEST SOUND" };
 const DOWN = "База сейчас не отвечает. Попробуйте ещё раз.";
 
+const TITLE = document.title;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const say = (text: string) => { $("adStatus").textContent = text; };
 
@@ -76,7 +85,11 @@ async function rest(path: string, init: RequestInit = {}): Promise<Response> {
 
 function showLogin(message: string) {
   rows = [];
+  isAdmin = false;
+  drafts.clear();
+  document.title = TITLE;
   $("adFilters").hidden = true;
+  $("adTools").hidden = true;
   $("adList").replaceChildren();
   $("adBar").hidden = true;
   $("adLogin").hidden = false;
@@ -100,6 +113,19 @@ function link(href: string, text: string) {
   return a;
 }
 
+/** WhatsApp needs an international number; a Russian "8 9xx…" becomes "7 9xx…". Too short means no link. */
+function whatsapp(phone: string): string | null {
+  const digits = phone.replace(/\D/g, "");
+  const full = !phone.trim().startsWith("+") && digits.length === 11 && digits.startsWith("8") ? `7${digits.slice(1)}` : digits;
+  return full.length >= 10 ? `https://wa.me/${full}` : null;
+}
+
+function button(text: string, cls: string): HTMLButtonElement {
+  const b = el("button", text, cls);
+  b.type = "button";
+  return b;
+}
+
 function card(row: Row): HTMLLIElement {
   const item = el("li", "", "admin-card");
   item.dataset.status = row.status;
@@ -108,6 +134,10 @@ function card(row: Row): HTMLLIElement {
   head.append(el("h2", row.name), badge);
   const created = new Date(row.created_at).toLocaleString("ru-RU", { dateStyle: "medium", timeStyle: "short" });
   item.append(head, el("p", `Получена ${created}`, "admin-date"));
+  const brief = el("div", "", "admin-brief");
+  brief.append(el("p", [row.city, row.event_date && day(row.event_date), row.artist && (artistName.get(row.artist) ?? row.artist)].filter(Boolean).join(" · ")));
+  if (row.comment) brief.append(el("p", row.comment, "admin-quote"));
+  item.append(brief);
   const facts = el("dl");
   const fields: [string, string | HTMLElement | null][] = [
     ["Телефон", row.phone && link(`tel:${row.phone.replace(/[^\d+]/g, "")}`, row.phone)],
@@ -123,45 +153,99 @@ function card(row: Row): HTMLLIElement {
     facts.append(el("dt", label), dd);
   }
 
+  const reply = el("div", "", "admin-reply");
+  const wa = row.phone && whatsapp(row.phone);
+  if (wa) {
+    const a = link(wa, "WhatsApp");
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    reply.append(a);
+  }
+  if (row.phone) reply.append(link(`tel:${row.phone.replace(/[^\d+]/g, "")}`, "Позвонить"));
+  if (row.email) reply.append(link(`mailto:${encodeURIComponent(row.email)}?subject=${encodeURIComponent(SUBJECT[row.lang] ?? SUBJECT.ru!)}`, "Письмо"));
+  reply.hidden = !reply.childElementCount;
+
+  const draft = drafts.get(row.id);
   const status = el("select");
   status.name = "status";
-  for (const [value, label] of STATUSES) status.append(new Option(label, value, false, value === row.status));
+  for (const [value, label] of STATUSES) status.append(new Option(label, value));
+  status.value = draft?.status ?? row.status;
   const note = el("textarea");
   note.name = "admin_note";
   note.maxLength = 2000;
-  note.value = row.admin_note ?? "";
+  note.value = draft?.note ?? row.admin_note ?? "";
   const statusLabel = el("label", "Статус"), noteLabel = el("label", "Заметка");
   statusLabel.append(status);
   noteLabel.append(note);
-  const button = el("button", "Сохранить", "btn btn-red");
-  button.type = "button";
+  const saveButton = button("Сохранить", "btn btn-red");
+  const removeButton = button("Удалить", "admin-remove");
   const result = el("p", "", "admin-result");
   result.setAttribute("role", "status");
 
-  button.addEventListener("click", async () => {
-    button.disabled = true;
-    result.textContent = "";
+  const track = () => {
+    const dirty = status.value !== row.status || note.value !== (row.admin_note ?? "");
+    if (dirty) drafts.set(row.id, { status: status.value, note: note.value });
+    else drafts.delete(row.id);
+    saveButton.disabled = !dirty;
+    if (dirty) result.textContent = "Есть несохранённые изменения";
+  };
+  track();
+  status.addEventListener("change", track);
+  note.addEventListener("input", track);
+
+  saveButton.addEventListener("click", async () => {
+    const sent = { status: status.value, admin_note: note.value || null };
+    saveButton.disabled = true;
     try {
       const res = await rest(`requests?id=eq.${encodeURIComponent(row.id)}`, {
-        method: "PATCH",
-        headers: { Prefer: "return=representation" },
-        body: JSON.stringify({ status: status.value, admin_note: note.value || null })
+        method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify(sent)
       });
-      const changed = await res.json() as unknown[];
-      if (!changed.length) { result.textContent = "Не сохранено: нет доступа или заявка удалена."; return; }
-      row.status = status.value;
-      row.admin_note = note.value || null;
+      if (!(await res.json() as unknown[]).length) { result.textContent = "Не сохранено: нет доступа или заявка удалена."; saveButton.disabled = false; return; }
+      Object.assign(row, sent);
       item.dataset.status = row.status;
-      badge.textContent = status.selectedOptions[0]?.text ?? "";
-      renderFilters(); // the card stays in place until the filter is pressed again
+      badge.textContent = STATUSES.find(([v]) => v === row.status)?.[1] ?? "";
       result.textContent = "Сохранено";
+      track(); // text typed while saving stays a draft
+      renderFilters(); // the card stays in place until the list is drawn again
     } catch {
       result.textContent = "Не сохранено. " + DOWN;
-    } finally {
-      button.disabled = false;
+      saveButton.disabled = false;
     }
   });
-  item.append(facts, statusLabel, noteLabel, button, result);
+
+  const actions = el("div", "", "admin-actions");
+  const confirm = el("div", "", "admin-confirm");
+  const yes = button("Да, удалить", "btn btn-red"), no = button("Отмена", "btn btn-dark");
+  confirm.hidden = true;
+  confirm.setAttribute("role", "group");
+  confirm.setAttribute("aria-label", "Подтверждение удаления");
+  confirm.append(el("p", "Удалить заявку навсегда? Вернуть её будет нельзя."), yes, no);
+  const ask = (open: boolean) => { confirm.hidden = !open; actions.hidden = open; removeButton.hidden = open; (open ? no : removeButton).focus(); };
+  removeButton.addEventListener("click", () => ask(true));
+  no.addEventListener("click", () => ask(false));
+  yes.addEventListener("click", async () => {
+    yes.disabled = true;
+    try {
+      const res = await rest(`requests?id=eq.${encodeURIComponent(row.id)}`, { method: "DELETE", headers: { Prefer: "return=representation" } });
+      if (!(await res.json() as unknown[]).length) throw new Error("not-deleted");
+      rows = rows.filter(r => r.id !== row.id);
+      drafts.delete(row.id);
+      renderList();
+      say("Заявка удалена.");
+      $("adStatus").focus();
+    } catch {
+      ask(false);
+      result.textContent = "Не удалено. " + DOWN;
+    } finally {
+      yes.disabled = false;
+    }
+  });
+  actions.append(saveButton);
+  const more = el("details", "", "admin-more");
+  more.append(el("summary", "Вся заявка и заметка"), facts, noteLabel, removeButton);
+  more.open = !narrow.matches || opened.has(row.id) || Boolean(draft);
+  more.addEventListener("toggle", () => { if (narrow.matches) opened[more.open ? "add" : "delete"](row.id); });
+  item.append(reply, statusLabel, more, actions, confirm, result);
   return item;
 }
 
@@ -173,34 +257,88 @@ function renderFilters() {
     button.setAttribute("aria-pressed", String(value === filter));
     button.querySelector("b")!.textContent = String(rows.filter(r => matches(r, value)).length);
   }
+  const fresh = rows.filter(r => r.status === "new").length;
+  document.title = fresh ? `(${fresh}) ${TITLE}` : TITLE;
+}
+
+function found(row: Row, query: string): boolean {
+  if (!query) return true;
+  const text = [row.name, row.email, row.phone, row.city, row.comment, row.admin_note, row.event_type, row.artist && artistName.get(row.artist)].join(" ").toLowerCase();
+  const digits = query.replace(/[\s()+-]/g, "");
+  return text.includes(query) || (/^\d{3,}$/.test(digits) && (row.phone ?? "").replace(/\D/g, "").includes(digits));
+}
+
+/** What is on the screen now: status, search and order together. The CSV uses the same list. */
+function shownRows(): Row[] {
+  const query = $<HTMLInputElement>("adSearch").value.trim().toLowerCase();
+  const sort = $<HTMLSelectElement>("adSort").value;
+  const list = rows.filter(r => matches(r, filter) && found(r, query));
+  const newest = (a: Row, b: Row) => b.created_at.localeCompare(a.created_at);
+  if (sort === "old") return list.sort((a, b) => -newest(a, b));
+  if (sort === "event") return list.sort((a, b) => (a.event_date ?? "9999").localeCompare(b.event_date ?? "9999") || newest(a, b)); // no date: last
+  return list.sort(newest);
+}
+
+/** Excel runs cells that start with = + - @ as formulas, so visitor text gets a leading apostrophe. */
+function cell(value: string | null): string {
+  const text = value ?? "";
+  return `"${(/^[=+\-@\t\r]/.test(text) ? `'${text}` : text).replace(/"/g, '""')}"`;
+}
+
+function downloadCsv() {
+  const head = ["Получена", "Имя", "Телефон", "Почта", "Артист", "Город", "Дата", "Событие", "Бюджет", "Комментарий", "Язык", "Статус", "Заметка"];
+  const lines = shownRows().map(r => [
+    new Date(r.created_at).toLocaleString("ru-RU"), r.name, r.phone, r.email, r.artist && (artistName.get(r.artist) ?? r.artist), r.city,
+    r.event_date && day(r.event_date), r.event_type, r.budget, r.comment, r.lang, STATUSES.find(([v]) => v === r.status)?.[1] ?? r.status, r.admin_note
+  ].map(cell).join(";"));
+  const url = URL.createObjectURL(new Blob(["\ufeff" + [head.map(cell).join(";"), ...lines].join("\r\n")], { type: "text/csv;charset=utf-8" }));
+  const a = link(url, "");
+  a.download = `best-sound-zayavki-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function renderList() {
   renderFilters();
-  const shown = rows.filter(r => matches(r, filter));
+  const shown = shownRows();
+  $<HTMLButtonElement>("adCsv").disabled = !shown.length;
   $("adList").replaceChildren(...shown.map(card));
   say(!rows.length ? "Заявок пока нет. Новые появятся здесь после отправки формы на сайте."
-    : !shown.length ? "С таким статусом заявок нет."
+    : !shown.length ? "Ничего не найдено. Измените поиск или статус."
     : rows.length === 200 ? "Показаны последние 200 заявок." : "");
+}
+
+const fetchRows = async () => await (await rest(`requests?select=${COLUMNS}&order=created_at.desc&limit=200`)).json() as Row[];
+
+/** Quiet refresh once a minute. It never redraws cards while the admin works inside the list. */
+async function refresh() {
+  if (!isAdmin || document.hidden || $("adList").contains(document.activeElement)) return;
+  try {
+    const next = await fetchRows();
+    if (!isAdmin || $("adList").contains(document.activeElement) || JSON.stringify(next) === JSON.stringify(rows)) return;
+    rows = next;
+    renderList();
+  } catch { /* the next minute tries again; the list on the screen stays */ }
 }
 
 async function showList() {
   $("adLogin").hidden = true;
   $("adBar").hidden = false;
   $("adFilters").hidden = true;
+  $("adTools").hidden = true;
   say("Загрузка…");
   try {
-    const isAdmin = await (await rest("rpc/is_admin", { method: "POST", body: "{}" })).json() as boolean;
+    isAdmin = await (await rest("rpc/is_admin", { method: "POST", body: "{}" })).json() as boolean;
     if (!isAdmin) {
       $("adList").replaceChildren();
       $("adReload").hidden = true;
       say("Нет доступа: эта почта не в списке администраторов.");
       return;
     }
-    const columns = "id,created_at,name,phone,email,artist,city,event_date,event_type,budget,comment,lang,status,admin_note";
-    rows = await (await rest(`requests?select=${columns}&order=created_at.desc&limit=200`)).json() as Row[];
+    rows = await fetchRows();
     $("adReload").hidden = false;
     $("adFilters").hidden = false;
+    $("adTools").hidden = false;
     renderList();
   } catch (error) {
     if (!(error instanceof Error && error.message === "signed-out")) say(DOWN);
@@ -233,6 +371,12 @@ export function initAdmin() {
     button.addEventListener("click", () => { filter = value; renderList(); });
     return button;
   }));
+  $("adSearch").addEventListener("input", renderList);
+  $("adSort").addEventListener("change", renderList);
+  $("adCsv").addEventListener("click", downloadCsv);
+  narrow.addEventListener("change", () => { if (isAdmin && !$("adList").contains(document.activeElement)) renderList(); });
+  setInterval(() => void refresh(), 60_000);
+  window.addEventListener("beforeunload", event => { if (drafts.size) event.preventDefault(); });
   $("adReload").addEventListener("click", () => void showList());
   $("adLogout").addEventListener("click", async () => {
     const s = load();

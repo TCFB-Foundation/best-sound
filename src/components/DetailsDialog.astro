@@ -1,5 +1,5 @@
 ---
-import { mailto, ui, type Lang } from "../i18n/ui";
+import { ui, type Lang } from "../i18n/ui";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang];
@@ -13,7 +13,7 @@ const t = ui[lang];
     <div id="modalBio" class="modal-bio" hidden></div>
     <div id="modalDates"></div>
     <div class="modal-actions">
-      <a class="btn btn-red" id="modalMail" href={mailto("BEST SOUND — Artist booking")}>{t.modalRequest}</a>
+      <a class="btn btn-red" id="modalRequest" href="#request">{t.modalRequest}</a>
       <button class="btn btn-dark" id="modalDone" type="button">{t.close}</button>
     </div>
   </div>

@@ -12,8 +12,10 @@ const artists = defineCollection({
     name: z.string().min(1),
     genre: localized,
     description: localized,
-    bio: localized.optional(),
-    wiki: z.object({ ru: z.url(), en: z.url(), it: z.url() }).optional()
+    bio: localized,
+    /** BS-R34: recordings to start with; they are not repeated in the biography. */
+    listen: z.array(z.object({ title: z.string().min(1), note: localized })).min(1),
+    sources: z.array(z.object({ name: z.string().min(1), url: z.url() })).min(1)
   })
 });
 

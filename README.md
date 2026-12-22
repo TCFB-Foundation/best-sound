@@ -21,9 +21,10 @@
 
 - **Astro 7 + TypeScript (strict)**: страницы собираются в статический HTML, тексты видны без JavaScript.
 - **Content collections**: артисты и туры в `src/content/*.json`, схема в `src/content.config.ts`. Ошибка в данных (несуществующая дата, неизвестный город) останавливает сборку.
-- **Изображения**: оригиналы в `src/assets/photos/` (JPEG). При сборке `astro:assets` + sharp создают AVIF и WebP нескольких ширин; браузер выбирает формат и размер сам. Для телефона отдельный вертикальный кадр первого экрана.
+- **Изображения**: оригиналы в `src/assets/photos/` (JPEG). При сборке `astro:assets` + sharp создают AVIF и WebP нескольких ширин; браузер выбирает формат и размер сам. На телефоне первый экран показывает ту же фотографию в верхней половине, лицо целиком.
 - **GSAP + ScrollTrigger**: появление секций, заголовок первого экрана, счётчики.
 - **Three.js + GLSL**: свет сцены на первом экране (`src/scripts/stage-light.ts`). Загружается отдельным модулем только на экранах от 900 px с WebGL; останавливается, когда первый экран не виден.
+- **PWA**: манифест на каждом языке (`src/pages/[manifest].webmanifest.ts`), service worker `pwa/sw.js`; список файлов для работы без сети подставляет `pwa/integration.mjs` при сборке. Установка, сообщения и обновление: `src/scripts/pwa.ts`.
 - **Анимации выключаются** системной настройкой «уменьшить движение» или переключателем «Анимации» в подвале (выбор запоминается).
 - **Inter** из `public/assets/fonts/` (OFL), без сторонних запросов.
 
@@ -59,7 +60,7 @@ GitHub Actions (`.github/workflows/deploy.yml`): `npm ci` → `npm run build` �
 
 | Файл в `src/assets/photos/` | Где используется | Исходник на sound-agency.ru |
 | --- | --- | --- |
-| `hero-safina-piano.jpg`, `hero-safina-piano-mobile.jpg` | Первый экран (десктоп / телефон) | `/img/39771648.jpg` |
+| `hero-safina-piano.jpg` | Первый экран | `/img/39771648.jpg` |
 | `safina-card.jpg` | Карточка Safina | `/img/55157365.jpg` |
 | `turner-card.jpg` | Карточка Joe Lynn Turner | `/img/37115371.jpg` |
 | `paciotti-card.jpg` | Карточка Federico Paciotti | `/img/42207158.jpg` |
