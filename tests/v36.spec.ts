@@ -12,6 +12,7 @@ async function open(page: Page, people: object[], answers: Record<string, string
     calls.push({ name, body });
     if (name === "is_admin") return route.fulfill({ json: true });
     if (name === "admin_list") return route.fulfill({ json: people });
+    if (name === "otp") return route.fulfill(answers.mail ? { status: 429, json: { error_code: answers.mail } } : { json: {} });
     if (name === "admin_add") {
       const answer = answers.add ?? "ok";
       if (answer === "ok") people.push({ ...second, email: body.new_email });
@@ -45,7 +46,7 @@ test("TC-BS-89 add an administrator", async ({ page }) => {
   const calls = await open(page, [owner]);
   await page.fill("#cabInviteEmail", "new@example.com");
   await page.click('#cabInvite button[type="submit"]');
-  await expect(page.locator("#cabPeopleResult")).toContainText("Нет пароля или забыли его?");
+  await expect(page.locator("#cabPeopleResult")).toHaveText("Доступ открыт. Письмо со входом отправлено на new@example.com.");
   await expect(page.locator(".admin-person")).toHaveCount(2);
   await expect(page.locator("#cabInviteEmail")).toHaveValue("");
   expect(calls.find(c => c.name === "admin_add")!.body).toEqual({ new_email: "new@example.com" });
@@ -74,4 +75,51 @@ test("TC-BS-89 a refusal is explained and changes nothing", async ({ page }) => 
   await page.getByRole("button", { name: "Да, удалить" }).click();
   await expect(page.locator("#cabPeopleResult")).toHaveText("Владельца удалить нельзя.");
   await expect(page.locator(".admin-person")).toHaveCount(2);
+});
+
+/** TC-BS-121 · BS-R76 · SC-BS-44 · UC-BS-29: «access is open» is never said before it is. */
+test("TC-BS-121 the letter goes only after the access is open", async ({ page }) => {
+  const calls = await open(page, [owner]);
+  await page.fill("#cabInviteEmail", " New@Example.com ");
+  await page.click('#cabInvite button[type="submit"]');
+  await expect(page.locator("#cabPeopleResult")).toContainText("Письмо со входом отправлено");
+  const names = calls.map(c => c.name);
+  expect(names.filter(n => n === "otp")).toHaveLength(1);
+  expect(names.indexOf("otp")).toBeGreaterThan(names.indexOf("admin_add"));
+  expect(calls.find(c => c.name === "otp")!.body).toEqual({ email: "new@example.com", create_user: true });
+});
+
+test("TC-BS-121 no access, no letter; a letter that failed can be sent again", async ({ page }) => {
+  const answers: Record<string, string> = { add: "exists", mail: "over_email_send_rate_limit" };
+  const calls = await open(page, [owner], answers), letters = () => calls.filter(c => c.name === "otp").length;
+  await page.fill("#cabInviteEmail", "new@example.com");
+  await page.click('#cabInvite button[type="submit"]');
+  await expect(page.locator("#cabPeopleResult")).toHaveText("Эта почта уже в списке.");
+  expect(letters()).toBe(0);
+  answers.add = "ok";
+  await page.click('#cabInvite button[type="submit"]');
+  await expect(page.locator("#cabPeopleResult")).toContainText("Доступ открыт. Письмо не ушло.");
+  answers.mail = "";
+  await page.getByRole("button", { name: "Прислать письмо на new@example.com" }).click();
+  await expect(page.locator("#cabPeopleResult")).toHaveText("Письмо со входом отправлено на new@example.com.");
+  expect(letters()).toBe(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
+
+test("TC-BS-121 a stranger who asks for a letter gets no account and learns nothing", async ({ page }) => {
+  const said: string[] = [];
+  for (const status of [200, 422]) {
+    await page.unrouteAll();
+    await page.route(/auth\/v1\/otp/, route => {
+      expect(route.request().postDataJSON()).toEqual({ email: "x@example.com", create_user: false });
+      return route.fulfill({ status, json: status === 200 ? {} : { error_code: "otp_disabled" } });
+    });
+    await page.goto("admin.html");
+    await page.click("#cabForgot");
+    await page.fill("#cabMailTo", "x@example.com");
+    await page.click('#cabMail button[type="submit"]');
+    await expect(page.locator("#cabStatus")).toContainText("Если этой почте открыт доступ");
+    said.push(await page.locator("#cabStatus").innerText());
+  }
+  expect(said[0]).toBe(said[1]);
 });

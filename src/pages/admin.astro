@@ -88,7 +88,7 @@ const languages = [["ru", "По-русски"], ["en", "По-английски"
     </form>
     <form id="cabMail" class="admin-login" hidden>
       <h2>Пароль по письму</h2>
-      <p id="cabMailHint">Введите почту администратора. Придёт письмо со ссылкой: откройте её и задайте пароль. Так же входят в первый раз.</p>
+      <p id="cabMailHint">Введите почту, которой открыли доступ. Придёт письмо со ссылкой: откройте её и задайте пароль.</p>
       <label for="cabMailTo">Почта</label>
       <input id="cabMailTo" type="email" name="email" autocomplete="username" aria-describedby="cabMailHint" required />
       <button class="btn btn-red" type="submit">Прислать письмо</button>
@@ -113,6 +113,7 @@ const languages = [["ru", "По-русски"], ["en", "По-английски"
             <input id="cabInviteEmail" type="email" autocomplete="off" required />
             <button class="btn btn-dark" type="submit">Открыть доступ</button>
           </div>
+          <p>Сначала откроется доступ, потом на эту почту само уйдёт письмо со входом.</p>
         </form>
         <p id="cabPeopleResult" class="admin-pass-result" role="status" aria-live="polite" tabindex="-1"></p>
       </section>

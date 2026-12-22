@@ -100,8 +100,8 @@ test("TC-BS-88 one link sends the e-mail for a first or a forgotten password", a
   await expect(page.locator("#cabLogin")).toBeHidden();
   await expect(page.locator("#cabMailTo")).toHaveValue(EMAIL);
   await page.click('#cabMail button[type="submit"]');
-  await expect(page.locator("#cabStatus")).toContainText("Письмо отправлено");
-  expect(calls.at(-1)).toMatchObject({ method: "POST", body: { email: EMAIL } });
+  await expect(page.locator("#cabStatus")).toContainText("письмо уже отправлено");
+  expect(calls.at(-1)).toMatchObject({ method: "POST", body: { email: EMAIL, create_user: false } });
   expect(decodeURIComponent(calls.at(-1)!.path)).toMatch(/^\/auth\/v1\/otp\?redirect_to=.*\/admin\.html$/);
   await page.click("#cabMailBack");
   await expect(page.locator("#cabLogin")).toBeVisible();
