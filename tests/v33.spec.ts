@@ -4,6 +4,12 @@ type Box = { x: number; y: number; width: number; height: number };
 
 /** Leaves only the light on screen: photos, texts and tints are hidden but keep their places. */
 async function lightOnly(page: Page): Promise<Box> {
+  // The shader reads performance.now(); the test holds it so a slow machine cannot stretch the gap between two frames.
+  await page.addInitScript(() => {
+    const real = performance.now.bind(performance);
+    const held = window as unknown as { heldTime?: number };
+    performance.now = () => held.heldTime ?? real();
+  });
   await page.goto("./");
   await page.locator(".stage-light-canvas.is-on").waitFor({ timeout: 20_000 });
   await page.addStyleTag({ content: `
@@ -22,6 +28,14 @@ async function lightOnly(page: Page): Promise<Box> {
     const cx = b.left + (b.width - w) * px / 100 + x * w, cy = b.top + (b.height - h) * py / 100 + y * h;
     return { x: cx - rx * w, y: cy - ry * h, width: 2 * rx * w, height: 2 * ry * h };
   });
+}
+
+/** Holds the shader clock at `ms` and waits until that moment is drawn. */
+async function holdTime(page: Page, ms: number) {
+  await page.evaluate(async t => {
+    (window as unknown as { heldTime?: number }).heldTime = t;
+    for (let i = 0; i < 4; i++) await new Promise(r => requestAnimationFrame(r));
+  }, ms);
 }
 
 /** Pixel brightness (0–255) of a part of the page. */
@@ -68,8 +82,9 @@ test.describe("BS-R55 stage light", () => {
   test("TC-BS-81 dust floats instead of blinking", async ({ page }) => {
     const face = await lightOnly(page);
     const clip = { x: face.x - 260, y: 0, width: 260, height: 560 };
+    await holdTime(page, 60_000);
     const first = motes(await brightness(page, clip));
-    await page.waitForTimeout(550);
+    await holdTime(page, 60_550);
     const second = motes(await brightness(page, clip));
     expect(second.length, "motes are visible").toBeGreaterThan(2);
     const kept = second.filter(([x, y]) => first.some(([a, b]) => Math.hypot(a - x, b - y) <= 16));
