@@ -139,8 +139,7 @@ test("TC-BS-33 every photo is a separate file", async ({ page }) => {
   expect(hero).toBeGreaterThan(3);
   const files = await page.locator("img").evaluateAll(els => els.map(e => (e.getAttribute("src") || "").split("/").pop()!.replace(/\.[^.]+\.[^.]+$/, "").replace(/\.[A-Za-z0-9_-]{8,}.*$/, "")));
   const dup = files.filter((f, i) => f && files.indexOf(f) !== i);
-  // the hero uses a desktop and a mobile crop of one photo; every other file must be unique
-  expect(dup.filter(f => !f.startsWith("hero-safina-piano"))).toEqual([]);
+  expect(dup).toEqual([]);
   expect(names.length).toBeGreaterThan(10);
 });
 
