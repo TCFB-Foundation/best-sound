@@ -75,8 +75,8 @@ function setup(canvas: HTMLCanvasElement) {
   };
   return draw;
 }
-export function initGenerative(): void {
-  const canvases = [...document.querySelectorAll<HTMLCanvasElement>("canvas[data-art]")];
+export function initGenerative(scope: ParentNode = document): void {
+  const canvases = [...scope.querySelectorAll<HTMLCanvasElement>("canvas[data-art]")];
   if (!canvases.length) return;
   const draws = new Map<HTMLCanvasElement, (t: number) => void>();
   for (const c of canvases) { const d = setup(c); if (d) draws.set(c, d); }

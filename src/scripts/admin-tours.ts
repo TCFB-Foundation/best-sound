@@ -1,0 +1,197 @@
+/** BS-R41, UC-BS-19: the «Афиша» section of the organiser's cabinet. The database checks every write (migration 006). */
+import { cityNames } from "../i18n/cities";
+import type { Tour, TourDate } from "../lib/tours-view";
+
+type Row = Tour & { hidden: boolean; deleted_at: string | null };
+type Rest = (path: string, init?: RequestInit) => Promise<Response>;
+
+const DOWN = "База сейчас не отвечает. Ничего не потерялось, попробуйте ещё раз.";
+const ARTISTS: Record<string, string> = { safina: "Alessandro Safina", turner: "Joe Lynn Turner", paciotti: "Federico Paciotti" };
+const byRussian = new Map(Object.entries(cityNames).flatMap(([key, [ru]]) => [[ru.toLowerCase(), key], [key.toLowerCase(), key]] as [string, string][]));
+const day = (iso: string) => iso.split("-").reverse().join(".");
+
+function make<K extends keyof HTMLElementTagNameMap>(tag: K, text = "", cls = ""): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+function field(label: string, input: HTMLInputElement | HTMLSelectElement): HTMLLabelElement {
+  const box = make("label", label);
+  box.append(input);
+  return box;
+}
+function text(value = "", max = 80): HTMLInputElement {
+  const input = make("input");
+  input.value = value;
+  input.maxLength = max;
+  input.autocomplete = "off";
+  return input;
+}
+function button(label: string, cls: string, act: () => void): HTMLButtonElement {
+  const b = make("button", label, cls);
+  b.type = "button";
+  b.addEventListener("click", act);
+  return b;
+}
+
+export function initTours(rest: Rest) {
+  const list = document.getElementById("adTours") as HTMLUListElement;
+  const form = document.getElementById("adTour") as HTMLFormElement;
+  const add = document.getElementById("adTourAdd") as HTMLButtonElement;
+  const result = document.getElementById("adTourResult") as HTMLElement;
+  const artist = document.getElementById("adTourArtist") as HTMLSelectElement;
+  const titles = { ru: document.getElementById("adTourRu") as HTMLInputElement, en: document.getElementById("adTourEn") as HTMLInputElement, it: document.getElementById("adTourIt") as HTMLInputElement };
+  const photo = document.getElementById("adTourPhoto") as HTMLSelectElement;
+  const preview = document.getElementById("adTourPreview") as HTMLImageElement;
+  const dates = document.getElementById("adTourDates") as HTMLElement;
+  const photos = JSON.parse(form.dataset.photos ?? "{}") as Record<string, string>;
+  let rows: Row[] = [];
+  let editing: string | null = null;
+
+  artist.replaceChildren(...Object.entries(ARTISTS).map(([id, name]) => new Option(name, id)));
+  const cities = document.getElementById("adCities") as HTMLDataListElement;
+  cities.replaceChildren(...Object.values(cityNames).map(([ru]) => new Option(ru)));
+
+  /** One date with its city. A city the site does not know yet asks for its names and country. */
+  function dateRow(d?: TourDate): HTMLElement {
+    const box = make("fieldset", "", "admin-date-row");
+    const when = text(d?.date ?? "", 10);
+    when.type = "date";
+    when.min = "2000-01-01";
+    when.max = "2099-12-31";
+    const known = d ? cityNames[d.city] : undefined;
+    const city = text(known?.[0] ?? d?.ru ?? d?.city ?? "");
+    city.setAttribute("list", "adCities");
+    const en = text(d && !known ? d.city : ""), it = text(d && !known ? d.it ?? "" : ""), cc = text(d?.cc ?? "RU", 2);
+    en.dataset.part = "en"; it.dataset.part = "it"; cc.dataset.part = "cc";
+    when.dataset.part = "date"; city.dataset.part = "city";
+    const extra = make("div", "", "admin-city-new");
+    extra.append(field("Город по-английски", en), field("Город по-итальянски", it), field("Код страны (RU, KZ, IT…)", cc));
+    const check = () => { extra.hidden = !city.value.trim() || byRussian.has(city.value.trim().toLowerCase()); };
+    city.addEventListener("input", check);
+    check();
+    const remove = button("Убрать дату", "admin-remove", () => { box.remove(); if (!dates.children.length) dates.append(dateRow()); });
+    box.append(field("Дата", when), field("Город", city), remove, extra);
+    return box;
+  }
+
+  function collect(): TourDate[] | string {
+    const out: TourDate[] = [];
+    for (const box of dates.children) {
+      const value = (part: string) => (box.querySelector(`[data-part="${part}"]`) as HTMLInputElement).value.trim();
+      const date = value("date"), ru = value("city");
+      if (!date && !ru) continue;
+      if (!date || !ru) return "Заполните и дату, и город.";
+      const key = byRussian.get(ru.toLowerCase());
+      if (key) { out.push({ date, city: key }); continue; }
+      const en = value("en") || ru, cc = value("cc").toUpperCase() || "RU";
+      if (!/^[A-Z]{2}$/.test(cc)) return "Код страны: две латинские буквы, например RU или KZ.";
+      out.push({ date, city: en, ru, it: value("it") || en, cc });
+    }
+    return out.length ? out.sort((a, b) => a.date.localeCompare(b.date)) : "Добавьте хотя бы одну дату с городом.";
+  }
+
+  const showPreview = () => {
+    preview.hidden = !photos[photo.value];
+    if (photos[photo.value]) preview.src = photos[photo.value]!;
+  };
+  photo.addEventListener("change", showPreview);
+
+  function open(row?: Row) {
+    editing = row?.id ?? null;
+    form.reset();
+    document.getElementById("adTourHead")!.textContent = row ? "Изменить тур" : "Новый тур";
+    artist.value = row?.artist ?? "safina";
+    for (const lang of ["ru", "en", "it"] as const) titles[lang].value = row?.title[lang] ?? "";
+    // a photo belongs to one card only (BS-R11)
+    const taken = new Set(rows.filter(r => r.id !== editing && !r.deleted_at).map(r => r.photo));
+    const free = Object.keys(photos).filter(f => !taken.has(f));
+    photo.replaceChildren(new Option("Без фото (рисованная обложка)", ""), ...free.map((f, i) => new Option(f === row?.photo ? "Нынешнее фото" : `Свободное фото ${i + 1}`, f)));
+    photo.value = row?.photo ?? "";
+    showPreview();
+    dates.replaceChildren(...(row?.dates.length ? row.dates.map(dateRow) : [dateRow()]));
+    result.textContent = "";
+    form.hidden = false;
+    add.hidden = list.hidden = true;
+    artist.focus({ preventScroll: true });
+    form.scrollIntoView({ block: "start" });
+  }
+  function close() {
+    form.hidden = true;
+    add.hidden = list.hidden = false;
+  }
+
+  const patch = (id: string, body: object) => rest(`tours?id=eq.${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ ...body, updated_at: new Date().toISOString() }) });
+  async function change(row: Row, body: object, done: string) {
+    result.textContent = "Сохраняю…";
+    try {
+      await patch(row.id, body);
+      await load();
+      result.textContent = done;
+      result.focus();
+    } catch { result.textContent = `Не сохранено. ${DOWN}`; }
+  }
+
+  function item(row: Row): HTMLLIElement {
+    const li = make("li", "", "admin-tour");
+    const first = row.dates[0]?.date, last = row.dates.at(-1)?.date;
+    const state = row.deleted_at ? "Удалён" : row.hidden ? "Скрыт" : "На сайте";
+    const about = make("div");
+    about.append(make("strong", `${ARTISTS[row.artist] ?? row.artist} · ${row.year}`), make("span", row.title.ru),
+      make("span", `${first ? `${day(first)} – ${day(last!)}` : "без дат"} · дат: ${row.dates.length} · ${state}`));
+    const actions = make("div", "", "admin-tour-actions");
+    if (row.deleted_at) actions.append(button("Вернуть", "btn btn-dark", () => void change(row, { deleted_at: null }, "Тур возвращён.")));
+    else {
+      const confirm = make("div", "", "admin-confirm");
+      const no = button("Отмена", "btn btn-dark", () => { confirm.hidden = true; actions.hidden = false; remove.focus(); });
+      confirm.hidden = true;
+      confirm.append(make("p", "Убрать тур с сайта? Его можно будет вернуть."),
+        button("Да, удалить", "btn btn-red", () => void change(row, { deleted_at: new Date().toISOString() }, "Тур удалён. Вернуть можно в этом же списке.")), no);
+      const remove = button("Удалить", "admin-remove", () => { confirm.hidden = false; actions.hidden = true; no.focus(); });
+      actions.append(button("Изменить", "btn btn-dark", () => open(row)),
+        button(row.hidden ? "Показать" : "Скрыть", "btn btn-dark", () => void change(row, { hidden: !row.hidden }, row.hidden ? "Тур снова на сайте." : "Тур скрыт с сайта.")), remove);
+      li.append(about, actions, confirm);
+      return li;
+    }
+    li.classList.add("is-deleted");
+    li.append(about, actions);
+    return li;
+  }
+
+  async function load() {
+    const data = await (await rest("tours?select=id,artist,year,title,photo,dates,hidden,deleted_at")).json() as Row[];
+    const latest = (r: Row) => r.dates.at(-1)?.date ?? "";
+    rows = data.sort((a, b) => Number(!!a.deleted_at) - Number(!!b.deleted_at) || latest(b).localeCompare(latest(a)));
+    list.replaceChildren(...rows.map(item));
+  }
+
+  add.addEventListener("click", () => open());
+  document.getElementById("adTourDate")!.addEventListener("click", () => { const row = dateRow(); dates.append(row); row.querySelector("input")!.focus(); });
+  document.getElementById("adTourCancel")!.addEventListener("click", () => { close(); result.textContent = ""; add.focus(); });
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const ru = titles.ru.value.trim();
+    const days = collect();
+    if (!ru) { result.textContent = "Напишите название тура по-русски."; titles.ru.focus(); return; }
+    if (typeof days === "string") { result.textContent = days; return; }
+    const body = { artist: artist.value, year: Number(days[0]!.date.slice(0, 4)), title: { ru, en: titles.en.value.trim() || ru, it: titles.it.value.trim() || titles.en.value.trim() || ru }, photo: photo.value || null, dates: days };
+    result.textContent = "Сохраняю…";
+    try {
+      if (editing) await patch(editing, body);
+      else await rest("tours", { method: "POST", body: JSON.stringify(body) });
+      close();
+      await load();
+      result.textContent = "Сохранено. Обновите сайт, и изменения уже там.";
+      result.focus();
+    } catch { result.textContent = `Не сохранено. ${DOWN}`; }
+  });
+
+  return {
+    async show() {
+      result.textContent = "";
+      try { await load(); } catch { result.textContent = DOWN; }
+    },
+    clear() { rows = []; list.replaceChildren(); close(); result.textContent = ""; }
+  };
+}

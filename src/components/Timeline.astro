@@ -1,29 +1,12 @@
 ---
 import { ui, type Lang } from "../i18n/ui";
-import { chronicle } from "../i18n/chronicle";
+import { timelineHtml, type Tour } from "../lib/tours-view";
 import SectionHead from "./SectionHead.astro";
-interface Tour { id: string; year: number; artist: string; title: { ru: string; en: string; it: string }; dates: { date: string }[] }
 interface Props { lang: Lang; tours: Tour[]; names: Record<string, string> }
 const { lang, tours, names } = Astro.props;
 const t = ui[lang];
-const years = [...new Set(tours.map(x => x.year))].sort((a, b) => b - a);
 ---
 <section class="section timeline" id="timeline" data-reveal>
   <SectionHead lang={lang} title={t.timelineTitle} intro={t.timelineInfo} />
-  <ol class="timeline-grid">
-    {years.map(y => {
-      const list = tours.filter(x => x.year === y);
-      return (
-        <li class="timeline-year">
-          <h3>{y}</h3>
-          {chronicle[y] && <p class="timeline-note">{chronicle[y][lang]}</p>}
-          <ul>
-            {list.map(x => (
-              <li><button type="button" data-tour={x.id}><span>{names[x.artist] ?? x.artist}</span><small>{x.title[lang]}</small></button></li>
-            ))}
-          </ul>
-        </li>
-      );
-    })}
-  </ol>
+  <ol class="timeline-grid" set:html={timelineHtml(lang, tours, names)} />
 </section>

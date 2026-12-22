@@ -11,9 +11,9 @@ const metrics = [
   { value: 50000, suffix: "+", label: t.statAudience }
 ];
 const facts = [
-  { value: stats.countries, label: plural(lang, stats.countries, t.factCountries) },
-  { value: stats.tours, label: plural(lang, stats.tours, t.factTours) },
-  { value: stats.concerts, label: plural(lang, stats.concerts, t.factConcerts) }
+  { key: "countries", value: stats.countries, label: plural(lang, stats.countries, t.factCountries) },
+  { key: "tours", value: stats.tours, label: plural(lang, stats.tours, t.factTours) },
+  { key: "concerts", value: stats.concerts, label: plural(lang, stats.concerts, t.factConcerts) }
 ];
 const fmt = new Intl.NumberFormat(lang === "ru" ? "ru-RU" : lang === "it" ? "it-IT" : "en-GB");
 ---
@@ -31,6 +31,6 @@ const fmt = new Intl.NumberFormat(lang === "ru" ? "ru-RU" : lang === "it" ? "it-
   </div>
   <div class="bento-facts" data-reveal>
     {metrics.map(m => <div class="metric"><strong data-count={m.value} data-suffix={m.suffix}>{fmt.format(m.value)}{m.suffix}</strong><span>{m.label}</span></div>)}
-    {facts.map(f => <div class="metric"><strong data-count={f.value} data-suffix="">{fmt.format(f.value)}</strong><span>{f.label}</span></div>)}
+    {facts.map(f => <div class="metric" data-fact={f.key}><strong data-count={f.value} data-suffix="">{fmt.format(f.value)}</strong><span>{f.label}</span></div>)}
   </div>
 </section>

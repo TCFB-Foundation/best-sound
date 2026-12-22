@@ -5,6 +5,9 @@ export interface SiteData {
   focus: { artists: Record<string, string>; tours: Record<string, string> };
   images: Record<string, string>;
   tourImages: Record<string, string>;
+  photos: import("../lib/tours-view").Photos;
+  dialog: Record<string, string>;
+  names: Record<string, string>;
   ui: { modalArchive: string; modalDates: string; searchEmpty: string; modalRequest: string; modalBio: string; modalSource: string; modalListen: string };
 }
 

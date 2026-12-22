@@ -1,51 +1,12 @@
 ---
-import { Picture } from "astro:assets";
-import { formatDate, mailto, ui, type Lang } from "../i18n/ui";
-import { city, focusOf, type ArtistId } from "../lib/site";
-import { photoOf } from "../lib/photos";
+import { ui, type Lang } from "../i18n/ui";
+import { upcomingHtml, type Photos, type Tour } from "../lib/tours-view";
 import SectionHead from "./SectionHead.astro";
-interface Tour { id: string; artist: ArtistId; photo?: string | undefined; title: { ru: string; en: string; it: string }; dates: { date: string; city: string }[] }
-interface Props { lang: Lang; tours: Tour[]; names: Record<string, string> }
-const { lang, tours, names } = Astro.props;
+interface Props { lang: Lang; tours: Tour[]; names: Record<string, string>; photos: Photos }
+const { lang, tours, names, photos } = Astro.props;
 const t = ui[lang];
 ---
-{tours.length > 0 && (
-  <section class="section upcoming" id="upcoming" data-upcoming data-reveal>
-    <SectionHead lang={lang} title={t.upcomingTitle} intro={t.upcomingInfo} />
-    {tours.map(tour => {
-      const name = names[tour.artist] ?? tour.artist;
-      const first = tour.dates[0]!;
-      return (
-        <article class="upcoming-card" data-upcoming-tour={tour.id}>
-          <div class="upcoming-photo">
-            {tour.photo
-              ? <Picture src={photoOf(tour.photo)} formats={["avif", "webp"]} widths={[480, 800]} sizes="(max-width: 720px) 100vw, 420px" quality={62} alt={name} loading="lazy" style={`object-position:${focusOf(tour.photo)}`} />
-              : <canvas class="art" data-art={tour.id} width="840" height="900" role="img" aria-label={name}></canvas>}
-          </div>
-          <div class="upcoming-body">
-            <div class="eyebrow">{tour.title[lang]}</div>
-            <h3 class="upcoming-artist">{name}</h3>
-            <div class="upcoming-next" data-next>
-              <span class="upcoming-next-label">{t.nextDate}</span>
-              <time class="upcoming-next-date" datetime={first.date} data-next-date>{formatDate(lang, first.date, { day: "numeric", month: "long", year: "numeric" })}</time>
-              <span class="upcoming-next-city" data-next-city>{city(lang, first.city)}</span>
-            </div>
-            <ol class="upcoming-dates" aria-label={t.allDates}>
-              {tour.dates.map(d => {
-                const label = formatDate(lang, d.date, { day: "numeric", month: "short", weekday: "short" });
-                const place = city(lang, d.city);
-                return (
-                  <li data-date={d.date}>
-                    <time datetime={d.date}>{label}</time>
-                    <span class="upcoming-city">{place}</span>
-                    <a class="upcoming-ask" href={mailto(`${name} — ${place}, ${formatDate(lang, d.date, { day: "2-digit", month: "2-digit", year: "numeric" })}`)}><span class="upcoming-ask-text">{t.ticketsInfo}</span> <span aria-hidden="true">↗</span></a>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
-        </article>
-      );
-    })}
-  </section>
-)}
+<section class="section upcoming" id="upcoming" data-upcoming data-reveal hidden={tours.length === 0}>
+  <SectionHead lang={lang} title={t.upcomingTitle} intro={t.upcomingInfo} />
+  <div class="upcoming-list" data-upcoming-list set:html={upcomingHtml(lang, tours, names, photos)} />
+</section>

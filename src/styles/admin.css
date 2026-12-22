@@ -101,3 +101,23 @@
   .admin-actions:has(.btn:disabled) { display: none; }
   .admin-actions .btn { min-height: 48px; }
 }
+
+/* BS-R41: the tour editor. */
+.admin .admin-off { display: none; }
+#adShows { display: grid; gap: 14px; justify-items: start; }
+#adShows > ul { justify-self: stretch; }
+.admin-tour-form { width: 100%; max-width: 640px; margin: 0; }
+.admin-tour-form label { display: grid; gap: 6px; }
+.admin-preview { width: 160px; height: 110px; object-fit: cover; border-radius: 10px; }
+.admin-date-list { display: grid; gap: 12px; }
+.admin-date-row { display: grid; grid-template-columns: minmax(0, 170px) minmax(0, 1fr); gap: 10px; min-width: 0; margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.admin-date-row .admin-remove { grid-column: 1 / -1; justify-self: start; }
+.admin-city-new { grid-column: 1 / -1; display: grid; gap: 10px; }
+.admin-tour { display: grid; gap: 12px; min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #101114; }
+.admin-tour > div:first-child { display: grid; gap: 4px; overflow-wrap: anywhere; }
+.admin-tour span { color: #a7a8b1; font-size: 14px; }
+.admin-tour.is-deleted { opacity: .6; }
+.admin-tour-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-tour .admin-confirm p { margin: 0 0 10px; }
+.admin-tour .admin-confirm .btn { margin: 0 8px 8px 0; }
+@media (max-width: 480px) { .admin-date-row { grid-template-columns: minmax(0, 1fr); } }

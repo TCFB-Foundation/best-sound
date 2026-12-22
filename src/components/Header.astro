@@ -12,7 +12,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
   <div class="container nav-inner">
     <Brand href={base + pathOf[lang]} />
     <nav class="nav-links" id="navLinks" aria-label={t.menu}>
-      {hasUpcoming && <a href="#upcoming" data-upcoming-link>{t.navUpcoming}</a>}
+      <a href="#upcoming" data-upcoming-link hidden={!hasUpcoming}>{t.navUpcoming}</a>
       <a href="#artists">{t.navArtists}</a>
       <a href="#gallery">{t.navGallery}</a>
       <a href="#concerts">{t.navArchive}</a>

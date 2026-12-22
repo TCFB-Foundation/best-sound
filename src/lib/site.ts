@@ -1,7 +1,7 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 import type { ImageMetadata } from "astro";
-import { cityNames, countryOf } from "../i18n/cities";
-import { cityCount, formatDate, langIndex, type Lang } from "../i18n/ui";
+import type { Lang } from "../i18n/ui";
+import { clientTours, summarize, type Tour } from "./tours-view";
 
 import { assertUniquePhotos, photoOf } from "./photos";
 import heroDesktop from "../assets/photos/hero-safina-microphone.jpg";
@@ -71,28 +71,16 @@ export const gallery: GalleryItem[] = [
   { artist: "turner", file: "gallery-crowd.jpg", focus: "50% 60%", span: "" }
 ];
 
-export function city(lang: Lang, name: string): string {
-  return cityNames[name]?.[langIndex[lang]] ?? name;
-}
-
 export function today(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
 export async function loadSite(lang: Lang) {
   const artists = (await getCollection("artists")).map(a => ({ id: a.id as ArtistId, ...a.data })).sort((x, y) => x.order - y.order);
-  const tours = (await getCollection("tours")).map(t => ({ id: t.id, ...t.data }));
-  const now = today();
-  const lastDate = (t: (typeof tours)[number]) => t.dates[t.dates.length - 1]!.date;
-  // Upcoming: tours that still have dates today or later (client re-checks with the visitor's clock).
-  const upcoming = tours
-    .filter(t => lastDate(t) >= now)
-    .map(t => ({ ...t, dates: t.dates.filter(d => d.date >= now) }))
-    .sort((a, b) => a.dates[0]!.date.localeCompare(b.dates[0]!.date));
-  // Archive: finished tours, newest first. A tour moves here on the next build after its last date.
-  const archive = tours.filter(t => lastDate(t) < now).sort((a, b) => lastDate(b).localeCompare(lastDate(a)));
+  const source: Tour[] = (await getCollection("tours")).map(t => ({ id: t.id, ...t.data }));
+  // The browser re-checks the dates and, when it can, reads the current tours from the database (BS-R41).
+  const { tours, upcoming, archive, places, stats } = summarize(source, today());
 
-  // Data for client-side search and dialogs (localized, small).
   // BS-R11: every card has its own file; the build fails on a repeat.
   assertUniquePhotos([
     ...artists.map(a => ({ where: `artist ${a.id}`, file: artistFile[a.id] })),
@@ -102,29 +90,15 @@ export async function loadSite(lang: Lang) {
     ...gallery.map(g => ({ where: `gallery ${g.file}`, file: g.file })),
     { where: "about", file: "safina-bow.jpg" }
   ]);
-  const stats = {
-    tours: tours.length,
-    concerts: tours.reduce((n, t) => n + t.dates.length, 0),
-    cities: new Set(tours.flatMap(t => t.dates.map(d => d.city))).size,
-    countries: new Set(tours.flatMap(t => t.dates.map(d => countryOf(d.city)))).size
-  };
-  const cities = [...new Set(tours.flatMap(t => t.dates.map(d => d.city)))].sort((a, b) => a.localeCompare(b));
 
   const clientData = {
     lang,
     focus: {
       artists: Object.fromEntries(artists.map(a => [a.id, artistFocus[a.id]])),
-      tours: Object.fromEntries(tours.filter(t => t.photo).map(t => [t.id, focusOf(t.photo)]))
+      tours: Object.fromEntries(tours.filter(t => t.photo).map(t => [t.id, focusOf(t.photo!)]))
     },
     artists: artists.map(a => ({ id: a.id, name: a.name, genre: a.genre[lang], description: a.description[lang], bio: a.bio[lang], listen: a.listen.map(l => ({ title: l.title, note: l.note[lang] })), sources: a.sources })),
-    tours: [...upcoming, ...archive].map(t => ({
-      id: t.id,
-      artist: t.artist,
-      year: t.year,
-      title: t.title[lang],
-      count: cityCount(lang, t.dates.length),
-      dates: t.dates.map(d => ({ date: d.date, label: formatDate(lang, d.date), city: city(lang, d.city), cityAll: (cityNames[d.city] ?? [d.city]).join(" ") }))
-    }))
+    tours: clientTours(lang, [...upcoming, ...archive])
   };
-  return { artists, upcoming, archive, clientData, stats, cities, tours };
+  return { artists, upcoming, archive, clientData, stats, places, tours };
 }
