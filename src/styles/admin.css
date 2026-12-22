@@ -16,7 +16,6 @@
 .admin :is(input, select, textarea, button, a):focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 
 .admin-field { display: grid; gap: 12px; }
-.admin-settings { max-width: 640px; }
 .admin-people { display: grid; margin: 0; padding: 0; list-style: none; }
 .admin-person { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; min-height: 60px; padding: 8px 0; border-top: 1px solid var(--line); }
 .admin-person div:first-child { display: grid; gap: 2px; }
@@ -37,10 +36,6 @@
 
 .admin-tools { display: grid; gap: 6px; margin-bottom: 14px; }
 .admin-tools label { display: grid; gap: 6px; }
-.admin-tools summary { display: flex; align-items: center; min-height: 48px; color: #c3c5cc; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; list-style: none; }
-.admin-tools details { display: grid; }
-.admin-tools details[open] { padding-bottom: 12px; }
-.admin-tools details .btn { margin-top: 12px; }
 .admin .btn:disabled { opacity: .45; cursor: default; transform: none; }
 
 .admin-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); align-items: start; }
@@ -60,8 +55,6 @@
 .admin-reply { display: flex; flex-wrap: wrap; gap: 8px; }
 .admin-reply a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; }
 .admin-reply a:hover { background: rgba(255, 255, 255, .06); }
-.admin-actions { display: flex; gap: 12px; }
-.admin-actions .btn { flex: 1; }
 .admin-quote { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: #a7a8b1; }
 .admin-remove { min-height: 44px; padding: 8px 12px; border: 0; background: none; color: #a7a8b1; font: inherit; font-size: 14px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .admin-remove:hover { color: #ff6b72; }
@@ -80,7 +73,6 @@
   .admin-reply { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
   .admin-reply a { justify-content: center; min-height: 48px; padding: 8px; border-radius: 12px; background: #1b1c21; font-weight: 700; }
   .admin-card > label { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; }
-  .admin-actions .btn { min-height: 48px; }
 }
 
 /* BS-R41: the tour editor. */

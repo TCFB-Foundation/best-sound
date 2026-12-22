@@ -13,6 +13,8 @@ interface Options {
   changed(): void;
   /** No photo at all is allowed here. */
   empty?: boolean;
+  /** Words of a single photo: to add, to replace, to take away. */
+  words?: [string, string, string];
   /** One more control under a photo. */
   extra?(shot: Shot): HTMLElement | null;
 }
@@ -50,7 +52,7 @@ async function prepare(file: File, folder: string): Promise<Shot | string> {
   } catch { return `«${file.name}» не открывается как снимок.`; }
 }
 
-export function photoEditor({ list, picker, shots: built, tell, changed, empty, extra }: Options) {
+export function photoEditor({ list, picker, shots: built, tell, changed, empty, extra, words = ["Загрузить своё фото", "Заменить своим фото", "Убрать"] }: Options) {
   let shots: Shot[] = [], folder = "", max = 0, visit = 0;
 
   function item(shot: Shot, index: number): HTMLLIElement {
@@ -88,7 +90,7 @@ export function photoEditor({ list, picker, shots: built, tell, changed, empty, 
     mark();
     const actions = make("div", "", "admin-tour-actions");
     if (max > 1) actions.append(index ? button("Сделать главным", "admin-remove", () => { shots = [shot, ...shots.filter(s => s !== shot)]; redraw(); }) : make("span", "Главное фото"));
-    if (shots.length > 1 || empty) actions.append(button("Убрать", "admin-remove", () => { shots = shots.filter(s => s !== shot); redraw(); }));
+    if (shots.length > 1 || empty) actions.append(button(max > 1 ? "Убрать" : words[2], "admin-remove", () => { shots = shots.filter(s => s !== shot); redraw(); }));
     const more = extra?.(shot);
     li.append(face, actions, ...(more ? [more] : []));
     return li;
@@ -98,7 +100,7 @@ export function photoEditor({ list, picker, shots: built, tell, changed, empty, 
     picker.disabled = max > 1 && shots.length >= max; // a single photo is replaced
     picker.multiple = max > 1;
     picker.parentElement!.hidden = picker.disabled;
-    picker.parentElement!.firstChild!.textContent = max > 1 ? "Добавить фото" : shots.length ? "Заменить своим фото" : "Загрузить своё фото";
+    picker.parentElement!.firstChild!.textContent = max > 1 ? "Добавить фото" : words[shots.length ? 1 : 0]!;
   }
   const redraw = () => { draw(); changed(); };
 

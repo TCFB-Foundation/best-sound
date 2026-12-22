@@ -6,6 +6,7 @@ import { photoUrl } from "../lib/artists-view";
 import { artistFaces, artistOptions, isAway, loadNames, nameOf } from "./admin-names";
 import { guard, leave } from "./admin-guard";
 import { photoEditor } from "./admin-photos";
+import { drawStill } from "./generative";
 import type { Preview } from "./admin-preview";
 
 type Row = Tour & { hidden: boolean; deleted_at: string | null };
@@ -34,7 +35,7 @@ export function initTours(api: Api, preview: Preview) {
   const list = byId("cabTours"), who = byId("cabTourWho"), head = byId("cabTourHead"), next = byId("cabTourNext"), prev = byId("cabTourPrev");
   const toStep = [...byId("cabTourSteps").querySelectorAll("button")];
   /** BS-R72: one question on the screen. A new concert goes step by step, a saved one opens on any step. */
-  const QUESTIONS = ["Кто выступает?", "Когда и где?", "Какое фото поставить?", "Проверьте"];
+  const QUESTIONS = ["Кто выступает?", "Когда и где?", "Какую обложку поставить?", "Проверьте"];
   let step = 1, reached = 1;
   const form = document.getElementById("cabTour") as HTMLFormElement;
   const add = document.getElementById("cabTourAdd") as HTMLButtonElement;
@@ -47,8 +48,9 @@ export function initTours(api: Api, preview: Preview) {
   const choices = document.getElementById("cabTourShots") as HTMLElement, choiceBox = document.getElementById("cabTourReady") as HTMLDetailsElement;
   const photo = photoEditor({
     list: document.getElementById("cabTourPhotos") as HTMLUListElement, picker: document.getElementById("cabTourFile") as HTMLInputElement,
-    shots: ready, empty: true, tell: words => { result.textContent = words; }, changed: () => { hint(); show(); }
+    shots: ready, empty: true, words: ["Загрузить свою обложку", "Заменить своей обложкой", "Вернуть рисунок сайта"], tell: words => { result.textContent = words; }, changed: () => { hint(); show(); }
   });
+  const drawn = byId<HTMLCanvasElement>("cabTourDrawn");
   const setPhoto = (src?: string | null, focus?: string | null) => photo.set(src ? [{ src, focus: focus ?? faces[src] ?? "50% 30%" }] : [], { folder: "tours", max: 1 });
   /** The photo as two columns of the table; a point that is the same as in the build is left to the build. */
   const chosen = () => {
@@ -57,8 +59,10 @@ export function initTours(api: Api, preview: Preview) {
   };
   const state = () => formState(form) + JSON.stringify(photo.photos());
   function hint() {
-    document.getElementById("cabTourPhotoHint")!.textContent = photo.photos().length
-      ? "Коснитесь лица на снимке, чтобы сайт его не обрезал." : "Сейчас фото нет: сайт сам рисует обложку.";
+    const own = photo.photos().length > 0;
+    byId("cabTourPhotoHint").textContent = own ? "Коснитесь лица на снимке, чтобы сайт его не обрезал."
+      : "Сейчас стоит рисунок сайта. Можно оставить его или поставить свою обложку.";
+    drawn.hidden = own;
   }
   let rows: Row[] = [];
   let editing: string | null = null;
@@ -172,8 +176,10 @@ export function initTours(api: Api, preview: Preview) {
     }));
   }
 
-  function open(row?: Row) {
+  function open(row?: Row, at = 1) {
     editing = row?.id ?? null;
+    drawn.dataset.art = editing ?? "new";
+    drawStill(drawn);
     form.reset();
     byId("cabTourKind").textContent = row ? `${nameOf(row.artist)} · ${row.title.ru}` : "Новый концерт";
     byId("cabTourSteps").classList.toggle("is-free", !!row);
@@ -202,7 +208,7 @@ export function initTours(api: Api, preview: Preview) {
     add.hidden = list.hidden = true;
     formOpened();
     reached = 1;
-    goStep(1);
+    goStep(at);
   }
   function close() {
     if (!form.hidden) { preview.update({ tours: visible() }); formClosed(); }
@@ -228,13 +234,20 @@ export function initTours(api: Api, preview: Preview) {
     const first = row.dates[0]?.date, last = row.dates.at(-1)?.date;
     const state = row.deleted_at ? "Удалён" : row.hidden ? "Скрыт"
       : isAway(row.artist) ? "Артист убран с сайта: видны только прошедшие концерты" : "На сайте";
-    const about = make("div"), img = make(row.photo ? "img" : "i", "", "admin-artist-photo");
+    const about = make("div"), img = make(row.photo ? "img" : "canvas", "", "admin-artist-photo");
     if (img instanceof HTMLImageElement) {
       img.src = photoUrl(row.photo!, ready);
       img.alt = "";
       img.loading = "lazy";
       img.style.objectPosition = row.focus ?? faces[row.photo!] ?? "50% 30%";
+    } else {
+      [img.width, img.height] = [300, 216];
+      img.dataset.art = row.id;
+      drawStill(img);
     }
+    const cover = button("", "cab-cover-pick", () => open(row, 3));
+    cover.setAttribute("aria-label", `Сменить обложку: ${row.title.ru}`);
+    cover.append(img, make("b", "Сменить обложку"));
     about.append(make("strong", `${nameOf(row.artist)} · ${row.year}`), make("span", row.title.ru),
       make("span", `${first ? `${day(first)} – ${day(last!)}` : "без дат"} · дат: ${row.dates.length}`), make("span", state, "admin-badge"));
     const actions = make("div", "", "admin-tour-actions");
@@ -248,7 +261,7 @@ export function initTours(api: Api, preview: Preview) {
       const remove = button("Удалить", "admin-remove", () => { confirm.hidden = false; actions.hidden = true; no.focus(); });
       actions.append(button("Изменить", "btn btn-dark", () => open(row)),
         button(row.hidden ? "Показать" : "Скрыть", "btn btn-dark", () => void change(row, { hidden: !row.hidden }, row.hidden ? "Концерт снова на сайте." : "Концерт скрыт с сайта.")), remove);
-      li.append(img, about, actions, confirm);
+      li.append(cover, about, actions, confirm);
       return li;
     }
     li.classList.add("is-deleted");

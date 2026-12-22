@@ -68,7 +68,11 @@
 .cab-row p { margin: 0; line-height: 1.45; }
 .cab-row span:not(.admin-badge) { color: #c3c5cc; font-size: 17px; }
 .cab-row.admin-tour { grid-template-columns: 150px minmax(0, 1fr) auto; }
-.cab-row.admin-tour .admin-artist-photo { width: 150px; height: 108px; border-radius: 10px; background: repeating-radial-gradient(circle, #2a0a10 0 12px, #7a121c 13px 14px); }
+.cab-row.admin-tour .admin-artist-photo { width: 150px; height: 108px; border-radius: 10px; }
+.cab-cover-pick { align-self: start; padding: 0; border: 0; border-radius: 10px; background: #2b2d34; color: #f8f8fa; font: inherit; overflow: hidden; cursor: pointer; }
+.cab-cover-pick .admin-artist-photo { display: block; border-radius: 0 !important; }
+.cab-cover-pick b { display: block; padding: 8px 4px; font-size: 15px; font-weight: 600; line-height: 1.25; }
+.cab-cover-pick:hover { background: #44464f; }
 .cab-row.admin-tour .admin-tour-actions { justify-content: flex-end; max-width: 330px; }
 .cab-row .admin-confirm { grid-column: 1 / -1; }
 .cab .admin-badge { --tone: #7fd8a0; justify-self: start; margin-top: 4px; font-size: 15px !important; color: var(--tone) !important; }
@@ -89,6 +93,52 @@
 #cabOne .admin-result { font-size: 17px; }
 #cabOne .admin-remove { justify-self: start; padding-left: 0; }
 #cabOne .admin-confirm p { font-size: 17px; }
+
+#cabOne h3 { margin: 6px 0 -8px; font-size: 18px; }
+#cabOne .admin-card > label { grid-template-columns: minmax(0, 1fr); }
+#cabOne textarea { min-height: 120px; font-size: 18px; }
+.cab-status { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.cab-status button { --tone: #ff8f99; min-height: 76px; padding: 12px 14px; border: 2px solid #44464f; border-radius: 14px; background: none; color: #f8f8fa; font: inherit; font-size: 19px; font-weight: 700; text-align: left; cursor: pointer; }
+.cab-status [data-set="in_progress"] { --tone: #f0b64a; }
+.cab-status [data-set="closed"] { --tone: #7fd8a0; }
+.cab-status small { display: block; margin-top: 3px; color: #c3c5cc; font-size: 15px; font-weight: 400; line-height: 1.3; }
+.cab-status button:hover { border-color: var(--tone); }
+.cab-status [aria-pressed="true"] { border-color: var(--tone); background: color-mix(in srgb, var(--tone) 16%, transparent); }
+.cab-status [aria-pressed="true"]::before { content: "✓ "; color: var(--tone); }
+
+/* The one button for the order and the table, on the right of the title. */
+.cab svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.cab-more { position: relative; }
+.cab-more > summary { display: inline-flex; align-items: center; justify-content: center; gap: 12px; list-style: none; cursor: pointer; }
+.cab-more > summary::-webkit-details-marker { display: none; }
+.cab-more > summary::after { content: ""; width: 9px; height: 9px; margin: -5px 0 0 2px; border: solid; border-width: 0 2.5px 2.5px 0; rotate: 45deg; }
+.cab-more[open] > summary::after { margin-top: 5px; rotate: 225deg; }
+.cab-more > div { position: absolute; top: calc(100% + 10px); right: 0; z-index: 15; display: grid; gap: 14px; width: 370px; padding: 20px; border: 1px solid #44464f; border-radius: 18px; background: #1b1d22; box-shadow: 0 18px 50px rgba(0, 0, 0, .55); }
+.cab-more fieldset { margin: 0; padding: 0; border: 0; }
+.cab-more legend { padding: 0 0 6px; color: #c3c5cc; font-size: 16px; }
+.cab-more label { display: flex; align-items: center; gap: 14px; min-height: 50px; color: #f8f8fa; font-size: 18px !important; font-weight: 500; cursor: pointer; }
+.cab-more input { width: 24px; min-height: 24px; margin: 0; padding: 0; accent-color: var(--red); }
+.cab-more .btn-red { gap: 12px; }
+.cab-more small { color: #c3c5cc; font-size: 15px; line-height: 1.4; }
+
+/* BS-R75: my password and the access of other people never look alike. */
+.cab-settings { display: grid; gap: 28px; max-width: 760px; }
+.cab-part { display: grid; gap: 14px; justify-items: start; padding: clamp(18px, 3vw, 28px); border: 1px solid var(--line); border-radius: 18px; background: #1b1d22; }
+.cab-part > * { max-width: 100%; }
+.cab-part :is(h2, h3, p) { margin: 0; }
+.cab-part h2 { display: flex; align-items: center; gap: 12px; font-size: 24px; line-height: 1.25; }
+.cab-part h3 { font-size: 19px; }
+.cab-part p { color: #c3c5cc; line-height: 1.5; overflow-wrap: anywhere; }
+.cab-part .btn { gap: 12px; }
+.cab-danger { border: 2px solid #c93643; background: #1e1215; }
+.cab-danger h2 { color: #ff8f99; }
+.cab-danger :is(.admin-people, #cabInvite) { width: 100%; }
+.cab-danger .admin-person { border-color: #54262c; }
+.cab-danger .admin-person span { font-size: 16px; }
+.cab-danger #cabInvite { gap: 10px; padding-top: 20px; border-color: #54262c; }
+.cab-danger .admin-person > .admin-remove { min-height: 48px; padding: 8px 18px; border: 2px solid #c93643; border-radius: 12px; color: #ff8f99; font-weight: 700; text-decoration: none; }
+.cab-danger .admin-person > .admin-remove:hover { background: #c93643; color: #fff; }
+.cab-danger .admin-confirm p { font-size: 17px; }
 
 /* Parts of the site as pictures. */
 #cabOnSite { margin-bottom: 18px; }
@@ -119,6 +169,16 @@
 .cab-face[aria-pressed="true"] { border-color: var(--red); }
 .cab-face img { display: block; width: 100%; height: 130px; margin-bottom: 10px; object-fit: cover; }
 
+/* BS-R72: the cover now, and one large place for one's own. */
+.cab-cover { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.cab-cover canvas { display: block; width: 100%; height: auto; border-radius: 16px; }
+.cab-cover canvas[hidden] { display: none; }
+.cab-cover .admin-photos { grid-template-columns: minmax(0, 1fr) !important; }
+.cab .admin .cab-drop:not([hidden]) { flex-direction: column; gap: 6px; padding: 18px; border: 2px dashed #ff8f99; border-radius: 16px; background: #1b1d22; max-height: 300px; font-size: 20px; text-align: center; }
+.cab-drop:hover { background: #2b2d34 !important; }
+.cab-drop small { color: #c3c5cc; }
+.cab-drop svg { order: -1; width: 44px; height: 44px; color: #ff8f99; }
+
 /* The site stands beside the form, or under it. */
 .admin-work { grid-template-columns: minmax(0, 1fr) !important; }
 .admin-preview-box { order: 2; }
@@ -134,7 +194,14 @@
 }
 @media (max-width: 720px) {
   .cab .admin-top { align-items: start; margin-bottom: 16px; }
-  .cab #cabReload { padding-inline: 14px; font-size: 16px; }
+  .cab-in .cab .admin-top:has(#cabMore:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+  .cab-more > summary { width: 100%; padding-inline: 10px; font-size: 16px; white-space: normal; }
+  .cab-more > div { position: static; grid-template-columns: minmax(0, 1fr); width: auto; margin-top: 10px; }
+  .cab-more .btn-red { padding-inline: 8px; font-size: 17px; white-space: normal; }
+  .cab-status { grid-template-columns: minmax(0, 1fr); }
+  .cab-cover { grid-template-columns: minmax(0, 1fr); }
+  .cab .cab-drop { min-height: 150px; }
+  .cab-danger .admin-invite { grid-template-columns: minmax(0, 1fr); }
   .cab-news .btn, .cab-row > .btn, #cabTourAdd, #cabArtistAdd { width: 100%; }
   .cab-do > * { min-height: 96px; padding: 14px 16px; }
   .cab-row { grid-template-columns: minmax(0, 1fr); }
@@ -143,5 +210,7 @@
   .cab-row.admin-tour .admin-tour-actions { grid-column: 1 / -1; justify-content: flex-start; max-width: none; }
   .cab .admin-filters { margin-inline: -18px; padding-inline: 18px; }
   .cab-steps button { font-size: 14px; }
-  #cabOne .admin-reply { grid-auto-flow: row; }
+  #cabOne .admin-reply { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #cabOne .admin-reply a:first-child { grid-column: 1 / -1; }
+  .cab-cover canvas { height: 130px; object-fit: cover; }
 }
