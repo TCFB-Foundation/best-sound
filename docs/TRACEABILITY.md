@@ -73,5 +73,8 @@
 | BS-R53 | SC-BS-01 | UC-BS-01 | TC-BS-78 | `src/components/Hero.astro`, `src/styles/v23.css` |
 | BS-R54 | SC-BS-29 | UC-BS-18, UC-BS-22 | TC-BS-79 | `src/scripts/admin.ts`, `src/styles/admin.css` |
 | BS-R55 | SC-BS-06 | UC-BS-07 | TC-BS-80, TC-BS-81 | `src/scripts/stage-light.ts`, `src/lib/site.ts` |
+| BS-R56 | SC-BS-20 | UC-BS-17 | TC-BS-82, TC-BS-83 | `supabase/functions/verify-request/`, `src/scripts/request.ts` |
+| BS-R57 | SC-BS-30 | UC-BS-26 | TC-BS-84 | `src/components/ConcertDialog.astro`, `src/scripts/concert.ts` |
+| BS-R58 | SC-BS-20 | UC-BS-17 | TC-BS-85 | `src/styles/v23.css`, `src/components/RequestForm.astro` |
 | BS-NF10 | SC-BS-20, SC-BS-21 | — | TC-BS-55, TC-BS-62 | все этапы |
 | BS-NF11 | SC-BS-20 | UC-BS-17 | TC-BS-63 | `src/scripts/request.ts` (сообщение и почта агентства), данные сайта из JSON при сборке |

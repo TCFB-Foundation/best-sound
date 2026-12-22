@@ -123,3 +123,18 @@ html[data-motion="off"] .cta-bar { transition: none; }
 }
 /* Short phones: the text starts higher, so the sound button does not land on the hero buttons. */
 @media (max-width: 720px) and (max-height: 700px) { .hero .hero-content { padding-top: calc(var(--photo) * .64 + 36px); } }
+
+/* BS-R58: own arrow in the lists, as far from the edge as the calendar icon of the date field. */
+.request-form .field select {
+  appearance: none; padding-right: 40px; text-overflow: ellipsis;
+  background: #18191d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center / 16px;
+}
+
+/* BS-R57: concert clip over the page. */
+.concert { width: min(960px, calc(100% - 28px)); overflow: hidden auto; }
+.concert video { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 62svh; background: #000; object-fit: contain; }
+.concert-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; padding: 18px 22px 20px; }
+.concert-foot h2 { margin: 4px 0 0; font-size: clamp(20px, 2.4vw, 28px); letter-spacing: -.03em; }
+.concert-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.concert-actions .btn { min-height: 46px; }
+@media (max-width: 560px) { .concert-actions { width: 100%; } .concert-actions .btn { flex: 1 1 auto; justify-content: center; } }
