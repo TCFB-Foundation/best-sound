@@ -79,5 +79,6 @@
 | BS-R59 | SC-BS-31 | UC-BS-27 | TC-BS-86, TC-BS-87 | `src/pages/admin.astro`, `src/scripts/admin.ts`, `supabase/migrations/20261222_004_admin_password.sql` |
 | BS-R60 | SC-BS-32 | UC-BS-28 | TC-BS-88 | `src/pages/admin.astro`, `src/scripts/admin.ts` |
 | BS-R61 | SC-BS-33 | UC-BS-29 | TC-BS-89, TC-BS-90 | `src/scripts/admin-people.ts`, `src/pages/admin.astro`, `supabase/migrations/20261222_005_admin_people.sql` |
+| BS-R62 | SC-BS-32 | UC-BS-28 | TC-BS-91, TC-BS-92 | `supabase/templates/admin-link.html`, `public/assets/mail/envelope.jpg` |
 | BS-NF10 | SC-BS-20, SC-BS-21 | — | TC-BS-55, TC-BS-62 | все этапы |
 | BS-NF11 | SC-BS-20 | UC-BS-17 | TC-BS-63 | `src/scripts/request.ts` (сообщение и почта агентства), данные сайта из JSON при сборке |
