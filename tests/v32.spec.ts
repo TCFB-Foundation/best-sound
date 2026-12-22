@@ -106,17 +106,19 @@ test("TC-BS-78 the face is not cut", async ({ page }, info) => {
   for (const [width, height] of sizes as [number, number][]) {
     await page.setViewportSize({ width, height });
     await page.goto("./");
+    await page.waitForFunction(() => document.querySelector<HTMLImageElement>("#heroSlides picture img")!.naturalWidth > 0);
     const m = await page.evaluate(() => {
       const img = document.querySelector<HTMLImageElement>("#heroSlides picture img")!;
       const box = img.getBoundingClientRect(), css = getComputedStyle(img);
       const [px, py] = css.objectPosition.split(" ").map(v => parseFloat(v) / 100) as [number, number];
-      const scale = Math.max(box.width / 2400, box.height / 1350);
-      const x = (v: number) => box.left + (box.width - 2400 * scale) * px + v * scale, y = (v: number) => box.top + (box.height - 1350 * scale) * py + v * scale;
-      // The profile in the 2400x1350 photo: from the ear to the nose, from the hair to the chin.
+      const W = img.naturalWidth, H = img.naturalHeight, scale = Math.max(box.width / W, box.height / H);
+      const x = (v: number) => box.left + (box.width - W * scale) * px + v * W * scale, y = (v: number) => box.top + (box.height - H * scale) * py + v * H * scale;
+      // The head as shares of the photo: centre and radii.
+      const [fx, fy, rx, ry] = img.dataset.face!.split(" ").map(Number) as [number, number, number, number];
       // Letters only: the lines of the title are blocks wider than their text.
       const title: DOMRect[] = [], walk = document.createTreeWalker(document.querySelector(".hero h1")!, NodeFilter.SHOW_TEXT);
       while (walk.nextNode()) { const range = document.createRange(); range.selectNodeContents(walk.currentNode); title.push(...range.getClientRects()); }
-      const face = { left: x(1230), right: x(1630), top: y(310), bottom: y(1000) };
+      const face = { left: x(fx - rx), right: x(fx + rx), top: y(fy - ry), bottom: y(fy + ry) };
       return { face, frame: { left: box.left, right: box.right, bottom: box.bottom }, covered: title.some(t => t.left < face.right && t.right > face.left && t.top < face.bottom - 12 && t.bottom > face.top) };
     });
     const at = `${width}x${height}`;

@@ -4,11 +4,16 @@ import { cityNames, countryOf } from "../i18n/cities";
 import { cityCount, formatDate, langIndex, type Lang } from "../i18n/ui";
 
 import { assertUniquePhotos, photoOf } from "./photos";
-import heroDesktop from "../assets/photos/hero-safina-piano.jpg";
+import heroDesktop from "../assets/photos/hero-safina-microphone.jpg";
 
 export type ArtistId = CollectionEntry<"tours">["data"]["artist"];
 
 export const photos = { heroDesktop, about: photoOf("safina-bow.jpg") };
+/** BS-R55: the head on the first hero photo, "x y rx ry" as shares of the file. Stage light passes behind it. */
+export const heroFace = "0.605 0.25 0.092 0.175";
+/** Widths of the first hero photo for srcset and the preload link; `sizes` follow the boxes in v23.css. */
+export const heroWidths = [800, 1280, 1600];
+export const heroSizes = { desktop: "(min-width: 1720px) 70vw, 1210px", phone: "600px" };
 /** Artist card photos. Each file is used by one card only (BS-R11). */
 export const artistFile: Record<ArtistId, string> = { safina: "safina-card.jpg", turner: "turner-card.jpg", paciotti: "paciotti-card.jpg" };
 export const artistPhoto: Record<ArtistId, ImageMetadata> = {
@@ -60,7 +65,7 @@ export const gallery: GalleryItem[] = [
   { artist: "safina", file: "gallery-safina-portrait.jpg", focus: "50% 32%", span: "tall" },
   { artist: "safina", file: "gallery-safina-band.jpg", focus: "32% 28%", span: "" },
   { artist: "safina", file: "gallery-safina-star.jpg", focus: "74% 25%", span: "" },
-  { artist: "safina", file: "gallery-safina-microphone.jpg", focus: "60% 20%", span: "" },
+  { artist: "safina", file: "gallery-safina-piano.jpg", focus: "57% 42%", span: "" },
   { artist: "safina", file: "gallery-strings.jpg", focus: "50% 55%", span: "" },
   { artist: "safina", file: "gallery-orchestra-group.jpg", focus: "50% 40%", span: "" },
   { artist: "turner", file: "gallery-crowd.jpg", focus: "50% 60%", span: "" }
