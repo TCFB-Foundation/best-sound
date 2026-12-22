@@ -9,6 +9,8 @@ import heroDesktop from "../assets/photos/hero-safina-piano.jpg";
 export type ArtistId = CollectionEntry<"tours">["data"]["artist"];
 
 export const photos = { heroDesktop, about: photoOf("safina-bow.jpg") };
+/** BS-R55: the head on the first hero photo, "x y rx ry" as shares of the file. Stage light passes behind it. */
+export const heroFace = "0.571 0.47 0.115 0.255";
 /** Artist card photos. Each file is used by one card only (BS-R11). */
 export const artistFile: Record<ArtistId, string> = { safina: "safina-card.jpg", turner: "turner-card.jpg", paciotti: "paciotti-card.jpg" };
 export const artistPhoto: Record<ArtistId, ImageMetadata> = {

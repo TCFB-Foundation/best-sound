@@ -1,7 +1,7 @@
 ---
 import { getImage, Picture } from "astro:assets";
 import { ui, type Lang } from "../i18n/ui";
-import { heroSlides, photos } from "../lib/site";
+import { heroFace, heroSlides, photos } from "../lib/site";
 import { photoOf } from "../lib/photos";
 import Icon from "./Icon.astro";
 interface Props { lang: Lang; genre: string; upcomingTourId?: string | undefined }
@@ -21,7 +21,7 @@ const fallback = await getImage({ src: photos.heroDesktop, format: "jpg", width:
       <source media="(max-width: 720px)" type="image/webp" srcset={mobileWebp.srcSet.attribute} sizes="711px" />
       <source type="image/avif" srcset={deskAvif.srcSet.attribute} sizes="100vw" />
       <source type="image/webp" srcset={deskWebp.srcSet.attribute} sizes="100vw" />
-      <img class="slide is-current" src={fallback.src} width={fallback.attributes.width} height={fallback.attributes.height} alt="Alessandro Safina" fetchpriority="high" decoding="async" />
+      <img class="slide is-current" src={fallback.src} width={fallback.attributes.width} height={fallback.attributes.height} alt="Alessandro Safina" data-face={heroFace} fetchpriority="high" decoding="async" />
     </picture>
     {heroSlides.map(sl => (
       <Picture class="slide" src={photoOf(sl.file)} formats={["avif", "webp"]} widths={[800, 1280, 1920]} sizes="(max-width: 720px) 711px, 100vw" quality={60} alt="" loading="lazy" decoding="async" style={`object-position:${sl.focus}`} />
