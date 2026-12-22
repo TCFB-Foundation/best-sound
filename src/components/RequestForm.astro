@@ -1,5 +1,5 @@
 ---
-import { CONTACT, type Lang } from "../i18n/ui";
+import { type Lang } from "../i18n/ui";
 import { requestText } from "../i18n/request";
 import Contacts from "./Contacts.astro";
 import { TURNSTILE_SITE_KEY } from "../lib/supabase";
@@ -7,15 +7,15 @@ interface Props { lang: Lang; artists: { id: string; name: string }[] }
 const { lang, artists } = Astro.props;
 const r = requestText[lang];
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
-const payload = JSON.stringify({ lang, ok: r.ok, errName: r.errName, errContact: r.errContact, errPhone: r.errPhone, errEmail: r.errEmail, errConsent: r.errConsent, errLimit: r.errLimit, errDown: r.errDown, errCheck: r.errCheck, errOffline: r.errOffline, sending: r.sending, send: r.send, email: CONTACT.email });
+const payload = JSON.stringify({ lang, ok: r.ok, errName: r.errName, errContact: r.errContact, errPhone: r.errPhone, errEmail: r.errEmail, errConsent: r.errConsent, errLimit: r.errLimit, errDown: r.errDown, errCheck: r.errCheck, errOffline: r.errOffline, sending: r.sending, send: r.send });
 ---
 <section class="request" id="request" aria-labelledby="requestTitle">
   <div class="container request-inner" data-reveal>
     <div class="request-copy">
-      <div class="eyebrow">{r.eyebrow}</div>
-      <h2 id="requestTitle" tabindex="-1">{r.title}</h2>
-      <p>{r.text}</p>
-      <ol class="request-steps">{r.steps.map(x => <li>{x}</li>)}</ol>
+      <div class="eyebrow" data-text="request.eyebrow">{r.eyebrow}</div>
+      <h2 id="requestTitle" tabindex="-1" data-text="request.title">{r.title}</h2>
+      <p data-text="request.text">{r.text}</p>
+      <ol class="request-steps">{r.steps.map((x, i) => <li data-text={`request.step${i + 1}`}>{x}</li>)}</ol>
     </div>
     <form class="request-form" id="requestForm" novalidate data-config={payload}>
       <div class="field"><label for="rfName">{r.name} *</label><input id="rfName" name="name" autocomplete="name" maxlength="120" required /><small class="err" data-err="name" role="alert"></small></div>

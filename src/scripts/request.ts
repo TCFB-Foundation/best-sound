@@ -3,9 +3,10 @@
  * The browser posts one row to Supabase with the public key. RLS lets an anonymous visitor only insert.
  * A filled hidden field (bot) gets a fake success and nothing is sent.
  */
+import { CONTACT } from "../i18n/ui";
 import { SUPABASE_KEY, SUPABASE_URL } from "../lib/supabase";
 
-type Config = { lang: string; ok: string; errName: string; errContact: string; errPhone: string; errEmail: string; errConsent: string; errLimit: string; errDown: string; errCheck: string; errOffline: string; sending: string; send: string; email: string };
+type Config = { lang: string; ok: string; errName: string; errContact: string; errPhone: string; errEmail: string; errConsent: string; errLimit: string; errDown: string; errCheck: string; errOffline: string; sending: string; send: string };
 
 export function initRequestForm(): void {
   const form = document.getElementById("requestForm") as HTMLFormElement | null;
@@ -64,12 +65,12 @@ export function initRequestForm(): void {
       if (res.ok) { form.reset(); status.textContent = cfg.ok; status.classList.add("is-ok"); }
       else {
         const body = await res.text();
-        const msg = body.includes("rate_limit") ? cfg.errLimit : body.includes("turnstile_failed") ? cfg.errCheck : `${cfg.errDown} ${cfg.email}`;
+        const msg = body.includes("rate_limit") ? cfg.errLimit : body.includes("turnstile_failed") ? cfg.errCheck : `${cfg.errDown} ${CONTACT.email}`;
         status.textContent = msg;
         status.classList.add("is-err");
       }
     } catch {
-      status.textContent = `${cfg.errDown} ${cfg.email}`;
+      status.textContent = `${cfg.errDown} ${CONTACT.email}`;
       status.classList.add("is-err");
     } finally {
       (window as unknown as { turnstile?: { reset(): void } }).turnstile?.reset?.(); // a token works once: get a new one for the next try

@@ -19,7 +19,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
       <a href="#contacts">{t.navContacts}</a>
     </nav>
     <div class="nav-actions">
-      <a class="btn btn-red nav-cta" href="#request">{t.ctaRequest}</a>
+      <a class="btn btn-red nav-cta" href="#request" data-text="ctaRequest">{t.ctaRequest}</a>
       <button class="icon-btn" type="button" id="searchToggle" aria-label={t.search} aria-controls="searchPanel" aria-expanded="false"><Icon name="search" /></button>
       <div class="lang" role="group" aria-label={t.language}>
         {languages.map(l => <a href={base + pathOf[l]} class={l === lang ? "current" : ""} lang={l} aria-current={l === lang ? "page" : undefined}>{l.toUpperCase()}</a>)}

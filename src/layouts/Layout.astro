@@ -65,6 +65,13 @@ const heroDesk = preloadHero ? await getImage({ src: photos.heroDesktop, format:
         try { stored = localStorage.getItem("bs-motion"); } catch (e) {}
         var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
         document.documentElement.dataset.motion = stored ? stored : reduce ? "off" : "on";
+        // BS-R64: the preview in the organiser's cabinet is calm. A page of another site cannot switch it on.
+        try {
+          if (window.parent !== window && window.parent.location.origin === location.origin && new URLSearchParams(location.search).has("edit")) {
+            document.documentElement.dataset.edit = "";
+            document.documentElement.dataset.motion = "off";
+          }
+        } catch (e) {}
         // BS-R14: accent colour, also before first paint.
         var accent = null;
         try { accent = localStorage.getItem("bs-accent"); } catch (e) {}

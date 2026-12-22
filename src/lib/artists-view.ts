@@ -8,12 +8,14 @@ export interface ArtistRow { id: string; genre: Localized; description: Localize
 
 /** Longer side of the two stored sizes. */
 export const PHOTO_SIZES = { large: 1600, small: 800 };
-const STORED = /^(safina|turner|paciotti)\/[0-9a-f-]{36}\.(webp|jpg)$/;
+const STORED = /^(safina|turner|paciotti|site)\/[0-9a-f-]{36}\.(webp|jpg)$/;
 const FOCUS = /^(\d{1,2}|100)% (\d{1,2}|100)%$/;
 
 export const isStored = (src: string) => STORED.test(src);
 export const smallName = (src: string) => src.replace(/\.(\w+)$/, "-s.$1");
-export const storedUrl = (src: string) => `${SUPABASE_URL}/storage/v1/object/public/artists/${src}`;
+/** BS-R64: photos chosen in the cabinet and not sent yet, so that the preview can show them. */
+export const localFiles = new Map<string, string>();
+export const storedUrl = (src: string) => localFiles.get(src) ?? `${SUPABASE_URL}/storage/v1/object/public/artists/${src}`;
 
 /** Only photos the site can show: a known repository file or a file of the agency's own storage. */
 export function usablePhotos(photos: unknown, builtIn: Record<string, string>): ArtistPhoto[] {

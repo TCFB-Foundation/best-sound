@@ -7,6 +7,6 @@ const { lang, tours, names, photos } = Astro.props;
 const t = ui[lang];
 ---
 <section class="section upcoming" id="upcoming" data-upcoming data-reveal hidden={tours.length === 0}>
-  <SectionHead lang={lang} title={t.upcomingTitle} intro={t.upcomingInfo} />
+  <SectionHead lang={lang} name="upcoming" />
   <div class="upcoming-list" data-upcoming-list set:html={upcomingHtml(lang, tours, names, photos)} />
 </section>

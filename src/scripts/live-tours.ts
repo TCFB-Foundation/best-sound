@@ -1,19 +1,17 @@
 /** BS-R41, SC-BS-22: the tours as they are in the database now. Without an answer the built page stays. */
 import { plural, ui } from "../i18n/ui";
-import { SUPABASE_KEY, SUPABASE_URL } from "../lib/supabase";
 import { archiveHtml, clientTours, summarize, tickerHtml, timelineHtml, upcomingHtml, type Tour } from "../lib/tours-view";
+import { readTable } from "./live";
 import type { SiteData } from "./types";
 
-export async function initLiveTours(data: SiteData, refresh: (scope: HTMLElement) => void): Promise<void> {
-  let rows: Tour[];
-  try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/tours?select=id,artist,year,title,photo,dates&hidden=eq.false&deleted_at=is.null`,
-      { headers: { apikey: SUPABASE_KEY }, signal: AbortSignal.timeout(6000) });
-    if (!res.ok) return;
-    rows = await res.json() as Tour[];
-    if (!Array.isArray(rows)) return;
-  } catch { return; }
+export type Refresh = (scope: HTMLElement) => void;
 
+export async function initLiveTours(data: SiteData, refresh: Refresh): Promise<void> {
+  const rows = await readTable<Tour>("tours?select=id,artist,year,title,photo,dates&hidden=eq.false&deleted_at=is.null", "tours");
+  if (rows) applyTours(data, rows, refresh);
+}
+
+export function applyTours(data: SiteData, rows: Tour[], refresh: Refresh): void {
   const { lang, names, photos } = data;
   const now = new Date();
   const pad = (n: number) => String(n).padStart(2, "0");

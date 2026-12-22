@@ -1,11 +1,11 @@
 ---
 import { ui, type Lang } from "../i18n/ui";
-interface Props { lang: Lang; title: string; intro: string; scrollId?: string }
-const { lang, title, intro, scrollId } = Astro.props;
+interface Props { lang: Lang; /** Keys of the texts are `<name>Title` and `<name>Info` (BS-R63). */ name: "upcoming" | "artists" | "gallery" | "video" | "archive" | "geo" | "timeline"; scrollId?: string }
+const { lang, name, scrollId } = Astro.props;
 const t = ui[lang];
 ---
 <div class="section-head">
-  <div><h2 class="section-title">{title}</h2><p class="section-intro">{intro}</p></div>
+  <div><h2 class="section-title" data-text={`${name}Title`}>{t[`${name}Title`]}</h2><p class="section-intro" data-text={`${name}Info`}>{t[`${name}Info`]}</p></div>
   {scrollId && (
     <div class="row-arrows">
       <button type="button" data-scroll={scrollId} data-dir="-1" aria-label={t.prev} aria-controls={scrollId}>‹</button>

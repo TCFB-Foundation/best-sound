@@ -12,13 +12,14 @@ let introActive = false;
 function startIntro(): void {
   const video = document.querySelector<HTMLVideoElement>("video[data-intro]");
   const fab = document.getElementById("soundFab");
-  if (!video || !fab || !motionOn() || saveData()) return;
+  if (!video || video.closest("[data-block-off]") || !fab || !motionOn() || saveData()) return;
   const text = fab.querySelector("[data-sound-text]");
   const sync = () => {
     fab.setAttribute("aria-pressed", String(!video.muted && !video.paused));
     if (text) text.textContent = !video.muted && !video.paused ? fab.dataset.on ?? "" : fab.dataset.off ?? "";
   };
   const unlock = () => {
+    if (video.closest("[data-block-off]")) { off(); return; } // BS-R63: the section was taken off the page
     video.muted = false;
     void video.play().then(sync).catch(sync);
     off();

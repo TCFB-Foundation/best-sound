@@ -65,6 +65,11 @@ function syncControls(): void {
   });
 }
 
+function bindDots(s: Show): void {
+  s.dots[0]?.setAttribute("aria-current", "true");
+  s.dots.forEach((dot, i) => dot.addEventListener("click", () => { show(s, i); schedule(s, s.interval); }));
+}
+
 function setup(el: HTMLElement): void {
   const slides = [...el.querySelectorAll<HTMLElement>(".slide")];
   if (slides.length < 2) return;
@@ -76,8 +81,7 @@ function setup(el: HTMLElement): void {
     offset: Number(el.dataset.offset) || 0
   };
   shows.push(s);
-  dots[0]?.setAttribute("aria-current", "true");
-  dots.forEach((dot, i) => dot.addEventListener("click", () => { show(s, i); schedule(s, s.interval); }));
+  bindDots(s);
   if (el.matches("button, a")) {
     const hold = (v: boolean) => () => { s.hold = v; schedule(s, s.interval); };
     el.addEventListener("pointerenter", hold(true));
@@ -90,12 +94,25 @@ function setup(el: HTMLElement): void {
   }, { threshold: 0.25 }).observe(el);
 }
 
-/** BS-R42: the frames of a card were replaced; start again from the first one. */
+/** BS-R42, BS-R63: the frames of a card or of the first screen were replaced; start again from the first one. */
 export function resetSlideshow(el: HTMLElement): void {
   const s = shows.find(x => x.el === el);
   if (s) {
     s.slides = [...el.querySelectorAll<HTMLElement>(".slide")];
     s.index = 0;
+    const box = s.dots[0]?.parentElement;
+    if (box) {
+      const sample = s.dots[0]!;
+      s.dots = s.slides.map((_, i) => {
+        const dot = sample.cloneNode(true) as HTMLElement;
+        dot.removeAttribute("aria-current");
+        dot.dataset.slideDot = String(i);
+        dot.setAttribute("aria-label", (sample.getAttribute("aria-label") ?? "").replace(/\d+ \/ \d+/, `${i + 1} / ${s.slides.length}`));
+        return dot;
+      });
+      box.replaceChildren(...s.dots);
+      bindDots(s);
+    }
   } else setup(el);
   refresh();
 }

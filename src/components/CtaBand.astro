@@ -5,6 +5,6 @@ const { lang } = Astro.props;
 const t = ui[lang];
 ---
 <aside class="cta-band" id="ctaBand" data-reveal>
-  <div><h2>{t.bandTitle}</h2><p>{t.bandText}</p></div>
-  <a class="btn btn-red" href="#request">{t.ctaTalk}</a>
+  <div><h2 data-text="bandTitle">{t.bandTitle}</h2><p data-text="bandText">{t.bandText}</p></div>
+  <a class="btn btn-red" href="#request" data-text="ctaTalk">{t.ctaTalk}</a>
 </aside>

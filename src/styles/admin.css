@@ -145,4 +145,56 @@
 .admin .admin-file:focus-within { outline: 2px solid var(--red); outline-offset: 2px; }
 @media (max-width: 480px) { .admin-photos { grid-template-columns: 1fr 1fr; gap: 12px; } }
 /* The answer stays in sight while a long form is scrolled. */
-:is(#adTourResult, #adArtistResult):not(:empty) { position: sticky; top: 12px; z-index: 5; justify-self: start; margin: 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: #17181d; color: #f8f8fa; }
+.admin-forms .admin-status:not(:empty) { position: sticky; top: 12px; z-index: 5; justify-self: start; margin: 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: #17181d; color: #f8f8fa; }
+
+/* BS-R63, BS-R64: the site beside the form. Big letters and buttons: the organiser may be an elderly person. */
+.admin.is-wide { max-width: 1720px; }
+.admin-work { display: grid; gap: 20px; }
+.admin-forms, .admin-preview-box { min-width: 0; }
+.admin-preview-box p, #adSiteMenu p { margin: 0 0 12px; color: #c3c5cc; font-size: 16px; line-height: 1.45; }
+.admin-preview-box strong { color: #f8f8fa; }
+.admin-screen { position: relative; height: min(56vh, 560px); border: 2px solid #44454f; border-radius: 16px; overflow: hidden; background: #08090b; }
+.admin-screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; }
+.is-ready .admin-screen iframe { opacity: 1; }
+.admin-screen span { position: absolute; inset: 0; display: grid; place-items: center; color: #a7a8b1; font-size: 18px; }
+.is-ready .admin-screen span { display: none; }
+@media (min-width: 1000px) {
+  .admin-work { grid-template-columns: minmax(380px, 5fr) minmax(0, 8fr); gap: 28px; align-items: start; }
+  .admin-preview-box { order: 2; position: sticky; top: 16px; }
+  .admin-screen { height: calc(100vh - 110px); }
+}
+#adSiteMenu h2 { margin: 0 0 6px; font-size: 24px; }
+.admin-blocks { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: block; }
+.admin-block { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 58px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 14px; background: #101114; color: #f8f8fa; font: inherit; font-size: 18px; text-align: left; cursor: pointer; }
+.admin-block::before { counter-increment: block; content: counter(block); flex: none; min-width: 1.4em; color: #a7a8b1; font-variant-numeric: tabular-nums; }
+.admin-block::after { content: "›"; margin-left: auto; color: #a7a8b1; font-size: 26px; line-height: 1; }
+.admin-block:hover { background: #1b1c21; border-color: #55565f; }
+.admin-block strong { font-weight: 700; }
+.admin-block span { padding: 2px 10px; border: 1px solid #f0b64a; border-radius: 999px; color: #f0b64a; font-size: 14px; }
+.admin-forms label { font-size: 16px; }
+.admin-forms :is(p, .admin-tour span, .admin-photos span) { font-size: 16px; }
+.admin-forms :is(input:not([type="checkbox"], [type="file"]), select, textarea) { min-height: 52px; padding: 12px 14px; font-size: 18px; line-height: 1.4; }
+.admin-forms :is(.btn, .admin-link, .admin-remove, summary) { min-height: 50px; font-size: 17px; }
+.admin-forms small { color: #a7a8b1; font-size: 15px; font-weight: 400; line-height: 1.4; }
+.admin-forms small:empty { display: none; }
+.admin-forms .admin-tour-form { max-width: none; gap: 16px; }
+.admin-forms .admin-field { gap: 16px; }
+.admin-forms .admin-check { font-size: 18px; min-height: 50px; }
+.admin-forms .admin-check input { width: 28px; min-height: 28px; }
+.admin-forms .admin-photos { grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); }
+.admin-forms .admin-photos .admin-tour-actions { justify-content: flex-start; gap: 0 14px; }
+#adTabs button { min-height: 48px; font-size: 17px; }
+.admin-leave { width: min(440px, calc(100vw - 32px)); padding: 26px; border: 1px solid #44454f; border-radius: 20px; background: #17181d; color: #f8f8fa; }
+.admin-leave::backdrop { background: rgba(0, 0, 0, .7); }
+.admin-leave form { display: grid; gap: 12px; }
+.admin-leave h2 { margin: 0; font-size: 24px; }
+.admin-leave p { margin: 0 0 6px; color: #c3c5cc; font-size: 17px; line-height: 1.45; }
+.admin-leave .btn { min-height: 54px; font-size: 18px; }
+.admin-leave .admin-link { font-size: 17px; }
+@media (max-width: 720px) { #adTabs button { padding: 8px 12px; font-size: 16px; } }
+/* «Сохранить» is always at hand, however long the form is. */
+.admin-save { position: sticky; bottom: 0; z-index: 4; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; margin-inline: -8px; padding: 12px 8px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, #101114 14px); }
+.admin .admin-save .btn { min-height: 54px; font-size: 18px; }
+#adBack { display: none; width: 100%; min-height: 54px; margin-top: 12px; font-size: 18px; }
+@media (min-width: 1000px) { [data-look] { display: none; } }
+@media (max-width: 999px) { .admin-work:has(form:not([hidden])) #adBack { display: inline-flex; } }

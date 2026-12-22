@@ -7,6 +7,6 @@ const { lang, tours, names } = Astro.props;
 const t = ui[lang];
 ---
 <section class="section timeline" id="timeline" data-reveal>
-  <SectionHead lang={lang} title={t.timelineTitle} intro={t.timelineInfo} />
+  <SectionHead lang={lang} name="timeline" />
   <ol class="timeline-grid" set:html={timelineHtml(lang, tours, names)} />
 </section>

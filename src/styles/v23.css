@@ -138,3 +138,7 @@ html[data-motion="off"] .cta-bar { transition: none; }
 .concert-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .concert-actions .btn { min-height: 46px; }
 @media (max-width: 560px) { .concert-actions { width: 100%; } .concert-actions .btn { flex: 1 1 auto; justify-content: center; } }
+.timeline-note:empty { display: none; }
+/* BS-R63: a block taken off the page in the cabinet. */
+html:not([data-edit]) [data-block-off] { display: none !important; }
+.slide-dots:has(button:only-child) { display: none; }
