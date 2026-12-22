@@ -81,6 +81,7 @@ test("TC-BS-86 a refused password is not switched on", async ({ page }) => {
   await expect(page.locator("#adLogout")).toBeInViewport({ ratio: 1 });
   await page.click("#adPassClose");
   await expect(page.locator("#adPassword")).toBeHidden();
+  await page.click("#adSetOpen");
   await page.click("#adPassOpen");
   await page.fill("#adNewPass", "aaaaaaaaaaaa");
   await page.locator('#adPassword button[type="submit"]').click();
@@ -124,6 +125,7 @@ async function signIn(page: Page) {
   await page.fill("#adPass", PASSWORD);
   await page.click('#adLogin button[type="submit"]');
   await expect(page.locator(".admin-card")).toHaveCount(1);
+  await page.click("#adSetOpen");
   await page.click("#adPassOpen");
   await expect(page.locator("#adPassTitle")).toHaveText("Сменить пароль");
 }

@@ -20,7 +20,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
       </div>
       <div id="adBar" class="admin-bar" hidden>
         <button class="btn btn-dark" type="button" id="adReload" aria-label="Обновить"><span class="admin-long">Обновить</span><span class="admin-short" aria-hidden="true">↻</span></button>
-        <button class="btn btn-dark" type="button" id="adPassOpen">Сменить пароль</button>
+        <button class="btn btn-dark" type="button" id="adSetOpen" aria-expanded="false" aria-controls="adSettings">Настройки</button>
         <button class="btn btn-dark" type="button" id="adLogout">Выйти</button>
       </div>
     </div>
@@ -44,6 +44,20 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
       <button class="btn btn-red" type="submit">Прислать письмо</button>
       <button class="btn btn-dark" type="button" id="adMailBack">Назад</button>
     </form>
+    <section id="adSettings" class="admin-login admin-settings" aria-labelledby="adPeopleTitle" hidden>
+      <h2 id="adPeopleTitle">Администраторы</h2>
+      <p>Видят все заявки, могут менять и удалять их.</p>
+      <ul id="adPeople" class="admin-people"></ul>
+      <form id="adInvite">
+        <label for="adInviteEmail">Почта нового администратора</label>
+        <div class="admin-invite">
+          <input id="adInviteEmail" type="email" autocomplete="off" required />
+          <button class="btn btn-red" type="submit">Добавить</button>
+        </div>
+      </form>
+      <p id="adPeopleResult" class="admin-pass-result" role="status" aria-live="polite" tabindex="-1"></p>
+      <button class="btn btn-dark" type="button" id="adPassOpen">Сменить мой пароль</button>
+    </section>
     <form id="adPassword" class="admin-login" hidden>
       <h2 id="adPassTitle"></h2>
       <p id="adPassHint">Не короче 12 символов. С ним вы войдёте с любого устройства без письма.</p>

@@ -1,4 +1,5 @@
 import artists from "../content/artists.json";
+import { initPeople } from "./admin-people";
 import { SUPABASE_KEY, SUPABASE_URL } from "../lib/supabase";
 
 /** BS-R40, BS-R45, BS-R59, UC-BS-18, UC-BS-22, UC-BS-27: request admin. Sign-in by password or e-mail link; the database decides who may read (RLS). */
@@ -17,6 +18,7 @@ const artistName = new Map(artists.map(a => [a.id as string, a.name as string]))
 let rows: Row[] = [];
 let filter = "all";
 let isAdmin = false;
+let people: ReturnType<typeof initPeople>;
 /** Unsaved edits by request id: they survive filtering, search and automatic refresh. */
 const drafts = new Map<string, { status: string; note: string }>();
 /** BS-R54: on a phone the card is short and opens on tap; wide screens show everything at once. */
@@ -94,6 +96,8 @@ function showLogin(message: string) {
   $("adList").replaceChildren();
   $("adBar").hidden = true;
   closePassword();
+  openSettings(false);
+  people.clear();
   $("adMail").hidden = true;
   $("adLogin").hidden = false;
   say(message);
@@ -335,13 +339,13 @@ async function showList() {
     if (!isAdmin) {
       $("adList").replaceChildren();
       $("adReload").hidden = true;
-      $("adPassOpen").hidden = true;
+      $("adSetOpen").hidden = true;
       say("Нет доступа: эта почта не в списке администраторов.");
       return;
     }
     rows = await fetchRows();
     $("adReload").hidden = false;
-    $("adPassOpen").hidden = false;
+    $("adSetOpen").hidden = false;
     $("adFilters").hidden = false;
     $("adTools").hidden = false;
     renderList();
@@ -386,6 +390,11 @@ function openPassword() {
   $(byPassword ? "adOldPass" : "adNewPass").focus({ preventScroll: true }); // the fixed header would cover the buttons
 }
 
+function openSettings(open: boolean) {
+  $("adSettings").hidden = !open;
+  $("adSetOpen").setAttribute("aria-expanded", String(open));
+}
+
 function closePassword() {
   $<HTMLFormElement>("adPassword").reset();
   $<HTMLInputElement>("adNewPass").type = "password";
@@ -418,13 +427,14 @@ async function savePassword(password: string): Promise<string> {
   if (!ready) return "Пароль не включён: у этой почты нет доступа к админке.";
   closePassword();
   say("Пароль сохранён. Теперь можно входить с любого устройства.");
-  $("adPassOpen").focus();
+  $("adSetOpen").focus();
   return "";
 }
 
 export function initAdmin() {
   const form = $<HTMLFormElement>("adLogin");
   const base = $("main").dataset.base ?? "/";
+  people = initPeople(rest);
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
@@ -478,8 +488,14 @@ export function initAdmin() {
   narrow.addEventListener("change", () => { if (isAdmin && !$("adList").contains(document.activeElement)) renderList(); });
   setInterval(() => void refresh(), 60_000);
   window.addEventListener("beforeunload", event => { if (drafts.size) event.preventDefault(); });
-  $("adPassOpen").addEventListener("click", openPassword);
-  $("adPassClose").addEventListener("click", () => { closePassword(); $("adPassOpen").focus(); });
+  $("adSetOpen").addEventListener("click", () => {
+    const open = $("adSettings").hidden === true;
+    closePassword();
+    openSettings(open);
+    if (open) void people.show();
+  });
+  $("adPassOpen").addEventListener("click", () => { openSettings(false); openPassword(); });
+  $("adPassClose").addEventListener("click", () => { closePassword(); $("adSetOpen").focus(); });
   $("adShowPass").addEventListener("change", () => {
     $<HTMLInputElement>("adNewPass").type = $<HTMLInputElement>("adShowPass").checked ? "text" : "password";
   });
