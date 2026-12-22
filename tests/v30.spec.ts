@@ -26,7 +26,7 @@ test.describe("request form", () => {
       await page.locator("#rfSend").click();
       await expect(page.locator("#rfStatus.is-ok")).toBeVisible();
       expect(sent).toHaveLength(1);
-      expect(sent[0]).toMatchObject({ name: "Тест Тестов", email: "t@example.com", consent: true, consent_version: "2026-12-22", phone: null });
+      expect(sent[0]).toMatchObject({ name: "Тест Тестов", email: "t@example.com", consent: true, consent_version: "2026-12-23", phone: null });
       expect(sent[0].lang).toBe(path === "./" ? "ru" : path.includes("en") ? "en" : "it");
     });
   }

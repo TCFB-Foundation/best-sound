@@ -159,3 +159,4 @@ html:not([data-edit]) [data-block-off] { display: none !important; }
 .legal table { width: 100%; border-collapse: collapse; margin: 18px 0; }
 .legal :is(th, td) { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); color: #c8c9d0; line-height: 1.6; }
 .legal th { color: #fff; width: 34%; }
+.legal :is(p, td, li) { overflow-wrap: anywhere; }

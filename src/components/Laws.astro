@@ -1,0 +1,7 @@
+---
+import { LAWS } from "../lib/laws";
+interface Props { acts: (keyof typeof LAWS)[] }
+---
+<ul class="laws">
+  {Astro.props.acts.map(a => <li><a href={LAWS[a][1]} target="_blank" rel="noopener noreferrer">{LAWS[a][0]}</a></li>)}
+</ul>
