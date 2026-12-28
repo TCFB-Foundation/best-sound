@@ -78,7 +78,10 @@ const languages = [["ru", "По-русски"], ["en", "По-английски"
       </div>
     </section>
     <!-- BS-R87: empty until the check wants a tap. -->
-    <div id="cabHuman" class="cab-human" data-src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></div>
+    <div id="cabHuman" class="cab-human" role="group" tabindex="-1" aria-labelledby="cabHumanText" data-src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit">
+      <p id="cabHumanText"><strong>Остался один шаг.</strong> Нажмите на квадратик ниже, и всё продолжится само.</p>
+      <div></div>
+    </div>
     <form id="cabLogin" class="admin-login" hidden>
       <h2>Вход для организаторов</h2>
       <label for="cabEmail">Почта</label>

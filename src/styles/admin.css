@@ -9,7 +9,10 @@
 
 .admin-login { display: grid; gap: 12px; max-width: 440px; margin: 0 0 18px; padding: clamp(20px, 4vw, 32px); border: 1px solid var(--line); border-radius: 18px; background: #101114; }
 /* BS-R87: the check stays in sight over any form that asked for it. */
-.cab-human { position: fixed; z-index: 60; left: 50%; bottom: 96px; transform: translateX(-50%); }
+.cab-human { position: fixed; z-index: 60; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: calc(100vw - 24px); }
+.cab-human p { display: none; max-width: 300px; margin: 0 0 14px; font-size: 17px; line-height: 1.45; }
+.cab-human.is-asking { padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: #17181d; box-shadow: 0 0 0 100vmax rgb(0 0 0 / .6); }
+.cab-human.is-asking p { display: block; }
 .admin-login h2 { margin: 0; font-size: 22px; letter-spacing: -.02em; }
 .admin-login p { margin: 0 0 6px; color: #a7a8b1; line-height: 1.5; }
 .admin label { font-size: 13px; font-weight: 700; color: #c3c5cc; }

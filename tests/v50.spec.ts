@@ -70,3 +70,16 @@ test("TC-BS-135 one who is already inside never loads the check", async ({ page 
   await expect(page.locator("#cabTabs")).toBeVisible();
   expect(scripts).toEqual([]);
 });
+
+test("TC-BS-135 when a tap is needed, the request stands in the middle and goes away afterwards", async ({ page }) => {
+  await mock(page);
+  await page.route(`**/${TURNSTILE_HOST}/**`, route => route.fulfill({ contentType: "application/javascript", body:
+    `let o; window.turnstile = { render(box, options) { o = options; box.innerHTML = '<button type="button" style="width:300px;height:65px">tap</button>'; box.firstChild.onclick = () => o.callback("proof"); return "w"; }, reset() {}, execute() { setTimeout(() => o["before-interactive-callback"](), 30); } };` }));
+  await page.setViewportSize({ width: 320, height: 640 });
+  await signIn(page);
+  await expect(page.locator("#cabHumanText")).toBeVisible();
+  await expect(page.locator("#cabHuman")).toBeInViewport({ ratio: 1 });
+  await page.locator("#cabHuman button").click();
+  await expect(page.locator("#cabTabs")).toBeVisible();
+  await expect(page.locator("#cabHumanText")).toBeHidden();
+});
