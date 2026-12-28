@@ -22,7 +22,7 @@ html.bs-morph::view-transition-new(root) { animation: none; }
 .request-copy h2 { margin: 6px 0 10px; font-size: clamp(24px, 3vw, 36px); letter-spacing: -.03em; }
 .request-copy p { margin: 0; color: #a7a8b1; max-width: 36ch; }
 .request-form { display: grid; gap: 14px; }
-.field { display: grid; gap: 6px; min-width: 0; }
+.field { display: grid; gap: 6px; min-width: 0; align-content: start; }
 .field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; }
 @media (max-width: 480px) { .field-row.is-choice { grid-template-columns: 1fr; } } /* BS-R86: the chosen answer is read whole */
 .field label { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: #c3c5cc; }
@@ -35,6 +35,13 @@ html.bs-morph::view-transition-new(root) { animation: none; }
 .consent { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: #c3c5cc; }
 .consent input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--red); }
 .consent a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.left { color: #c3c5cc; font-size: 12px; }
+.left:empty { display: none; }
+@media (max-width: 720px) { /* BS-R92 */
+  .sound-fab.is-form { left: auto; right: 12px; width: 44px; padding: 0; justify-content: center; gap: 0; }
+  .sound-fab.is-form [data-sound-text] { font-size: 0; }
+  .sound-fab.is-form[aria-pressed="false"] { visibility: hidden; opacity: 0; }
+}
 .hint { color: #8c8d94; font-size: 12px; margin-top: -8px; }
 .err { color: #ff8a8f; font-size: 13px; min-height: 0; }
 .err:empty { display: none; }

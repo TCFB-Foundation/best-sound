@@ -7,7 +7,7 @@ import { CONTACT } from "../i18n/ui";
 import { CONSENT_VERSION } from "../lib/company";
 import { SUPABASE_KEY, SUPABASE_URL } from "../lib/supabase";
 
-type Config = { lang: string; ok: string; errName: string; errContact: string; errPhone: string; errEmail: string; errConsent: string; errLimit: string; errDown: string; errCheck: string; errOffline: string; sending: string; send: string };
+type Config = { lang: string; ok: string; errName: string; errContact: string; errPhone: string; errEmail: string; errConsent: string; errLimit: string; errDown: string; errCheck: string; errOffline: string; errDate: string; left: string; sending: string; send: string };
 
 export function initRequestForm(): void {
   const form = document.getElementById("requestForm") as HTMLFormElement | null;
@@ -18,6 +18,23 @@ export function initRequestForm(): void {
   const val = (n: string): string => (form.elements.namedItem(n) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement).value.trim();
   const orNull = (n: string): string | null => val(n) || null;
   const setErr = (key: string, msg: string) => { const el = form.querySelector<HTMLElement>(`[data-err="${key}"]`); if (el) el.textContent = msg; };
+
+  // BS-R91: a full field says so, instead of silently swallowing letters.
+  for (const box of form.querySelectorAll<HTMLElement>("[data-left]")) {
+    const field = form.elements.namedItem(box.dataset.left!) as HTMLInputElement | HTMLTextAreaElement;
+    const tell = () => { const rest = field.maxLength - field.value.length; box.textContent = rest <= 15 ? `${cfg.left} ${rest}` : ""; };
+    field.addEventListener("input", tell);
+    form.addEventListener("reset", () => { box.textContent = ""; });
+  }
+  // BS-R91: a concert is ahead, at most five years. The limits are set when the field is used: the page may stay open past midnight.
+  const date = form.elements.namedItem("event_date") as HTMLInputElement;
+  const iso = (years: number): string => {
+    const d = new Date();
+    return `${d.getFullYear() + years}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+  const limits = () => { date.min = iso(0); date.max = iso(5); };
+  limits();
+  date.addEventListener("focus", limits);
 
   // The page was opened offline: load the human check when the network returns.
   window.addEventListener("online", () => {
@@ -33,13 +50,15 @@ export function initRequestForm(): void {
     ev.preventDefault();
     status.textContent = "";
     status.className = "rf-status";
-    ["name", "contact", "consent"].forEach(k => setErr(k, ""));
+    ["name", "contact", "date", "consent"].forEach(k => setErr(k, ""));
     const phone = val("phone"), email = val("email");
     let bad = false;
     if (!val("name")) { setErr("name", cfg.errName); bad = true; }
     if (!phone && !email) { setErr("contact", cfg.errContact); bad = true; }
     else if (phone && phone.replace(/\D/g, "").length < 5) { setErr("contact", cfg.errPhone); bad = true; }
     else if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { setErr("contact", cfg.errEmail); bad = true; }
+    limits();
+    if (!date.validity.valid) { setErr("date", cfg.errDate); bad = true; }
     if (!(form.elements.namedItem("consent") as HTMLInputElement).checked) { setErr("consent", cfg.errConsent); bad = true; }
     if (bad) { form.querySelector<HTMLElement>("[data-err]:not(:empty)")?.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
 
