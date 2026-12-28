@@ -24,6 +24,7 @@ html.bs-morph::view-transition-new(root) { animation: none; }
 .request-form { display: grid; gap: 14px; }
 .field { display: grid; gap: 6px; min-width: 0; }
 .field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; }
+@media (max-width: 480px) { .field-row.is-choice { grid-template-columns: 1fr; } } /* BS-R86: the chosen answer is read whole */
 .field label { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: #c3c5cc; }
 .request-form :is(input:not([type=checkbox]), select, textarea) {
   box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 8px;

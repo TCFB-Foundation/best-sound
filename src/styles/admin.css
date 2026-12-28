@@ -8,6 +8,8 @@
 .admin-status:empty { display: none; }
 
 .admin-login { display: grid; gap: 12px; max-width: 440px; margin: 0 0 18px; padding: clamp(20px, 4vw, 32px); border: 1px solid var(--line); border-radius: 18px; background: #101114; }
+/* BS-R87: the check stays in sight over any form that asked for it. */
+.cab-human { position: fixed; z-index: 60; left: 50%; bottom: 96px; transform: translateX(-50%); }
 .admin-login h2 { margin: 0; font-size: 22px; letter-spacing: -.02em; }
 .admin-login p { margin: 0 0 6px; color: #a7a8b1; line-height: 1.5; }
 .admin label { font-size: 13px; font-weight: 700; color: #c3c5cc; }

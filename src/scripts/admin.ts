@@ -6,6 +6,7 @@ import { loadNames, nameOf } from "./admin-names";
 import { initPeople } from "./admin-people";
 import { initPreview } from "./admin-preview";
 import { initSite } from "./admin-site";
+import { human, warmUp } from "./human";
 import { SUPABASE_KEY, SUPABASE_URL } from "../lib/supabase";
 
 /** BS-R40, BS-R45, BS-R59, UC-BS-18, UC-BS-22, UC-BS-27: request admin. Sign-in by password or e-mail link; the database decides who may read (RLS). */
@@ -39,6 +40,7 @@ let warned = false;
 let openId = "";
 const COLUMNS = "id,created_at,name,phone,email,artist,city,event_date,event_type,budget,comment,lang,status,admin_note";
 const SUBJECT: Record<string, string> = { ru: "Ваша заявка в BEST SOUND", en: "Your request to BEST SOUND", it: "La vostra richiesta a BEST SOUND" };
+const ROBOT = "Проверка «вы не робот» не прошла. Обновите страницу и попробуйте снова. Если не помогло, отключите блокировщик рекламы.";
 const CLOSED = "Доступ к кабинету закрыт. Попросите другого организатора вернуть вашу почту в список.";
 const DOWN = "База сейчас не отвечает. Попробуйте ещё раз.";
 const DOWN_WAIT = "База сейчас не отвечает. Кабинет сам попробует ещё раз через несколько секунд.";
@@ -76,6 +78,12 @@ const auth = (path: string, body: unknown, token?: string, method = "POST") =>
     headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     body: JSON.stringify(body)
   });
+
+/** BS-R87: a password or a letter is asked for together with the proof that a person does it. */
+async function guarded(path: string, body: Record<string, unknown>): Promise<Response> {
+  const token = await human();
+  return auth(path, token ? { ...body, gotrue_meta_security: { captcha_token: token } } : body);
+}
 
 /** Returns a live access token, refreshing it when needed; null means "sign in again". */
 async function token(): Promise<string | null> {
@@ -527,9 +535,10 @@ const errorCode = async (res: Response) =>
 
 async function savePassword(password: string): Promise<string> {
   if (!$("cabOldBox").hidden) {
-    const check = await auth("token?grant_type=password", { email: claims().email, password: $<HTMLInputElement>("cabOldPass").value });
+    const check = await guarded("token?grant_type=password", { email: claims().email, password: $<HTMLInputElement>("cabOldPass").value });
     if (check.status === 429) return "Слишком много попыток. Подождите немного и попробуйте снова.";
     if (check.status >= 500) return `Пароль не сохранён. ${DOWN}`;
+    if (await errorCode(check.clone()) === "captcha_failed") return ROBOT;
     if (!check.ok) return "Текущий пароль не подходит. Если забыли его, нажмите «Выйти», затем «Нет пароля или забыли его?».";
     const d = await check.json() as Tokens;
     save(session(d.access_token, d.refresh_token, d.expires_in));
@@ -559,9 +568,13 @@ export function initAdmin() {
   const base = $("main").dataset.base ?? "/";
   const back = encodeURIComponent(new URL(`${base}admin.html`, location.origin).href);
   /** BS-R76: only a new organiser gets an account, and only from the one who opened the access. */
-  const letter = (email: string, create: boolean) => auth(`otp?redirect_to=${back}`, { email, create_user: create });
-  const refused = async (res: Response) => res.status === 429 ? "Письма уходили слишком часто. Подождите немного и попробуйте снова."
-    : await errorCode(res) === "email_address_not_authorized" ? "Сайт пока не может отправлять письма на эту почту. Напишите владельцу сайта." : DOWN;
+  const letter = (email: string, create: boolean) => guarded(`otp?redirect_to=${back}`, { email, create_user: create });
+  const refused = async (res: Response) => {
+    if (res.status === 429) return "Письма уходили слишком часто. Подождите немного и попробуйте снова.";
+    const code = await errorCode(res);
+    return code === "email_address_not_authorized" ? "Сайт пока не может отправлять письма на эту почту. Напишите владельцу сайта."
+      : code === "captcha_failed" ? ROBOT : DOWN;
+  };
   people = initPeople(rest, async email => {
     try { const res = await letter(email, true); return res.ok ? "" : await refused(res); } catch { return DOWN; }
   });
@@ -578,12 +591,13 @@ export function initAdmin() {
     leave(() => void goTab(b.dataset.tab as Tab));
   }));
 
+  [form, $("cabMail")].forEach(f => f.addEventListener("focusin", () => void warmUp(), { once: true }));
   form.addEventListener("submit", async event => {
     event.preventDefault();
     const pass = $<HTMLInputElement>("cabPass");
     say("Вхожу…");
     try {
-      const res = await auth("token?grant_type=password", { email: $<HTMLInputElement>("cabEmail").value.trim(), password: pass.value });
+      const res = await guarded("token?grant_type=password", { email: $<HTMLInputElement>("cabEmail").value.trim(), password: pass.value });
       if (res.ok) {
         const d = await res.json() as Tokens;
         pass.value = "";
@@ -592,6 +606,7 @@ export function initAdmin() {
       } else {
         say(res.status === 429 ? "Слишком много попыток. Подождите немного и попробуйте снова."
           : res.status >= 500 ? DOWN
+          : await errorCode(res) === "captcha_failed" ? ROBOT
           : "Почта или пароль не подходят. Нажмите «Нет пароля или забыли его?» под формой.");
       }
     } catch {
