@@ -129,3 +129,11 @@ test("TC-BS-139 the list of organisers explains itself", async ({ page }) => {
   await expect(page.locator(".cab-danger")).toContainText("сразу перестанет видеть заявки");
   expect(await fits(page)).toBe(true);
 });
+
+/** TC-BS-106 · BS-R67: the sign and the year, the owner, then the rights. */
+test("TC-BS-106 the line of rights reads in the usual order", async ({ page }) => {
+  for (const [path, text] of [["", /^© \d{4} Концертное агентство BEST SOUND \(Бест Саунд\)\. Все права защищены$/], ["lang-en.html", /^© \d{4} BEST SOUND concert agency\. All rights reserved$/], ["lang-it.html", /^© \d{4} Agenzia di concerti BEST SOUND\. Tutti i diritti riservati$/]] as const) {
+    await page.goto(path);
+    await expect(page.locator(".footer-meta > span")).toHaveText(text);
+  }
+});
