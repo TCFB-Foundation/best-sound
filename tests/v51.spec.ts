@@ -137,3 +137,24 @@ test("TC-BS-106 the line of rights reads in the usual order", async ({ page }) =
     await expect(page.locator(".footer-meta > span")).toHaveText(text);
   }
 });
+
+/** TC-BS-140 · BS-R90 · SC-BS-55 */
+test("TC-BS-140 the caption follows the shape of its card", async ({ page }) => {
+  await page.goto("");
+  const shape = await page.locator("#artistScroller .artist-card").evaluateAll(cards => cards.map(card => {
+    const box = card.querySelector<HTMLElement>(".card-content")!, outer = getComputedStyle(card), inner = getComputedStyle(box);
+    const text = document.createRange();
+    text.selectNodeContents(box.lastElementChild!);
+    const r = parseFloat(inner.borderBottomLeftRadius), a = box.getBoundingClientRect(), t = [...text.getClientRects()].at(-1)!;
+    const x = t.left - a.left, y = a.bottom - t.bottom;
+    return {
+      gap: parseFloat(inner.left), outerLeft: parseFloat(outer.borderBottomLeftRadius), innerLeft: r, innerRight: parseFloat(inner.borderBottomRightRadius),
+      textInside: x >= r || y >= r || Math.hypot(r - x, r - y) <= r
+    };
+  }));
+  const [big, , round] = shape;
+  expect(round!.innerLeft).toBe(round!.outerLeft - round!.gap);
+  // The card is cut along x + y = 46: the nearest point of the round caption stays at least 6px from the cut.
+  expect((2 * (big!.gap + big!.innerRight) - 46) / Math.SQRT2 - big!.innerRight).toBeGreaterThan(6);
+  expect(shape.every(s => s.textInside)).toBe(true);
+});

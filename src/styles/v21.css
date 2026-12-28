@@ -55,6 +55,9 @@ html[data-motion=off] .scroll-progress{display:none}
 .artist-card:hover,.artist-card:focus-visible{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.012)}
 .artist-card:active,.tour-card:active,.gallery-item:active{scale:.985}
 .artist-card .card-content{left:12px;right:12px;bottom:12px;padding:14px 16px;border-radius:12px;background:rgba(10,10,12,.34);backdrop-filter:blur(14px) saturate(1.35);-webkit-backdrop-filter:blur(14px) saturate(1.35);border:1px solid var(--glass-line)}
+/* BS-R90: the caption follows the shape of its card: the cut corner, and the round one (70px minus the 12px gap). */
+.artist-card.is-big .card-content{border-bottom-right-radius:58px}
+.artist-card:nth-child(3) .card-content{border-bottom-left-radius:58px;padding-left:30px}
 .card-title{font-size:clamp(1.5rem,1.1rem + 1vw,2.1rem)}
 .artist-card.is-big .card-title{font-size:clamp(1.9rem,1.2rem + 2.2vw,3.6rem);font-weight:620;transition:font-weight .35s}
 .artist-card.is-big:hover .card-title{font-weight:900}
