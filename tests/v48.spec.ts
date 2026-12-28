@@ -38,6 +38,7 @@ test("TC-BS-132 the notice to search engines names real pages and the right key"
   expect(notice.host).toBe("tcfb-foundation.github.io");
   expect(await (await request.get(notice.keyLocation.replace(HOME, "./"))).text()).toBe(notice.key);
   const map = await (await request.get("sitemap.xml")).text();
+  expect(map).toContain('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'); // the standard name, with http: Google refuses another one
   expect(notice.urlList).toEqual([...map.matchAll(/<loc>(.+?)<\/loc>/g)].map(m => m[1]));
   for (const url of notice.urlList) {
     expect(url.startsWith(HOME)).toBe(true);
