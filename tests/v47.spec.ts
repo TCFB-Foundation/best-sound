@@ -85,3 +85,34 @@ for (const path of ["./", "lang-en.html", "lang-it.html"]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   });
 }
+
+/** TC-BS-129 · BS-R37 · SC-BS-20: the form does not ask for a budget, and no text says that it does. */
+test("TC-BS-129 no budget in the form and in the documents", async ({ page }) => {
+  await stubTurnstile(page);
+  for (const path of ["./", "lang-en.html", "lang-it.html"]) {
+    await page.goto(path);
+    await expect(page.locator('#requestForm [name="budget"]')).toHaveCount(0);
+    await expect(page.locator("#request")).not.toContainText(/бюджет|budget/i);
+    const [city, date] = await Promise.all(["#rfCity", "#rfDate"].map(async id => (await page.locator(id).boundingBox())!));
+    expect(Math.abs(city.width - date.width)).toBeLessThan(2);
+    expect(Math.abs(city.y - date.y)).toBeLessThan(3);
+  }
+  for (const path of ["privacy.html", "consent.html"]) {
+    await page.goto(path);
+    await expect(page.locator("main")).not.toContainText(/бюджет/i);
+  }
+});
+
+/** TC-BS-130 · BS-R82 · SC-BS-49: search, language, then the red button at the right edge. */
+test("TC-BS-130 the request button closes the header", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "the button is in the header from 1100 px");
+  await stubTurnstile(page);
+  for (const width of [1440, 1100]) for (const path of ["./", "lang-en.html", "lang-it.html"]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(path);
+    const boxes = await Promise.all([".nav-links", "#searchToggle", ".nav-actions .lang", ".nav-cta"].map(async s => (await page.locator(s).boundingBox())!));
+    for (let i = 1; i < boxes.length; i++) expect(boxes[i].x).toBeGreaterThanOrEqual(boxes[i - 1].x + boxes[i - 1].width);
+    const edge = await page.locator(".nav-inner").evaluate(e => e.getBoundingClientRect().right);
+    expect(Math.abs(boxes[3].x + boxes[3].width - edge)).toBeLessThan(3);
+  }
+});

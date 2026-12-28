@@ -33,7 +33,6 @@ const payload = JSON.stringify({ lang, ok: r.ok, errName: r.errName, errContact:
       <div class="field-row">
         <div class="field"><label for="rfCity">{r.city}</label><input id="rfCity" name="city" maxlength="80" /></div>
         <div class="field"><label for="rfDate">{r.date}</label><input id="rfDate" name="event_date" type="date" /></div>
-        <div class="field"><label for="rfBudget">{r.budget}</label><input id="rfBudget" name="budget" maxlength="60" /></div>
       </div>
       <div class="field"><label for="rfComment">{r.comment}</label><textarea id="rfComment" name="comment" rows="3" maxlength="1000"></textarea></div>
       <div class="rf-trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off" /></label></div>
