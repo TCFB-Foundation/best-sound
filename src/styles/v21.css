@@ -48,13 +48,16 @@ html[data-motion=off] .scroll-progress{display:none}
 /* --- Artists: bento + shapes ---------------------------------------- */
 .bento-artists{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:clamp(190px,17vw,250px);gap:14px}
 .artist-card{flex:none;height:auto;min-height:0;grid-column:span 6;border-radius:8px;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .2s ease-out,box-shadow .25s;background:linear-gradient(140deg,#27222a,color-mix(in srgb,var(--red) 40%,#18191d))}
-.artist-card.is-big{grid-column:span 7;grid-row:span 2;clip-path:polygon(0 0,100% 0,100% calc(100% - 46px),calc(100% - 46px) 100%,0 100%)}
+.artist-card.is-big{grid-column:span 7;grid-row:span 2;border-radius:8px 8px 70px 8px}
 .artist-card:not(.is-big){grid-column:span 5}
 .artist-card:nth-child(2){border-radius:8px 70px 8px 8px}
 .artist-card:nth-child(3){border-radius:8px 8px 8px 70px}
 .artist-card:hover,.artist-card:focus-visible{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.012)}
 .artist-card:active,.tour-card:active,.gallery-item:active{scale:.985}
 .artist-card .card-content{left:12px;right:12px;bottom:12px;padding:14px 16px;border-radius:12px;background:rgba(10,10,12,.34);backdrop-filter:blur(14px) saturate(1.35);-webkit-backdrop-filter:blur(14px) saturate(1.35);border:1px solid var(--glass-line)}
+/* BS-R90: the caption follows the round corner of its card: 70px minus the 12px gap. */
+.artist-card.is-big .card-content{border-bottom-right-radius:58px}
+.artist-card:nth-child(3) .card-content{border-bottom-left-radius:58px;padding-left:30px}
 .card-title{font-size:clamp(1.5rem,1.1rem + 1vw,2.1rem)}
 .artist-card.is-big .card-title{font-size:clamp(1.9rem,1.2rem + 2.2vw,3.6rem);font-weight:620;transition:font-weight .35s}
 .artist-card.is-big:hover .card-title{font-weight:900}
@@ -209,7 +212,7 @@ html[data-motion=off] .geo-row{animation:none!important}
   body::after{display:none}
   .bento-artists{grid-template-columns:1fr;grid-auto-rows:360px} /* BS-R86: the face stays above the caption */
   .artist-card,.artist-card:not(.is-big){grid-column:1}
-  .artist-card.is-big{grid-row:span 1;height:auto;grid-auto-rows:260px;clip-path:polygon(0 0,100% 0,100% calc(100% - 30px),calc(100% - 30px) 100%,0 100%)}
+  .artist-card.is-big{grid-row:span 1;height:auto;grid-auto-rows:260px}
   .tour-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
   .gallery-grid{grid-template-columns:1fr 1fr;grid-auto-rows:150px;gap:10px}
   .gallery-item,.gallery-item.is-wide,.gallery-item.is-tall,.gallery-item:first-child,.gallery-item:last-child{grid-column:span 1;grid-row:span 1}
