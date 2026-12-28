@@ -13,6 +13,7 @@ test("TC-BS-131 every language page names the agency for search engines", async 
     await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /BEST SOUND/);
     await expect(page.locator(".footer-meta")).toContainText("BEST SOUND");
     if (lang === "ru") {
+      await expect(page.locator('meta[name="google-site-verification"]')).toHaveAttribute("content", /^[\w-]{43}$/);
       await expect(page).toHaveTitle(/Бест Саунд/);
       await expect(page.locator(".footer-meta")).toContainText("Бест Саунд");
     }

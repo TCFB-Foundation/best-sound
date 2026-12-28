@@ -7,7 +7,7 @@ import "../styles/v23.css";
 import { languages, pathOf, ui, type Lang } from "../i18n/ui";
 import { getImage } from "astro:assets";
 import { photos, heroSizes, heroWidths } from "../lib/site";
-import { agencyData } from "../lib/search";
+import { agencyData, GOOGLE_TOKEN } from "../lib/search";
 
 interface Props {
   lang: Lang;
@@ -36,6 +36,7 @@ const heroDesk = preloadHero ? await getImage({ src: photos.heroDesktop, format:
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {path === "" && <meta name="google-site-verification" content={GOOGLE_TOKEN} />}
     <link rel="canonical" href={abs(path)} />
     {!noindex && !legal && languages.map(l => <link rel="alternate" hreflang={l} href={abs(pathOf[l])} />)}
     {!noindex && !legal && <link rel="alternate" hreflang="x-default" href={abs("")} />}
