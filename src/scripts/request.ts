@@ -54,7 +54,7 @@ export function initRequestForm(): void {
     button.textContent = cfg.sending;
     const row = {
       name: val("name"), phone: orNull("phone"), email: orNull("email"), artist: orNull("artist"), city: orNull("city"),
-      event_date: orNull("event_date"), event_type: orNull("event_type"), budget: orNull("budget"), comment: orNull("comment"),
+      event_date: orNull("event_date"), event_type: orNull("event_type"), comment: orNull("comment"),
       lang: cfg.lang, consent: true, consent_version: CONSENT_VERSION
     };
     try {

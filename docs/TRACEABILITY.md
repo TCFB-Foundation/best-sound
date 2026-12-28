@@ -54,7 +54,7 @@
 | BS-R34 | SC-BS-18 | UC-BS-15 | TC-BS-48, TC-BS-49 | `src/content/artists.json`, `src/scripts/main.ts`, `src/components/DetailsDialog.astro` |
 | BS-R35 | SC-BS-19 | — | TC-BS-50 | `src/components/Footer.astro`, `src/scripts/motion.ts`, `src/styles/v23.css` |
 | BS-R36 | SC-BS-19 | UC-BS-16 | TC-BS-51 | `src/components/Header.astro`, `src/i18n/ui.ts`, `src/styles/v23.css` |
-| BS-R37 | SC-BS-20 | UC-BS-17 | TC-BS-52, TC-BS-53 | `src/components/RequestForm.astro`, `src/scripts/request.ts`, `src/i18n/request.ts`, `supabase/migrations/` |
+| BS-R37 | SC-BS-20 | UC-BS-17 | TC-BS-52, TC-BS-53, TC-BS-129 | `src/components/RequestForm.astro`, `src/scripts/request.ts`, `src/i18n/request.ts`, `supabase/migrations/` |
 | BS-R38 | SC-BS-20 | UC-BS-17 | TC-BS-54, TC-BS-55 | `supabase/migrations/20261221_001_requests.sql`, `supabase/tests/requests_rls.sql` |
 | BS-R39 | SC-BS-20 | UC-BS-17 | TC-BS-56 | ловушка и лимит 5/час: `request.ts`, триггер `requests_guard`; Turnstile: `supabase/functions/verify-request/`, `RequestForm.astro` (BS-D27) |
 | BS-R40 | SC-BS-21 | UC-BS-18 | TC-BS-57, TC-BS-64, TC-BS-65, TC-BS-66 | `src/pages/admin.astro`, `src/scripts/admin.ts`, `src/styles/admin.css`, `src/components/Footer.astro`, `supabase/migrations/20261221_002_admin.sql`, `supabase/tests/admin_rls.sql` | |
@@ -99,5 +99,6 @@
 | BS-R79 | SC-BS-47 | UC-BS-24 | TC-BS-127 | `src/components/Contacts.astro`, `src/i18n/ui.ts`, `src/scripts/live-content.ts` |
 | BS-R80 | — | — | TC-BS-124, TC-BS-125 | `scripts/csp.mjs`, `src/scripts/admin.ts` |
 | BS-R81 | SC-BS-48 | UC-BS-37 | TC-BS-128 | `src/lib/laws.ts`, `src/components/Laws.astro`, `src/pages/privacy.astro`, `src/pages/consent.astro`, `src/pages/terms.astro` |
+| BS-R82 | SC-BS-49 | UC-BS-24 | TC-BS-130 | `src/components/Header.astro` |
 | BS-NF10 | SC-BS-20, SC-BS-21 | — | TC-BS-55, TC-BS-62 | все этапы |
 | BS-NF11 | SC-BS-20 | UC-BS-17 | TC-BS-63 | `src/scripts/request.ts` (сообщение и почта агентства), данные сайта из JSON при сборке |

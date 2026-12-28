@@ -16,5 +16,5 @@ export const companyRows = (): [string, string][] => ([
 ] as [string, string][]).filter(([, v]) => v);
 
 /** Changes together with the text of consent.html and is saved with every request. */
-export const CONSENT_VERSION = "2026-12-23";
-export const EDITION = "23 декабря 2026 года";
+export const CONSENT_VERSION = "2026-12-28";
+export const EDITION = "28 декабря 2026 года";
