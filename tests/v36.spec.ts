@@ -5,6 +5,7 @@ const owner = { email: "owner@example.com", owner: true, me: true, last_sign_in:
 const second = { email: "second@example.com", owner: false, me: false, last_sign_in: null };
 
 async function open(page: Page, people: object[], answers: Record<string, string> = {}) {
+  await page.clock.setFixedTime(new Date("2026-12-28T12:00:00Z"));
   const calls: { name: string; body: unknown }[] = [];
   await page.route(/supabase\.co\/(auth|rest)\//, async route => {
     const name = new URL(route.request().url()).pathname.split("/").at(-1)!;
@@ -34,8 +35,8 @@ async function open(page: Page, people: object[], answers: Record<string, string
 
 test("TC-BS-89 the list shows e-mails and the last sign-in", async ({ page }) => {
   await open(page, [owner, second]);
-  await expect(page.locator(".admin-person").nth(0)).toContainText(/owner@example\.com.*это вы · последний вход 22 декабря 2026/);
-  await expect(page.locator(".admin-person").nth(1)).toContainText("ещё не входил");
+  await expect(page.locator(".admin-person").nth(0)).toContainText(/owner@example\.com.*Это вы Владелец Последний вход: 22 декабря/);
+  await expect(page.locator(".admin-person").nth(1)).toContainText("Ещё не входил");
   await expect(page.locator(".admin-person").nth(0).locator("button")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
   await page.click('#cabTabs [data-tab="home"]');
@@ -100,7 +101,7 @@ test("TC-BS-121 no access, no letter; a letter that failed can be sent again", a
   await page.click('#cabInvite button[type="submit"]');
   await expect(page.locator("#cabPeopleResult")).toContainText("Доступ открыт. Письмо не ушло.");
   answers.mail = "";
-  await page.getByRole("button", { name: "Прислать письмо на new@example.com" }).click();
+  await page.getByRole("button", { name: "Отправить письмо ещё раз на new@example.com" }).click();
   await expect(page.locator("#cabPeopleResult")).toHaveText("Письмо со входом отправлено на new@example.com.");
   expect(letters()).toBe(2);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);

@@ -8,6 +8,8 @@ import { initSlideshows } from "./slideshow";
 import { initVideos } from "./videos";
 import { initConcertDialog } from "./concert";
 import { goToRequest, initCtaBar } from "./cta";
+import { initSearch } from "./search";
+import { esc } from "../lib/tours-view";
 import { initPwa } from "./pwa";
 import { initRequestForm } from "./request";
 import { applyTours, initLiveTours, refreshTours } from "./live-tours";
@@ -20,9 +22,6 @@ const data = JSON.parse($("siteData").textContent ?? "{}") as SiteData;
 const nav = $("siteNav");
 const menu = $("menuToggle");
 const searchToggle = $("searchToggle");
-const searchPanel = $("searchPanel");
-const search = $("siteSearch") as HTMLInputElement;
-const results = $("searchResults");
 const dialog = $("detailsDialog") as HTMLDialogElement;
 let lastTrigger: HTMLElement | null = null;
 let dialogArtist = "";
@@ -37,31 +36,10 @@ function setMenu(open: boolean) {
   nav.classList.toggle("open", open);
   menu.setAttribute("aria-expanded", String(open));
 }
-function setSearch(open: boolean) {
-  searchPanel.classList.toggle("open", open);
-  searchToggle.setAttribute("aria-expanded", String(open));
-  if (open) { setMenu(false); search.focus(); }
-}
 menu.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
 document.querySelectorAll("#navLinks a").forEach(a => a.addEventListener("click", () => setMenu(false)));
-searchToggle.addEventListener("click", () => setSearch(!searchPanel.classList.contains("open")));
+const search = initSearch(data, () => setMenu(false));
 
-// --- Search (UC-BS-02) ----------------------------------------------------
-const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-function escapeHtml(s: string) {
-  return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-}
-function renderSearch() {
-  const q = norm(search.value.trim());
-  if (!q) { results.innerHTML = ""; return; }
-  const aa = data.artists.filter(a => !a.hidden && norm(`${a.name} ${a.description}`).includes(q));
-  const tt = data.tours.filter(x => norm(`${artistName(x.artist)} ${x.year} ${x.title} ${x.dates.map(d => d.cityAll).join(" ")}`).includes(q)).slice(0, 7);
-  results.innerHTML =
-    aa.map(a => `<button type="button" data-artist="${a.id}">${escapeHtml(a.name)}<small>${escapeHtml(a.description)}</small></button>`).join("") +
-    tt.map(x => `<button type="button" data-tour="${x.id}">${escapeHtml(artistName(x.artist))} · ${x.year}<small>${escapeHtml(x.title)} · ${escapeHtml(x.count)}</small></button>`).join("") +
-    (!aa.length && !tt.length ? `<p class="search-empty">${escapeHtml(data.ui.searchEmpty)}</p>` : "");
-}
-search.addEventListener("input", renderSearch);
 const artistName = (id: string) => data.artists.find(a => a.id === id)?.name ?? id;
 
 // --- Details dialog (UC-BS-03) --------------------------------------------
@@ -70,17 +48,17 @@ function renderBio(artist?: SiteData["artists"][number]) {
   const box = $("modalBio");
   box.hidden = !artist;
   if (!artist) { box.textContent = ""; return; }
-  const label = (text: string) => `<div class="section-label">${escapeHtml(text)}</div>`;
-  const paragraphs = artist.bio.split("\n\n").map(p => `<p>${escapeHtml(p)}</p>`).join("");
-  const listen = artist.listen.map(l => `<li><strong>${escapeHtml(l.title)}</strong> <span>${escapeHtml(l.note)}</span></li>`).join("");
-  const sources = artist.sources.map(s => `<a class="modal-source" href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.name)} ↗</a>`).join("");
+  const label = (text: string) => `<div class="section-label">${esc(text)}</div>`;
+  const paragraphs = artist.bio.split("\n\n").map(p => `<p>${esc(p)}</p>`).join("");
+  const listen = artist.listen.map(l => `<li><strong>${esc(l.title)}</strong> <span>${esc(l.note)}</span></li>`).join("");
+  const sources = artist.sources.map(s => `<a class="modal-source" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)} ↗</a>`).join("");
   // BS-R65: an artist added in the cabinet may have no biography, recordings or sources
   box.innerHTML = (artist.bio ? label(data.ui.modalBio) + paragraphs : "") +
     (listen ? `${label(data.ui.modalListen)}<ul class="modal-listen">${listen}</ul>` : "") +
-    (sources ? `<p class="modal-sources">${escapeHtml(data.ui.modalSource)}: ${sources}</p>` : "");
+    (sources ? `<p class="modal-sources">${esc(data.ui.modalSource)}: ${sources}</p>` : "");
 }
 function openDetail(kind: "tour" | "artist", id: string, trigger: HTMLElement) {
-  setSearch(false);
+  search.close();
   const meta = $("modalMeta"), title = $("modalTitle"), desc = $("modalDesc"), dates = $("modalDates");
   const image = $("modalImage") as HTMLImageElement;
   let artistId = id;
@@ -92,7 +70,7 @@ function openDetail(kind: "tour" | "artist", id: string, trigger: HTMLElement) {
     title.textContent = artistName(tour.artist);
     desc.textContent = tour.count;
     renderBio();
-    dates.innerHTML = `<div class="section-label">${escapeHtml(data.ui.modalDates)}</div><ul class="modal-list">${tour.dates.map(d => `<li>${escapeHtml(d.label)} · ${escapeHtml(d.city)}</li>`).join("")}</ul>`;
+    dates.innerHTML = `<div class="section-label">${esc(data.ui.modalDates)}</div><ul class="modal-list">${tour.dates.map(d => `<li>${esc(d.label)} · ${esc(d.city)}</li>`).join("")}</ul>`;
   } else {
     const artist = data.artists.find(a => a.id === id);
     if (!artist) return;
@@ -100,8 +78,8 @@ function openDetail(kind: "tour" | "artist", id: string, trigger: HTMLElement) {
     title.textContent = artist.name;
     desc.textContent = artist.description;
     renderBio(artist);
-    const list = data.tours.filter(x => x.artist === id).map(x => `<li>${x.year} · ${escapeHtml(x.title)} · ${escapeHtml(x.count)}</li>`).join("");
-    dates.innerHTML = list && `<div class="section-label">${escapeHtml(data.ui.modalArchive)}</div><ul class="modal-list">${list}</ul>`;
+    const list = data.tours.filter(x => x.artist === id).map(x => `<li>${x.year} · ${esc(x.title)} · ${esc(x.count)}</li>`).join("");
+    dates.innerHTML = list && `<div class="section-label">${esc(data.ui.modalArchive)}</div><ul class="modal-list">${list}</ul>`;
   }
   const name = artistName(artistId);
   image.src = (kind === "tour" ? data.tourImages[id] : undefined) ?? data.images[artistId] ?? "";
@@ -151,11 +129,9 @@ document.addEventListener("click", e => {
     const row = document.getElementById(scroll.dataset.scroll!);
     row?.scrollBy({ left: Math.round(row.clientWidth * 0.8) * Number(scroll.dataset.dir), behavior: "smooth" });
   }
-  if (!target.closest("#searchPanel, #searchToggle") && searchPanel.classList.contains("open")) setSearch(false);
 });
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
-  if (searchPanel.classList.contains("open")) { setSearch(false); searchToggle.focus(); }
   if (nav.classList.contains("open")) { setMenu(false); menu.focus(); }
 });
 

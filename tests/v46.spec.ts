@@ -121,18 +121,16 @@ test("TC-BS-119 rare tools stand on the right, new requests come without a butto
 test("TC-BS-119 my password and the access of other people are two separate parts", async ({ page }) => {
   await cabinet(page);
   await page.click("#cabSetOpen");
-  const mine = page.locator(".cab-part").first(), danger = page.locator(".cab-danger");
-  await expect(page.locator(".cab-part h2")).toHaveText(["Мой пароль", "Опасная зона: доступ других людей"]);
+  const mine = page.locator(".cab-part").first(), others = page.locator(".cab-part").nth(1);
+  await expect(page.locator(".cab-part h2")).toHaveText(["Мой пароль", "Кто входит в кабинет", "Добавить организатора"]);
   await expect(mine.getByRole("button")).toHaveText(["Сменить мой пароль"]);
-  await expect(danger.locator(".admin-person")).toHaveCount(1);
-  await expect(danger.getByRole("button", { name: "Открыть доступ" })).toBeVisible();
-  const border = (l: typeof mine) => l.evaluate(e => getComputedStyle(e).borderColor);
-  expect(await border(mine)).not.toBe(await border(danger));
+  await expect(others.locator(".admin-person")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Открыть доступ" })).toBeVisible();
   expect(await fits(page)).toBe(true);
   await page.click("#cabPassOpen");
   await expect(page.locator("#cabPassword")).toBeVisible();
   await page.click("#cabUp");
-  await expect(danger).toBeVisible();
+  await expect(others).toBeVisible();
 });
 
 test("TC-BS-120 a drawn cover is changed right from the list", async ({ page }) => {

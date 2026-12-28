@@ -12,10 +12,13 @@ export interface SiteData {
   artistShots: Record<string, string>;
   sitePhotos: Record<import("../lib/content-schema").PhotoSet, import("../lib/content-schema").BlockPhoto[]>;
   tourImages: Record<string, string>;
+  /** BS-R88: small square copies for the search, by the address of the large photo. */
+  thumbs: Record<string, string>;
+  find: import("../i18n/find").FindWords;
   photos: import("../lib/tours-view").Photos;
   dialog: Record<string, string>;
   names: Record<string, string>;
-  ui: { modalArchive: string; modalDates: string; searchEmpty: string; modalRequest: string; modalBio: string; modalSource: string; modalListen: string };
+  ui: { modalArchive: string; modalDates: string; modalRequest: string; modalBio: string; modalSource: string; modalListen: string };
 }
 
 export function $(id: string): HTMLElement {

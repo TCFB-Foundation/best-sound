@@ -121,7 +121,7 @@
 .cab-more .btn-red { gap: 12px; }
 .cab-more small { color: #c3c5cc; font-size: 15px; line-height: 1.4; }
 
-/* BS-R75: my password and the access of other people never look alike. */
+/* BS-R75, BS-R89: my password, the people and a new person are three parts; only the danger is red. */
 .cab-settings { display: grid; gap: 28px; max-width: 760px; }
 .cab-part { display: grid; gap: 14px; justify-items: start; padding: clamp(18px, 3vw, 28px); border: 1px solid var(--line); border-radius: 18px; background: #1b1d22; }
 .cab-part > * { max-width: 100%; }
@@ -130,15 +130,30 @@
 .cab-part h3 { font-size: 19px; }
 .cab-part p { color: #c3c5cc; line-height: 1.5; overflow-wrap: anywhere; }
 .cab-part .btn { gap: 12px; }
-.cab-danger { border: 2px solid #c93643; background: #1e1215; }
-.cab-danger h2 { color: #ff8f99; }
-.cab-danger :is(.admin-people, #cabInvite) { width: 100%; }
-.cab-danger .admin-person { border-color: #54262c; }
-.cab-danger .admin-person span { font-size: 16px; }
-.cab-danger #cabInvite { gap: 10px; padding-top: 20px; border-color: #54262c; }
-.cab-danger .admin-person > .admin-remove { min-height: 48px; padding: 8px 18px; border: 2px solid #c93643; border-radius: 12px; color: #ff8f99; font-weight: 700; text-decoration: none; }
-.cab-danger .admin-person > .admin-remove:hover { background: #c93643; color: #fff; }
-.cab-danger .admin-confirm p { font-size: 17px; }
+.cab-part :is(.admin-people, #cabInvite) { width: 100%; }
+.cab-part .admin-people { gap: 12px; }
+.cab-part .admin-person { display: grid; align-items: center; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 14px; padding: 16px; border: 1px solid #34353d; border-radius: 14px; background: #141519; }
+.cab-part .cab-letter { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #3a3b45; font-size: 22px; font-weight: 800; }
+.cab-part .cab-person { display: grid; gap: 6px; }
+.cab-person strong { overflow-wrap: anywhere; font-size: 18px; line-height: 1.3; }
+.cab-person > span { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 16px; }
+.cab-person small { color: #a7a8b1; font-size: 16px; }
+.cab-person em { padding: 3px 10px; border-radius: 20px; background: #2f3038; color: #ececf0; font-size: 15px; font-style: normal; font-weight: 600; }
+.cab-part .cab-wait { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; justify-items: start; padding: 14px 16px; border-radius: 12px; background: #2a2414; }
+.cab-wait p { color: #f3e3b4; font-size: 16px; }
+.cab-part .admin-person > .admin-remove { min-height: 48px; padding: 8px 16px; border: 1px solid #7c3038; border-radius: 12px; color: #ff8f99; font-weight: 700; text-decoration: none; }
+.cab-part .admin-person > .admin-remove:hover { background: #c93643; color: #fff; }
+.cab-danger { padding: 18px; border: 2px solid #c93643; border-radius: 12px; background: #1e1215; }
+.cab-danger h3 { display: flex; grid-column: 1 / -1; gap: 10px; align-items: center; color: #ff8f99; }
+.cab-danger p { font-size: 17px; }
+.cab-how { display: grid; gap: 8px; margin: 0; padding-left: 24px; color: #c3c5cc; font-size: 17px; line-height: 1.45; }
+.cab-how li::marker { color: #fff; font-weight: 800; }
+.cab-part #cabInvite { gap: 10px; padding-top: 0; border: 0; }
+.cab-part #cabInvite label { font-size: 17px; }
+.cab-said:empty { margin-top: -14px !important; }
+.cab-said:not(:empty) { width: 100%; padding: 14px 16px; border-left: 4px solid #6f717c; border-radius: 8px; background: #24262d; color: #f8f8fa !important; font-size: 17px; }
+.cab-said.is-good { border-color: #46b97a; }
+.cab-said.is-bad { border-color: #ff6b72; }
 
 /* Parts of the site as pictures. */
 #cabOnSite { margin-bottom: 18px; }
@@ -201,7 +216,15 @@
   .cab-status { grid-template-columns: minmax(0, 1fr); }
   .cab-cover { grid-template-columns: minmax(0, 1fr); }
   .cab .cab-drop { min-height: 150px; }
-  .cab-danger .admin-invite { grid-template-columns: minmax(0, 1fr); }
+  .cab-part .admin-invite { grid-template-columns: minmax(0, 1fr); }
+  .cab-part .admin-person { grid-template-columns: 44px minmax(0, 1fr); padding: 14px; }
+  .cab-part .cab-letter { width: 44px; height: 44px; font-size: 19px; }
+  .cab-person strong { font-size: 17px; }
+  .cab-part .admin-person > :is(.admin-remove, .admin-confirm) { grid-column: 1 / -1; }
+  .cab-wait .btn { width: 100%; padding-inline: 10px; white-space: normal; }
+  .cab-danger { grid-template-columns: minmax(0, 1fr); padding: 14px; }
+  .cab-part .admin-person > .admin-remove { order: 1; }
+  .cab-part .admin-person > .cab-danger { order: 2; }
   .cab-news .btn, .cab-row > .btn, #cabTourAdd, #cabArtistAdd { width: 100%; }
   .cab-do > * { min-height: 96px; padding: 14px 16px; }
   .cab-row { grid-template-columns: minmax(0, 1fr); }
