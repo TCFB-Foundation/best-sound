@@ -60,7 +60,7 @@
 | BS-R40 | SC-BS-21 | UC-BS-18 | TC-BS-57, TC-BS-64, TC-BS-65, TC-BS-66 | `src/pages/admin.astro`, `src/scripts/admin.ts`, `src/styles/admin.css`, `src/components/Footer.astro`, `supabase/migrations/20261221_002_admin.sql`, `supabase/tests/admin_rls.sql` | |
 | BS-R41 | SC-BS-22, SC-BS-38 | UC-BS-19 | TC-BS-58, TC-BS-93, TC-BS-94, TC-BS-105, TC-BS-110, TC-BS-111 | `src/scripts/admin-tours.ts`, `src/scripts/live-tours.ts`, `src/lib/tours-view.ts`, `supabase/migrations/20261222_006_tours.sql`, `supabase/migrations/20261222_010_tour_photos.sql` |
 | BS-R42 | SC-BS-23 | UC-BS-20 | TC-BS-59, TC-BS-95, TC-BS-96 | `src/scripts/admin-artists.ts`, `src/scripts/live-artists.ts`, `src/lib/artists-view.ts`, `supabase/migrations/20261222_007_artists.sql` |
-| BS-R43 | SC-BS-20 | UC-BS-21 | TC-BS-60 | этап 5: Edge Function, Resend (код ещё не написан) |
+| BS-R43 | SC-BS-58 | UC-BS-21 | TC-BS-60, TC-BS-145 | `supabase/functions/verify-request/index.ts` |
 | BS-R44 | SC-BS-20, SC-BS-21 | — | TC-BS-61 | этап 5: GitHub Actions по расписанию (код ещё не написан) |
 | BS-R45 | SC-BS-24 | UC-BS-22 | TC-BS-64, TC-BS-67, TC-BS-68, TC-BS-119 | `src/scripts/admin.ts`, `src/pages/admin.astro`, `supabase/migrations/20261221_003_admin_delete.sql` |
 | BS-R46 | SC-BS-25 | UC-BS-23 | TC-BS-69 | `src/pages/privacy.astro` |
@@ -110,5 +110,6 @@
 | BS-R90 | SC-BS-55 | UC-BS-03 | TC-BS-140 | `src/styles/v21.css` |
 | BS-R91 | SC-BS-56 | UC-BS-17 | TC-BS-141 | `src/components/RequestForm.astro`, `src/scripts/request.ts`, `src/i18n/request.ts` |
 | BS-R92 | SC-BS-57 | UC-BS-17 | TC-BS-142 | `src/styles/v21.css`, `src/styles/v23.css`, `src/styles/global.css`, `src/scripts/videos.ts` |
+| BS-R93 | SC-BS-58 | UC-BS-21 | TC-BS-60, TC-BS-143, TC-BS-144, TC-BS-145 | `supabase/functions/verify-request/letter.ts`, `public/assets/mail/request.jpg`, `scripts/mail-picture.mjs`, `src/scripts/admin.ts` |
 | BS-NF10 | SC-BS-20, SC-BS-21 | — | TC-BS-55, TC-BS-62 | все этапы |
 | BS-NF11 | SC-BS-20 | UC-BS-17 | TC-BS-63 | `src/scripts/request.ts` (сообщение и почта агентства), данные сайта из JSON при сборке |
