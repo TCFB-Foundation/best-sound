@@ -56,3 +56,14 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # BS-R84: a refused notice must not look like a failed deploy, so the job may fail on its own.
+  notify-search:
+    needs: deploy
+    if: github.event_name == 'push'
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tell Yandex, Bing and other IndexNow engines about the new version
+        run: node scripts/indexnow.mjs

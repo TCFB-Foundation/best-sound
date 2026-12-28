@@ -21,7 +21,7 @@ export function csp() {
         for (const page of pages) {
           const html = await readFile(root + page, "utf8");
           const human = html.includes(`${TURNSTILE}/`); // only pages with the request form
-          const inline = [...html.matchAll(/<script(?![^>]*\ssrc=)([^>]*)>([\s\S]*?)<\/script>/g)].filter(m => !/type="application\/json"/.test(m[1] ?? ""));
+          const inline = [...html.matchAll(/<script(?![^>]*\ssrc=)([^>]*)>([\s\S]*?)<\/script>/g)].filter(m => !/type="application\/(ld\+)?json"/.test(m[1] ?? ""));
           const hashes = inline.map(m => `'sha256-${createHash("sha256").update(m[2] ?? "").digest("base64")}'`);
           const policy = [
             "default-src 'self'",

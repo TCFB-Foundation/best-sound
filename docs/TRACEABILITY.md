@@ -100,5 +100,8 @@
 | BS-R80 | — | — | TC-BS-124, TC-BS-125 | `scripts/csp.mjs`, `src/scripts/admin.ts` |
 | BS-R81 | SC-BS-48 | UC-BS-37 | TC-BS-128 | `src/lib/laws.ts`, `src/components/Laws.astro`, `src/pages/privacy.astro`, `src/pages/consent.astro`, `src/pages/terms.astro` |
 | BS-R82 | SC-BS-49 | UC-BS-24 | TC-BS-130 | `src/components/Header.astro` |
+| BS-R83 | SC-BS-50 | UC-BS-38 | TC-BS-131, TC-BS-133 | `src/lib/search.ts`, `src/layouts/Layout.astro`, `src/i18n/ui.ts`, `src/components/Footer.astro` |
+| BS-R84 | SC-BS-50 | UC-BS-38 | TC-BS-132, TC-BS-133 | `scripts/indexnow.mjs`, `.github/workflows/`, `public/sitemap.xml` |
+| BS-R85 | SC-BS-50 | UC-BS-38 | TC-BS-131, TC-BS-133 | `src/lib/search.ts`, `src/layouts/Layout.astro` |
 | BS-NF10 | SC-BS-20, SC-BS-21 | — | TC-BS-55, TC-BS-62 | все этапы |
 | BS-NF11 | SC-BS-20 | UC-BS-17 | TC-BS-63 | `src/scripts/request.ts` (сообщение и почта агентства), данные сайта из JSON при сборке |
