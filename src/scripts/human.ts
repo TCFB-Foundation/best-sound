@@ -35,16 +35,17 @@ async function ask(): Promise<string> {
   await warmUp();
   const turnstile = api();
   if (!turnstile) return "";
+  const box = document.getElementById("cabHuman")!;
   return new Promise(done => {
     clearTimeout(silent);
     silent = setTimeout(() => answer(""), PATIENCE);
-    answer = token => { clearTimeout(silent); done(token); };
+    answer = token => { clearTimeout(silent); box.classList.remove("is-asking"); done(token); };
     if (widget) turnstile.reset(widget);
-    else widget = turnstile.render(document.getElementById("cabHuman")!, {
+    else widget = turnstile.render(box.querySelector("div")!, {
       sitekey: TURNSTILE_SITE_KEY, theme: "dark", language: "ru", execution: "execute", appearance: "interaction-only", retry: "never",
       callback: (token: string) => answer(token),
       "error-callback": () => { answer(""); return true; },
-      "before-interactive-callback": () => clearTimeout(silent), // a person needs time to press it
+      "before-interactive-callback": () => { clearTimeout(silent); box.classList.add("is-asking"); box.focus(); }, // a person needs time to press it
       "timeout-callback": () => answer("")
     });
     turnstile.execute(widget);
