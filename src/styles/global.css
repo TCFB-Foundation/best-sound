@@ -129,5 +129,5 @@ html[data-motion="off"] .stage-light{display:none}
 .motion-toggle[aria-pressed="false"] [data-motion-state]{color:#ff8f99}
 /* Privacy page */
 .nav-static{position:absolute}
-.nav-back{margin-left:auto;font-size:13px;font-weight:800}
+.nav-back{margin-left:auto;padding-block:14px;font-size:13px;font-weight:800}
 .legal{max-width:850px;margin:0 auto;padding:145px 24px 100px}.legal h1{font-size:clamp(32px,6vw,58px);letter-spacing:-.06em;line-height:1.1;margin:25px 0 40px}.legal h2{font-size:22px;margin-top:38px}.legal p,.legal li{color:#c8c9d0;line-height:1.8}.legal a:not(.brand){color:#fff;text-decoration:underline;text-underline-offset:4px}.legal .back{font-weight:800;color:#f16d75;text-decoration:none}.legal .note{border-left:3px solid #e50914;padding:14px 20px;background:#17181c}.legal-back{margin-top:46px}
