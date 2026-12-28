@@ -32,6 +32,9 @@ function startIntro(): void {
   // The button must never cover the footer controls (BS-NF08): hide it while the footer is on screen.
   const footer = document.querySelector(".footer");
   if (footer) new IntersectionObserver(es => fab.classList.toggle("is-away", es.some(e => e.isIntersecting))).observe(footer);
+  // BS-R92: on a phone a silent button does not lie on the form either. While sound plays it stays as a small round one at the right, to switch it off.
+  const request = document.getElementById("request");
+  if (request) new IntersectionObserver(es => fab.classList.toggle("is-form", es.at(-1)!.isIntersecting), { rootMargin: "0px 0px -60px" }).observe(request);
   video.muted = false;
   video.volume = 0.8;
   video.play().then(() => { off(); sync(); }).catch(() => {

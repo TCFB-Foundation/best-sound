@@ -11,7 +11,7 @@ export const requestText = {
     consent: "Согласен(на) на обработку персональных данных", consentText: "текст согласия", policy: "Политика обработки данных",
     send: "Отправить заявку", sending: "Отправляю…",
     ok: "Спасибо! Заявка отправлена, агентство свяжется с вами.",
-    errName: "Укажите имя", errContact: "Укажите телефон или почту", errPhone: "Проверьте номер телефона", errEmail: "Проверьте адрес почты", errConsent: "Нужно согласие на обработку данных",
+    errName: "Укажите имя", errContact: "Укажите телефон или почту", errPhone: "Проверьте номер телефона", errEmail: "Проверьте адрес почты", errDate: "Проверьте дату: она уже прошла или слишком далёкая", left: "Осталось знаков:", errConsent: "Нужно согласие на обработку данных",
     errLimit: "Слишком много заявок с вашего адреса. Попробуйте позже или напишите на почту.",
     errDown: "Сейчас заявку отправить не удалось. Напишите нам на почту:",
     errCheck: "Не удалось проверить, что вы человек. Попробуйте ещё раз."
@@ -25,7 +25,7 @@ export const requestText = {
     consent: "I agree to the processing of my personal data", consentText: "consent text (in Russian)", policy: "Data processing policy (in Russian)",
     send: "Send request", sending: "Sending…",
     ok: "Thank you! Your request has been sent and the agency will contact you.",
-    errName: "Please enter your name", errContact: "Please enter a phone or email", errPhone: "Please check the phone number", errEmail: "Please check the email address", errConsent: "Consent to data processing is required",
+    errName: "Please enter your name", errContact: "Please enter a phone or email", errPhone: "Please check the phone number", errEmail: "Please check the email address", errDate: "Please check the date: it is in the past or too far ahead", left: "Characters left:", errConsent: "Consent to data processing is required",
     errLimit: "Too many requests from your address. Try again later or send an email.",
     errDown: "We could not send the request right now. Please write to us:",
     errCheck: "We could not confirm you are a human. Please try again."
@@ -39,7 +39,7 @@ export const requestText = {
     consent: "Acconsento al trattamento dei dati personali", consentText: "testo del consenso (in russo)", policy: "Informativa sul trattamento dei dati (in russo)",
     send: "Invia la richiesta", sending: "Invio…",
     ok: "Grazie! La richiesta è stata inviata e l'agenzia vi contatterà.",
-    errName: "Inserite il nome", errContact: "Inserite telefono o email", errPhone: "Controllate il numero di telefono", errEmail: "Controllate l'indirizzo email", errConsent: "Serve il consenso al trattamento dei dati",
+    errName: "Inserite il nome", errContact: "Inserite telefono o email", errPhone: "Controllate il numero di telefono", errEmail: "Controllate l'indirizzo email", errDate: "Controllate la data: è passata o troppo lontana", left: "Caratteri rimasti:", errConsent: "Serve il consenso al trattamento dei dati",
     errLimit: "Troppe richieste dal vostro indirizzo. Riprovate più tardi o scrivete via email.",
     errDown: "Non è stato possibile inviare la richiesta. Scriveteci all'indirizzo:",
     errCheck: "Non è stato possibile verificare che siete una persona. Riprovate."

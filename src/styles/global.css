@@ -127,7 +127,7 @@ html[data-motion="off"] .stage-light{display:none}
 .upcoming-photo{position:relative;min-height:300px;background:linear-gradient(140deg,#27222a,#3e0e14)}
 .upcoming-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%;filter:brightness(.85)}
 .upcoming-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 60%,#18121500)}
-.upcoming-body{padding:28px 30px 26px}
+.upcoming-body{padding:28px 30px 26px;min-width:0;overflow-wrap:anywhere}
 .upcoming-artist{font-size:clamp(28px,3.2vw,44px);line-height:1;letter-spacing:-.05em;margin:10px 0 18px}
 .upcoming-next{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding:14px 16px;border-left:3px solid var(--red);background:rgba(229,9,20,.08);border-radius:0 6px 6px 0;margin-bottom:18px}
 .upcoming-next-label{flex-basis:100%;font-size:11px;font-weight:850;letter-spacing:.14em;text-transform:uppercase;color:#ff8f99}
