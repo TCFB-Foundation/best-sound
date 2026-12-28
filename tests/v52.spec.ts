@@ -23,16 +23,16 @@ for (const [path, left] of [["./", "Осталось знаков: 0"], ["lang-e
     await page.fill("#rfEmail", "t@example.com");
     await expect(page.locator('[data-left="email"]')).toBeHidden();
     await page.locator("#requestForm .consent input").check();
-    for (const wrong of ["0002-01-01", day(0, -1), day(6)]) {
+    for (const wrong of ["0002-01-01", day(0, -1), "2046-01-01"]) {
       await page.fill("#rfDate", wrong);
       await page.click("#rfSend");
       await expect(page.locator('[data-err="date"]')).not.toBeEmpty();
     }
     expect(sent).toHaveLength(0);
-    await page.fill("#rfDate", day(0));
+    await page.fill("#rfDate", "2045-12-31");
     await page.click("#rfSend");
     await expect(page.locator("#rfStatus.is-ok")).toBeVisible();
-    expect(sent.map(r => r.event_date)).toEqual([day(0)]);
+    expect(sent.map(r => r.event_date)).toEqual(["2045-12-31"]);
     await expect(page.locator('[data-left="city"]')).toBeHidden();
   });
 }

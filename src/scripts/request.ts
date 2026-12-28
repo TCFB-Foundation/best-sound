@@ -26,13 +26,13 @@ export function initRequestForm(): void {
     field.addEventListener("input", tell);
     form.addEventListener("reset", () => { box.textContent = ""; });
   }
-  // BS-R91: a concert is ahead, at most five years. The limits are set when the field is used: the page may stay open past midnight.
+  // BS-R91: from today to the end of 2045. "Today" is set when the field is used: the page may stay open past midnight.
   const date = form.elements.namedItem("event_date") as HTMLInputElement;
-  const iso = (years: number): string => {
+  date.max = "2045-12-31";
+  const limits = () => {
     const d = new Date();
-    return `${d.getFullYear() + years}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    date.min = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   };
-  const limits = () => { date.min = iso(0); date.max = iso(5); };
   limits();
   date.addEventListener("focus", limits);
 
