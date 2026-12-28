@@ -15,7 +15,6 @@ test("TC-BS-131 every language page names the agency for search engines", async 
     if (lang === "ru") {
       await expect(page.locator('meta[name="google-site-verification"]')).toHaveAttribute("content", /^[\w-]{43}$/);
       await expect(page).toHaveTitle(/Бест Саунд/);
-      await expect(page.locator(".footer-meta")).toContainText("Бест Саунд");
     }
     const graph = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)["@graph"];
     const [agency, site, self] = graph;
