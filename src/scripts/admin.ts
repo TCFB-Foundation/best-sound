@@ -488,6 +488,14 @@ async function showList(again = false) {
     // the list works without the new names too
     [rows] = await Promise.all([fetchRows(), loadNames(api).catch(() => undefined)]);
     $("cabSetOpen").hidden = $("cabTabs").hidden = false;
+    // BS-R93: the letter about a new request opens that request, also after the password was asked
+    const wanted = new URLSearchParams(location.search).get("request");
+    if (wanted) {
+      history.replaceState(history.state, "", location.pathname);
+      if (!rows.some(r => r.id === wanted)) { await goTab("requests", { step: false }); say("Этой заявки уже нет: её удалили."); return; }
+      await goTab("request", { step: false, id: wanted });
+      return;
+    }
     const tab = last?.tab && last.tab !== "password" && last.tab in TABS ? last.tab : "home";
     await goTab(tab, { step: false, ...(tab === "request" && last?.id ? { id: last.id } : {}) });
   } catch (error) {
