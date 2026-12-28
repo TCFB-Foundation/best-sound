@@ -105,5 +105,7 @@
 | BS-R85 | SC-BS-50 | UC-BS-38 | TC-BS-131, TC-BS-133 | `src/lib/search.ts`, `src/layouts/Layout.astro` |
 | BS-R86 | SC-BS-51 | UC-BS-03, UC-BS-17 | TC-BS-134 | `src/styles/v21.css`, `src/styles/v23.css`, `src/styles/global.css`, `scripts/app-shots.mjs`, `scripts/cabinet-shots.mjs` |
 | BS-R87 | SC-BS-52 | UC-BS-39 | TC-BS-135, TC-BS-136 | `src/scripts/human.ts`, `src/scripts/admin.ts`, `src/pages/admin.astro` |
+| BS-R88 | SC-BS-53 | UC-BS-40 | TC-BS-137, TC-BS-138 | `src/lib/find.ts`, `src/scripts/search.ts`, `src/i18n/find.ts`, `src/components/Header.astro` |
+| BS-R89 | SC-BS-54 | UC-BS-29 | TC-BS-139 | `src/scripts/admin-people.ts`, `src/pages/admin.astro`, `src/styles/cabinet.css` |
 | BS-NF10 | SC-BS-20, SC-BS-21 | — | TC-BS-55, TC-BS-62 | все этапы |
 | BS-NF11 | SC-BS-20 | UC-BS-17 | TC-BS-63 | `src/scripts/request.ts` (сообщение и почта агентства), данные сайта из JSON при сборке |

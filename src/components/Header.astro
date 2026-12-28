@@ -1,5 +1,6 @@
 ---
 import { languages, pathOf, ui, type Lang } from "../i18n/ui";
+import { findWords } from "../i18n/find";
 import Brand from "./Brand.astro";
 import Icon from "./Icon.astro";
 interface Props { lang: Lang; hasUpcoming: boolean }
@@ -27,8 +28,13 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
       <button class="menu-button" type="button" id="menuToggle" aria-label={t.menu} aria-controls="navLinks" aria-expanded="false"><Icon name="menu" /></button>
     </div>
     <div class="search-panel" id="searchPanel">
-      <input id="siteSearch" type="search" autocomplete="off" placeholder={t.searchPlaceholder} aria-label={t.search} />
-      <div class="search-list" id="searchResults" aria-live="polite"></div>
+      <div class="search-field">
+        <Icon name="search" />
+        <input id="siteSearch" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder={t.searchPlaceholder} aria-label={t.search} aria-controls="searchResults" />
+        <button type="button" id="searchClear" hidden>{findWords[lang].clear}</button>
+      </div>
+      <p class="search-said" id="searchSaid" role="status"></p>
+      <div class="search-list" id="searchResults"></div>
     </div>
   </div>
 </header>

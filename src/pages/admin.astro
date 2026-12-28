@@ -106,21 +106,27 @@ const languages = [["ru", "По-русски"], ["en", "По-английски"
         <p>Касается только вас. Вы входите с почтой <strong id="cabMe"></strong></p>
         <button class="btn btn-dark" type="button" id="cabPassOpen"><CabIcon name="key" />Сменить мой пароль</button>
       </section>
-      <section class="cab-part cab-danger" aria-labelledby="cabPeopleTitle">
-        <h2 id="cabPeopleTitle"><CabIcon name="danger" />Опасная зона: доступ других людей</h2>
-        <p>Каждый организатор из списка видит все заявки, меняет сайт, может добавить и удалить других.</p>
-        <h3>Кто сейчас входит в кабинет</h3>
+      <section class="cab-part" aria-labelledby="cabPeopleTitle">
+        <h2 id="cabPeopleTitle">Кто входит в кабинет</h2>
+        <p>Все в этом списке видят заявки, меняют сайт и могут добавить или удалить организатора.</p>
         <ul id="cabPeople" class="admin-people"></ul>
+        <p id="cabPeopleResult" class="cab-said" role="status" aria-live="polite" tabindex="-1"></p>
+      </section>
+      <section class="cab-part" aria-labelledby="cabInviteTitle">
+        <h2 id="cabInviteTitle">Добавить организатора</h2>
+        <ol class="cab-how">
+          <li>Вы пишете почту человека.</li>
+          <li>Доступ открывается сразу.</li>
+          <li>Человеку приходит письмо. Он нажимает в нём кнопку и придумывает свой пароль.</li>
+        </ol>
         <form id="cabInvite">
-          <h3>Добавить организатора</h3>
-          <label for="cabInviteEmail">Его почта. Проверьте каждую букву</label>
+          <label for="cabInviteEmail">Почта нового организатора</label>
           <div class="admin-invite">
-            <input id="cabInviteEmail" type="email" autocomplete="off" required />
-            <button class="btn btn-dark" type="submit">Открыть доступ</button>
+            <input id="cabInviteEmail" type="email" autocomplete="off" placeholder="name@example.com" aria-describedby="cabInviteHint" required />
+            <button class="btn btn-red" type="submit">Открыть доступ</button>
           </div>
-          <p>Сначала откроется доступ, потом на эту почту само уйдёт письмо со входом.</p>
+          <p id="cabInviteHint">Проверьте каждую букву: в кабинет войдёт тот, у кого эта почта.</p>
         </form>
-        <p id="cabPeopleResult" class="admin-pass-result" role="status" aria-live="polite" tabindex="-1"></p>
       </section>
     </div>
     <form id="cabPassword" class="admin-login" hidden>

@@ -10,7 +10,14 @@ const ANSWERS: Record<string, string> = {
   owner: "Владельца удалить нельзя.",
   denied: "У вас больше нет доступа к этому списку."
 };
-const seen = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+/** BS-R89: «сегодня в 16:42», «вчера в 09:10», «23 декабря в 13:00», an older year is named. */
+function seen(iso: string): string {
+  const at = new Date(iso), now = new Date(), midnight = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const days = Math.round((midnight(now) - midnight(at)) / 864e5), time = at.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+  const year = at.getFullYear() === now.getFullYear() ? {} : { year: "numeric" } as const;
+  const day = days === 0 ? "сегодня" : days === 1 ? "вчера" : at.toLocaleDateString("ru-RU", { day: "numeric", month: "long", ...year });
+  return `${day} в ${time}`;
+}
 
 function make<K extends keyof HTMLElementTagNameMap>(tag: K, text: string, cls = ""): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
@@ -25,32 +32,40 @@ export function initPeople(rest: Rest, mail: (email: string) => Promise<string>)
   const form = document.getElementById("cabInvite") as HTMLFormElement;
   const field = document.getElementById("cabInviteEmail") as HTMLInputElement;
   const result = document.getElementById("cabPeopleResult") as HTMLElement;
+  const say = (text: string, kind: "" | "is-good" | "is-bad" = "") => { result.textContent = text; result.className = `cab-said ${kind}`; };
   const call = async (name: string, body: object) =>
     await (await rest(`rpc/${name}`, { method: "POST", body: JSON.stringify(body) })).json() as unknown;
 
   function item(person: Person): HTMLLIElement {
-    const row = make("li", "", "admin-person");
-    const about = make("div", "");
-    const note = person.me ? "это вы" : person.owner ? "владелец" : "";
-    about.append(make("strong", person.email), make("span", [note, person.last_sign_in ? `последний вход ${seen.format(new Date(person.last_sign_in))}` : "ещё не входил"].filter(Boolean).join(" · ")));
-    row.append(about);
+    const row = make("li", "", "admin-person"), letterOf = make("span", person.email.slice(0, 1).toUpperCase(), "cab-letter");
+    letterOf.setAttribute("aria-hidden", "true");
+    const about = make("div", "", "cab-person"), line = make("span", "");
+    // An address breaks after «@» first, not in the middle of a word.
+    const email = make("strong", ""), [box = "", host = ""] = person.email.split("@");
+    email.append(box, document.createElement("wbr"), `@${host}`);
+    const roles = [person.me && "Это вы", person.owner && "Владелец", !person.me && !person.owner && "Организатор"].filter(r => typeof r === "string");
+    line.append(...roles.flatMap(r => [make("em", r), " "]), make("small", person.last_sign_in ? `Последний вход: ${seen(person.last_sign_in)}` : "Ещё не входил"));
+    about.append(email, line);
+    row.append(letterOf, about);
     if (person.me || person.owner) return row;
-    if (!person.last_sign_in) {
-      const again = make("button", "Прислать письмо", "admin-link");
-      again.type = "button";
-      again.setAttribute("aria-label", `Прислать письмо на ${person.email}`);
-      again.addEventListener("click", async () => { again.disabled = true; await letter(person.email); again.disabled = false; });
-      about.append(again);
-    }
 
     const remove = make("button", "Удалить", "admin-remove");
     remove.type = "button";
     remove.setAttribute("aria-label", `Удалить ${person.email}`);
-    const confirm = make("div", "", "admin-confirm");
+    row.append(remove);
+    if (!person.last_sign_in) {
+      const wait = make("div", "", "cab-wait"), again = make("button", "Отправить письмо ещё раз", "btn btn-dark");
+      again.type = "button";
+      again.setAttribute("aria-label", `Отправить письмо ещё раз на ${person.email}`);
+      again.addEventListener("click", async () => { again.disabled = true; await letter(person.email); again.disabled = false; });
+      wait.append(make("p", "Доступ уже открыт, осталось войти по кнопке из письма. Если письма нет, пусть человек посмотрит папку «Спам» и проверит, верна ли почта."), again);
+      row.append(wait);
+    }
+    const confirm = make("div", "", "admin-confirm cab-danger");
     const yes = make("button", "Да, удалить", "btn btn-red"), no = make("button", "Отмена", "btn btn-dark");
     yes.type = no.type = "button";
     confirm.hidden = true;
-    confirm.append(make("p", "Закрыть доступ этому человеку? Он сразу перестанет видеть заявки и кабинет."), yes, no);
+    confirm.append(make("h3", "Опасная зона"), make("p", `Закрыть доступ для ${person.email}? Этот человек сразу перестанет видеть заявки и не сможет менять сайт. Заявки и сайт останутся как есть.`), no, yes);
     const ask = (open: boolean) => { confirm.hidden = !open; remove.hidden = open; (open ? no : remove).focus(); };
     remove.addEventListener("click", () => ask(true));
     no.addEventListener("click", () => ask(false));
@@ -60,53 +75,53 @@ export function initPeople(rest: Rest, mail: (email: string) => Promise<string>)
         const answer = await call("admin_remove", { old_email: person.email }) as string;
         if (answer === "ok" || answer === "missing") {
           await show();
-          result.textContent = `${person.email}: доступ закрыт.`;
+          say(`${person.email}: доступ закрыт.`, "is-good");
           result.focus();
           return;
         }
         ask(false);
-        result.textContent = ANSWERS[answer] ?? DOWN;
+        say(ANSWERS[answer] ?? DOWN, "is-bad");
       } catch {
         ask(false);
-        result.textContent = `Не удалено. ${DOWN}`;
+        say(`Не удалено. ${DOWN}`, "is-bad");
       } finally {
         yes.disabled = false;
       }
     });
-    row.append(remove, confirm);
+    row.append(confirm);
     return row;
   }
 
   /** BS-R76: the letter says that the access is open, so it goes only after the database has opened it. */
   async function letter(email: string, before = "") {
-    result.textContent = `${before}Отправляю письмо…`;
+    say(`${before}Отправляю письмо…`);
     const problem = await mail(email);
-    result.textContent = before + (problem ? `Письмо не ушло. ${problem}` : `Письмо со входом отправлено на ${email}.`);
-    if (problem && before) result.textContent += " Отправить снова можно кнопкой «Прислать письмо» в списке.";
+    if (problem) say(`${before}Письмо не ушло. ${problem}${before && " Отправить снова можно кнопкой «Отправить письмо ещё раз» в списке."}`, "is-bad");
+    else say(`${before}Письмо со входом отправлено на ${email}.`, "is-good");
     result.focus();
   }
 
   async function show() {
-    result.textContent = "";
+    say("");
     try { list.replaceChildren(...(await call("admin_list", {}) as Person[]).map(item)); }
-    catch { result.textContent = DOWN; }
+    catch { say(DOWN, "is-bad"); }
   }
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
     const email = field.value.trim().toLowerCase();
-    result.textContent = "Открываю доступ…";
+    say("Открываю доступ…");
     try {
       const answer = await call("admin_add", { new_email: email }) as string;
       if (answer === "ok") {
         form.reset();
         await show();
         await letter(email, "Доступ открыт. ");
-      } else result.textContent = ANSWERS[answer] ?? DOWN;
+      } else say(ANSWERS[answer] ?? DOWN, "is-bad");
     } catch {
-      result.textContent = `Не добавлено. ${DOWN}`;
+      say(`Не добавлено. ${DOWN}`, "is-bad");
     }
   });
 
-  return { show, clear() { list.replaceChildren(); form.reset(); result.textContent = ""; } };
+  return { show, clear() { list.replaceChildren(); form.reset(); say(""); } };
 }

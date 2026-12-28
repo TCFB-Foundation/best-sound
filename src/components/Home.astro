@@ -18,8 +18,9 @@ import Footer from "./Footer.astro";
 import ConcertDialog from "./ConcertDialog.astro";
 import DetailsDialog from "./DetailsDialog.astro";
 import { pathOf, ui, type Lang } from "../i18n/ui";
+import { findWords } from "../i18n/find";
 import { artistFile, loadSite, sitePhotos } from "../lib/site";
-import { artistShots, builtPhotos } from "../lib/artist-shots";
+import { artistShots, builtPhotos, smallShots } from "../lib/artist-shots";
 import { tourPhotoFiles, tourPhotos } from "../lib/tour-photos";
 import { archiveHtml } from "../lib/tours-view";
 
@@ -34,7 +35,8 @@ const shots = await artistShots();
 const dialogImages = Object.fromEntries(artists.map(a => [a.id, shots[artistFile[a.id]]!]));
 const { dialog, ...photos } = await tourPhotos(tourPhotoFiles);
 const tourImages = Object.fromEntries(tours.filter(x => x.photo).map(x => [x.id, dialog[x.photo!]!]));
-const data = JSON.stringify({ ...clientData, images: dialogImages, artistPhotos: builtPhotos, artistShots: shots, sitePhotos, tourImages, photos, dialog, names, ui: { modalArchive: t.modalArchive, modalDates: t.modalDates, searchEmpty: t.searchEmpty, modalRequest: t.modalRequest, modalBio: t.modalBio, modalSource: t.modalSource, modalListen: t.modalListen } });
+const thumbs = await smallShots({ ...Object.fromEntries(artists.map(a => [artistFile[a.id], dialogImages[a.id]!])), ...dialog });
+const data = JSON.stringify({ ...clientData, images: dialogImages, artistPhotos: builtPhotos, artistShots: shots, sitePhotos, tourImages, thumbs, find: findWords[lang], photos, dialog, names, ui: { modalArchive: t.modalArchive, modalDates: t.modalDates, modalRequest: t.modalRequest, modalBio: t.modalBio, modalSource: t.modalSource, modalListen: t.modalListen } });
 ---
 <Layout lang={lang} path={pathOf[lang]} preloadHero>
   <Header lang={lang} hasUpcoming={upcoming.length > 0} />
