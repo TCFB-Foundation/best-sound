@@ -111,5 +111,6 @@
 | BS-R91 | SC-BS-56 | UC-BS-17 | TC-BS-141 | `src/components/RequestForm.astro`, `src/scripts/request.ts`, `src/i18n/request.ts` |
 | BS-R92 | SC-BS-57 | UC-BS-17 | TC-BS-142 | `src/styles/v21.css`, `src/styles/v23.css`, `src/styles/global.css`, `src/scripts/videos.ts` |
 | BS-R93 | SC-BS-58 | UC-BS-21 | TC-BS-60, TC-BS-143, TC-BS-144, TC-BS-145 | `supabase/functions/verify-request/letter.ts`, `public/assets/mail/request.jpg`, `scripts/mail-picture.mjs`, `src/scripts/admin.ts` |
+| BS-R94 | SC-BS-59 | UC-BS-41 | TC-BS-146, TC-BS-147 | `supabase/functions/verify-request/index.ts`, `supabase/migrations/20261228_013_mail_key_check.sql` |
 | BS-NF10 | SC-BS-20, SC-BS-21 | — | TC-BS-55, TC-BS-62 | все этапы |
 | BS-NF11 | SC-BS-20 | UC-BS-17 | TC-BS-63 | `src/scripts/request.ts` (сообщение и почта агентства), данные сайта из JSON при сборке |

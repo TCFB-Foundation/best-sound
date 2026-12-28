@@ -110,3 +110,25 @@ test("TC-BS-144 a deleted request leads to the list", async ({ page }) => {
   await expect(page.locator("#cabStatus")).toContainText("Этой заявки уже нет");
   await expect(page.locator("#cabList")).toContainText("Анна Петрова");
 });
+
+/** TC-BS-146 · BS-R94 · SC-BS-59 · UC-BS-41 */
+test("TC-BS-146 the weekly check uses the mail key and sends nothing", async ({}, info) => {
+  once({}, info);
+  const due = (answer: Response, over: (url: string) => Response | undefined = () => undefined, secrets?: Record<string, string>) =>
+    mail(url => over(url) ?? (url.endsWith("/rpc/mail_check_due") ? answer : undefined), secrets);
+  const cases: [ReturnType<typeof load>, number, RegExp][] = [
+    [due(Response.json(true)), 1, /^$/],
+    [due(Response.json(false)), 0, /^$/],
+    [due(Response.json(true), undefined, {}), 0, /BREVO_API_KEY is not set/],
+    [due(Response.json({}, { status: 404 })), 0, /database.*404/],
+    [due(Response.json(true), url => url.endsWith("/senders") ? Response.json({}, { status: 401 }) : undefined), 1, /401/]
+  ];
+  for (const [fn, asked, words] of cases) {
+    const res = await fn.post({ check: true, row: ROW });
+    expect([res.status, await res.json()]).toEqual([200, { message: "ok" }]);
+    await fn.done();
+    expect(fn.calls.filter(c => c.url.includes("brevo.com")).map(c => c.url)).toEqual(Array(asked).fill("https://api.brevo.com/v3/senders"));
+    expect(fn.calls.filter(c => /\/requests|siteverify/.test(c.url))).toEqual([]);
+    expect(fn.log.join()).toMatch(words);
+  }
+});

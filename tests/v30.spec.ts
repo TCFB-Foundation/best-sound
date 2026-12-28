@@ -122,8 +122,8 @@ test.describe("request form", () => {
 /** TC-BS-62 · BS-NF10: no secret keys in the repository sources or in the built site. */
 test("TC-BS-62 no secret keys in source or dist", () => {
   const roots = ["src", "dist", "supabase", "docs", "tests", ".github"].filter(existsSync);
-  // `set local role service_role;` in the SQL tests names a database role, it is not a key
-  const bad = /(?<!set local role )service_role|sb_secret_|-----BEGIN [A-Z ]*PRIVATE KEY|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/;
+  // `set local role service_role;` in the SQL tests and `grant execute on function name() to service_role;` name a database role, not a key
+  const bad = /(?<!set local role |grant execute on function public\.\w+\(\) to )service_role|sb_secret_|-----BEGIN [A-Z ]*PRIVATE KEY|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/;
   const hits: string[] = [];
   const walk = (dir: string) => {
     for (const name of readdirSync(dir)) {

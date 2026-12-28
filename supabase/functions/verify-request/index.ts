@@ -57,6 +57,21 @@ async function notify(url: string, key: string, request: Received) {
   }
 }
 
+/** BS-R94 · UC-BS-41: Brevo отключает ключ, которым 90 дней не пользовались. База просит проверить его раз в неделю. */
+async function checkMail(url: string, key: string) {
+  const mail = Deno.env.get("BREVO_API_KEY");
+  if (!mail) return console.warn("mail check", "BREVO_API_KEY is not set");
+  try {
+    const due = await fetch(`${url}/rest/v1/rpc/mail_check_due`, { method: "POST", headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: "{}" });
+    if (!due.ok) return console.error("mail check", "database", due.status);
+    if (await due.json() !== true) return; // сегодня уже проверяли
+    const res = await fetch("https://api.brevo.com/v3/senders", { headers: { "api-key": mail, accept: "application/json" } });
+    if (!res.ok) console.error("mail check", res.status);
+  } catch (error) {
+    console.error("mail check", error instanceof Error ? error.message : "unknown");
+  }
+}
+
 Deno.serve(async req => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (req.method !== "POST") return reply("method_not_allowed", 405);
@@ -65,8 +80,12 @@ Deno.serve(async req => {
   const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!secret || !url || !key) return reply("not_configured", 500);
 
-  let body: { row?: Record<string, unknown>; token?: string };
+  let body: { row?: Record<string, unknown>; token?: string; check?: boolean };
   try { body = await req.json(); } catch { return reply("bad_json", 400); }
+  if (body?.check === true) {
+    EdgeRuntime.waitUntil(checkMail(url, key));
+    return reply("ok", 200); // итог только в журнале
+  }
   // Начало X-Forwarded-For посетитель может написать сам, поэтому сначала адрес, который видит Cloudflare.
   const ip = req.headers.get("cf-connecting-ip")?.trim() || (req.headers.get("x-forwarded-for") ?? "").split(",").at(-1)!.trim() || "unknown";
 
