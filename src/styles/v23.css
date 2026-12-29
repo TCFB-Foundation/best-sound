@@ -37,10 +37,15 @@ html.bs-morph::view-transition-new(root) { animation: none; }
 .consent a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 .left { color: #c3c5cc; font-size: 12px; }
 .left:empty { display: none; }
-@media (max-width: 720px) { /* BS-R92 */
+@media (max-width: 1099px) { /* BS-R92: phones and tablets */
   .sound-fab.is-form { left: auto; right: 12px; width: 44px; padding: 0; justify-content: center; gap: 0; }
   .sound-fab.is-form [data-sound-text] { font-size: 0; }
   .sound-fab.is-form[aria-pressed="false"] { visibility: hidden; opacity: 0; }
+}
+@media (max-width: 340px), (max-height: 480px) { /* BS-R97: on a very small screen it would lie on the main buttons */
+  .sound-fab { left: auto; right: 12px; width: 44px; padding: 0; justify-content: center; gap: 0; }
+  .sound-fab [data-sound-text] { font-size: 0; }
+  .sound-fab[aria-pressed="false"] { visibility: hidden; opacity: 0; }
 }
 .hint { color: #8c8d94; font-size: 12px; margin-top: -8px; }
 .err { color: #ff8a8f; font-size: 13px; min-height: 0; }

@@ -69,3 +69,21 @@ test("TC-BS-151 header buttons are 44 px on a phone", async ({ page, isMobile })
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
 });
+
+/** TC-BS-152 · BS-R92, BS-R97: the sound button never lies on other buttons. */
+for (const [width, height, place] of [[320, 568, "#home"], [844, 390, "#home"], [820, 700, "#request"]] as const) {
+  test(`TC-BS-152 the sound button gives way at ${width}x${height}`, async ({ page }) => {
+    await page.addInitScript(() => { HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException("blocked", "NotAllowedError")); });
+    await page.setViewportSize({ width, height });
+    await page.goto("./");
+    const sound = page.locator("#soundFab");
+    await expect(sound).not.toHaveAttribute("hidden");
+    await page.locator(place).evaluate(e => e.scrollIntoView({ behavior: "instant" }));
+    await expect(sound).toBeHidden();
+    await sound.evaluate(e => e.setAttribute("aria-pressed", "true")); // as while the sound plays
+    await expect(sound).toBeVisible();
+    const box = (await sound.boundingBox())!;
+    expect(box.width).toBe(44);
+    expect(box.x + box.width).toBeGreaterThan(width - 30);
+  });
+}

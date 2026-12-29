@@ -56,7 +56,7 @@ for (const width of [320, 375, 1280]) {
     expect(await fits()).toBe(true);
     const sound = page.locator("#soundFab");
     if (width < 720) {
-      await expect(sound).toBeVisible();
+      if (width > 340) await expect(sound).toBeVisible(); // BS-R97
       await expect(sound).toHaveAttribute("aria-pressed", "false");
       await page.locator("#rfCity").scrollIntoViewIfNeeded();
       await expect(sound).toBeHidden();
