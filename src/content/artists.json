@@ -59,7 +59,7 @@
     "id": "turner",
     "name": "Joe Lynn Turner",
     "genre": {
-      "ru": "Rock · Live",
+      "ru": "Рок · Живой звук",
       "en": "Rock · Live",
       "it": "Rock · Live"
     },
@@ -111,7 +111,7 @@
     "id": "paciotti",
     "name": "Federico Paciotti",
     "genre": {
-      "ru": "Opera · Rock",
+      "ru": "Опера · Рок",
       "en": "Opera · Rock",
       "it": "Opera · Rock"
     },

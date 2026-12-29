@@ -14,7 +14,7 @@ export const chronicle: Record<number, Record<Lang, string>> = {
   },
   2025: {
     ru: "Весной путь от Минска до Красноярска, осенью старинные города: Псков, Великий Новгород, Кострома, Владимир.",
-    en: "From Minsk to Krasnoyarsk in spring, historic towns in autumn: Pskov, Velikiy Novgorod, Kostroma, Vladimir.",
+    en: "From Minsk to Krasnoyarsk in spring, historic towns in autumn: Pskov, Veliky Novgorod, Kostroma, Vladimir.",
     it: "In primavera da Minsk a Krasnojarsk, in autunno i centri storici: Pskov, Velikij Novgorod, Kostroma, Vladimir."
   },
   2024: {
@@ -25,6 +25,6 @@ export const chronicle: Record<number, Record<Lang, string>> = {
   2023: {
     ru: "Самый международный год: один тур начался в Казани, прошёл через Ташкент, Баку и Афины и закончился в Вене.",
     en: "The most international year: a single tour set out from Kazan, passed through Tashkent, Baku and Athens and ended in Vienna.",
-    it: "L'anno più internazionale: un solo tour è partito da Kazan, ha toccato Tashkent, Baku e Atene e si è chiuso a Vienna."
+    it: "L'anno più internazionale: un solo tour è partito da Kazan', ha toccato Tashkent, Baku e Atene e si è chiuso a Vienna."
   }
 };
