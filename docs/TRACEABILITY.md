@@ -115,5 +115,6 @@
 | BS-R95 | SC-BS-60 | UC-BS-42 | TC-BS-149 | `src/layouts/Layout.astro` |
 | BS-R96 | — | — | TC-BS-150 | `src/components/Brand.astro`, `src/components/ArtistCard.astro`, `src/components/Hero.astro`, `src/components/CtaBar.astro`, `src/lib/tours-view.ts` |
 | BS-R97 | SC-BS-62 | UC-BS-13 | TC-BS-152 | `src/styles/v23.css` |
+| BS-R98 | — | UC-BS-01 | TC-BS-153 | `src/styles/global.css` |
 | BS-NF10 | SC-BS-20, SC-BS-21 | — | TC-BS-55, TC-BS-62 | все этапы |
 | BS-NF11 | SC-BS-20 | UC-BS-17 | TC-BS-63 | `src/scripts/request.ts` (сообщение и почта агентства), данные сайта из JSON при сборке |

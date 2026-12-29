@@ -33,7 +33,8 @@ const motionWith = async (page: Page, device: { memory?: number; network?: strin
 /** TC-BS-149 · BS-R95: a weak device or a slow network gets the calm page; a stored choice wins. */
 for (const [name, device, expected] of [
   ["2 GB of memory", { memory: 2 }, "off"],
-  ["a 3G network", { memory: 8, network: "3g" }, "off"],
+  ["a 2G network", { memory: 8, network: "2g" }, "off"],
+  ["an ordinary computer far from the server", { memory: 32, network: "3g" }, "on"],
   ["an ordinary device", { memory: 8, network: "4g" }, "on"],
   ["a weak device where motion was switched on", { memory: 2, stored: "on" }, "on"]
 ] as const) {
@@ -87,3 +88,16 @@ for (const [width, height, place] of [[320, 568, "#home"], [844, 390, "#home"], 
     expect(box.x + box.width).toBeGreaterThan(width - 30);
   });
 }
+
+/** TC-BS-153 · BS-R98: nothing in the card of a coming concert is cut. */
+test("TC-BS-153 dates and ticket links fit in the card", async ({ page }) => {
+  for (const width of [320, 600, 721, 768, 820, 900, 1024, 1366]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("./");
+    const over = await page.locator(".upcoming-card").first().evaluate(card => {
+      const edge = card.getBoundingClientRect().right;
+      return Math.max(...[...card.querySelectorAll("a, time, span, h3")].map(e => e.getBoundingClientRect().right - edge));
+    });
+    expect(over, `at ${width}`).toBeLessThanOrEqual(0);
+  }
+});
