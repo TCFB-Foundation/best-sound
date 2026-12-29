@@ -180,3 +180,5 @@ html:not([data-edit]) [data-block-off] { display: none !important; }
 @media (max-width: 720px) { #searchToggle, .menu-button { min-width: 44px; min-height: 44px; } .nav .brand { min-height: 44px; } }
 /* BS-NF02: the focus of a clip is seen; the card cuts anything drawn outside. */
 .video-card video:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+/* BS-R98: on a tablet the photo is narrower, so the dates and the ticket links fit whole. */
+@media (min-width: 721px) and (max-width: 940px) { .upcoming-card { grid-template-columns: 36% minmax(0, 1fr); } .upcoming-body { padding-inline: 22px; } }
