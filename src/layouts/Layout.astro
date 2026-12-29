@@ -69,7 +69,10 @@ const heroDesk = preloadHero ? await getImage({ src: photos.heroDesktop, format:
         var stored = null;
         try { stored = localStorage.getItem("bs-motion"); } catch (e) {}
         var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-        document.documentElement.dataset.motion = stored ? stored : reduce ? "off" : "on";
+        // BS-R95: a weak phone or a slow network gets the calm page too. Browsers that do not say stay as they are.
+        var net = navigator.connection || {};
+        var weak = navigator.deviceMemory <= 2 || net.saveData === true || /(^|-)[23]g$/.test(net.effectiveType || "");
+        document.documentElement.dataset.motion = stored ? stored : reduce || weak ? "off" : "on";
         // BS-R64: the preview in the organiser's cabinet is calm. A page of another site cannot switch it on.
         try {
           if (window.parent !== window && window.parent.location.origin === location.origin && new URLSearchParams(location.search).has("edit")) {

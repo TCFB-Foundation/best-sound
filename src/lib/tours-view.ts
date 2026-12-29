@@ -87,11 +87,11 @@ export function archiveHtml(lang: Lang, tours: Tour[], names: Record<string, str
     const name = names[tour.artist] ?? tour.artist;
     const title = titleOf(tour, lang);
     const shot = shotOf(tour, photos.card);
-    return `<button class="tour-card" type="button" data-tour="${esc(tour.id)}" data-initials="${esc(name.split(" ").map(w => w[0]).join(""))}" aria-label="${esc(`${ui[lang].seeDetails}: ${name} ${tour.year}, ${title}`)}">` +
+    return `<button class="tour-card" type="button" data-tour="${esc(tour.id)}" data-initials="${esc(name.split(" ").map(w => w[0]).join(""))}">` +
       `<span class="tour-cover" aria-hidden="true">` +
       (shot ? picture(shot, "(max-width: 720px) 50vw, 300px", "", focusOfTour(tour, photos.focus)) : `<canvas class="art" data-art="${esc(tour.id)}" width="480" height="300"></canvas>`) +
       `<span class="tour-year">${tour.year}</span></span><span class="tour-artist">${esc(title)}</span><span class="tour-name">${esc(name)}</span>` +
-      `<span class="tour-city">${esc(cityCount(lang, tour.dates.length))}<span class="tour-arrow" aria-hidden="true">↗</span></span></button>`;
+      `<span class="tour-city">${esc(cityCount(lang, tour.dates.length))}<span class="tour-arrow" aria-hidden="true">↗</span></span><span class="sr-only">${esc(ui[lang].seeDetails)}</span></button>`;
   }).join("");
 }
 

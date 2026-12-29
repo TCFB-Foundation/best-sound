@@ -1,5 +1,4 @@
 /** BS-R42, SC-BS-23: artists as they are in the database now. Without an answer the built page stays. */
-import { ui } from "../i18n/ui";
 import { isNewArtist, photoUrl, usablePhotos, type ArtistRow } from "../lib/artists-view";
 import { setFrames } from "./frames";
 import { initTilt } from "./tilt";
@@ -68,7 +67,6 @@ export function applyArtists(data: SiteData, rows: Partial<ArtistRow>[]): boolea
     setText(card.querySelector(".card-overline"), artist.genre);
     setText(card.querySelector(".card-desc"), artist.description);
     card.dataset.initials = initials(artist.name);
-    card.setAttribute("aria-label", `${ui[data.lang].seeDetails}: ${artist.name}`);
     document.querySelectorAll(`[data-live-genre="${artist.id}"]`).forEach(n => setText(n, artist.genre));
 
     // A photo of this artist only: every card keeps its own photos (BS-R11).
