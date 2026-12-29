@@ -168,3 +168,10 @@ html:not([data-edit]) [data-block-off] { display: none !important; }
 .legal :is(th, td) { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); color: #c8c9d0; line-height: 1.6; }
 .legal th { color: #fff; width: 34%; }
 .legal :is(p, td, li) { overflow-wrap: anywhere; }
+
+/* BS-R96: said by screen readers, not drawn. */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* BS-NF02: 44 px targets in the header on a phone. */
+@media (max-width: 720px) { #searchToggle, .menu-button { min-width: 44px; min-height: 44px; } .nav .brand { min-height: 44px; } }
+/* BS-NF02: the focus of a clip is seen; the card cuts anything drawn outside. */
+.video-card video:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }

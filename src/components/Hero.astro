@@ -13,7 +13,7 @@ const webp = await getImage({ src: photos.heroDesktop, format: "webp", widths: h
 const sizes = `(max-width: 720px) ${heroSizes.phone}, ${heroSizes.desktop}`;
 const fallback = await getImage({ src: photos.heroDesktop, format: "jpg", width: 1600, quality: 75 });
 ---
-<section class="hero" id="home">
+<section class="hero" id="home" aria-label="Alessandro Safina">
   <div class="hero-bg" id="heroSlides" data-slideshow data-interval="6500">
     <picture data-file={heroFile}>
       <source type="image/avif" srcset={avif.srcSet.attribute} sizes={sizes} />

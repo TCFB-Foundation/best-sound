@@ -20,15 +20,19 @@ function startIntro(): void {
   };
   const unlock = () => {
     if (video.closest("[data-block-off]")) { off(); return; } // BS-R63: the section was taken off the page
+    const wasPlaying = !video.paused;
     video.muted = false;
-    void video.play().then(sync).catch(sync);
-    off();
+    // A scroll by touch is not yet "a gesture" for the browser: keep listening until one is.
+    video.play().then(() => { introActive = true; off(); sync(); }).catch(() => {
+      video.muted = true;
+      if (wasPlaying) void video.play().catch(() => { /* poster stays */ });
+      sync();
+    });
   };
   const events = ["pointerdown", "keydown", "touchend"] as const;
   const off = () => events.forEach(ev => window.removeEventListener(ev, unlock));
   introActive = true;
   fab.hidden = false;
-  video.preload = "auto";
   // The button must never cover the footer controls (BS-NF08): hide it while the footer is on screen.
   const footer = document.querySelector(".footer");
   if (footer) new IntersectionObserver(es => fab.classList.toggle("is-away", es.some(e => e.isIntersecting))).observe(footer);
@@ -38,14 +42,15 @@ function startIntro(): void {
   video.muted = false;
   video.volume = 0.8;
   video.play().then(() => { off(); sync(); }).catch(() => {
+    // BS-D71: nothing is played (or downloaded) behind the edge of the screen; BS-R23 takes over when it is seen.
+    introActive = false;
     video.muted = true;
-    void video.play().catch(() => { /* poster stays */ });
     events.forEach(ev => window.addEventListener(ev, unlock, { once: false, passive: true }));
     sync();
   });
   fab.addEventListener("click", ev => {
     ev.stopPropagation();
-    if (video.paused || video.muted) { video.muted = false; void video.play().then(sync).catch(sync); }
+    if (video.paused || video.muted) { introActive = true; video.muted = false; void video.play().then(sync).catch(sync); }
     else { video.muted = true; }
     off();
     sync();
